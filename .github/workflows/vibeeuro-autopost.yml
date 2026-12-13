@@ -1,0 +1,42 @@
+name: VibeEuro Hourly AI Blogger
+
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+    inputs:
+      force_latest:
+        description: 'Run next viral category SEO post now'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: write
+
+jobs:
+  autoblog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Prepare Ready-for-Review Draft
+        env:
+          BLOG_URL: "${{ vars.BLOG_URL || 'https://vibeeuro.blogspot.com' }}"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scripts/vibeeuro_autopost.py
+
+      - name: Save Ready-for-Review draft state
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "VibeEuro Review Draft"
+            git config user.email "autopilot@users.noreply.github.com"
+            git add .vibeeuro_pending_draft.json
+            git commit -m "chore: save Ready-for-Review draft (manual approval)"
+            git push
+          fi
