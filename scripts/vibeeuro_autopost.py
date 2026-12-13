@@ -116,6 +116,29 @@ def fetch_live_trends_all():
     return trends
 
 
+def discover_gemini_models(api_key):
+    try:
+        res = json.loads(http_req(
+            "https://generativelanguage.googleapis.com/v1beta/models?pageSize=100",
+            headers={"x-goog-api-key": api_key},
+        ))
+        blocked = ("image", "embedding", "tts", "robotics", "live", "aqa", "imagen", "veo", "lyria")
+        found = []
+        for m in (res.get("models") or []):
+            methods = m.get("supportedGenerationMethods") or []
+            if methods and "generateContent" not in methods:
+                continue
+            name = (m.get("name") or "").replace("models/", "").strip()
+            low = name.lower()
+            if "gemini" in low and not any(b in low for b in blocked):
+                found.append(name)
+        found.sort(key=lambda n: ("3.5" in n.lower(), "flash" in n.lower(), "lite" in n.lower()), reverse=True)
+        return found
+    except Exception as e:
+        print("Model discovery warning:", e)
+        return []
+
+
 def generate_adsense_article(recent_titles, allowed_categories):
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%A, %B %d, %Y %H:%M UTC")
     live_trends = fetch_live_trends_all()
@@ -136,9 +159,15 @@ Write a 100% copyright-free, original, factual, International English Google AdS
 - Provide an `images` array with EXACTLY 3 objects (`slot`: 1, 2, 3), each having `slot`, `sectionHeading`, `prompt` (photorealistic 16:9 image prompt, zero text/watermarks), `altText`, and `caption`.
 Return strictly JSON with keys: primaryCategory, title, labels, customPermalink, searchDescription, images, htmlContent.'''
     last_err = Exception("Gemini unavailable")
-    models = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-2.0-flash-lite"]
+    base_models = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3-flash", "gemini-3-flash-preview", "gemini-2.5-flash", "gemini-2.5-flash-lite"]
     for key_idx, current_key in enumerate(GEMINI_KEYS, start=1):
-        for mdl in models:
+        models_for_key = list(base_models)
+        discovered_added = False
+        idx = 0
+        rotate_key = False
+        while idx < len(models_for_key):
+            mdl = models_for_key[idx]
+            idx += 1
             for attempt in range(2):
                 try:
                     res = json.loads(http_req(
@@ -151,12 +180,22 @@ Return strictly JSON with keys: primaryCategory, title, labels, customPermalink,
                 except Exception as e:
                     last_err = e
                     msg = str(e)
+                    low = msg.lower()
                     print(f"Key #{key_idx} / {mdl} attempt {attempt + 1} failed: {msg}")
-                    if "HTTP 401" in msg or "HTTP 403" in msg or "HTTP 429" in msg or "API_KEY_INVALID" in msg:
+                    if "http 401" in low or "http 403" in low or "http 429" in low or "api_key_invalid" in low or "quota" in low:
+                        rotate_key = True
+                        break
+                    if "http 404" in low or "not found" in low or "no longer available" in low or "not supported" in low or "deprecated" in low:
                         break
                     time.sleep(1.5)
-            if "HTTP 401" in str(last_err) or "HTTP 403" in str(last_err) or "HTTP 429" in str(last_err):
+            if rotate_key:
                 break
+            if not discovered_added:
+                discovered_added = True
+                extras = [m for m in discover_gemini_models(current_key) if m not in models_for_key]
+                if extras:
+                    print(f"Discovered active models for Key #{key_idx}: {extras[:5]}")
+                    models_for_key[idx:idx] = extras[:5]
     raise last_err
 
 
