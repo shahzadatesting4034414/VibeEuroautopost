@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       force_latest:
-        description: 'Run next viral category SEO post now'
+        description: 'Run next viral category SEO draft now'
         required: false
         default: 'false'
 
@@ -25,18 +25,22 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Prepare Ready-for-Review Draft
+      - name: Create & Send Blogger Draft
         env:
           BLOG_URL: "${{ vars.BLOG_URL || 'https://vibeeuro.blogspot.com' }}"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          BLOGGER_BLOG_ID: ${{ secrets.BLOGGER_BLOG_ID }}
+          BLOGGER_CLIENT_ID: ${{ secrets.BLOGGER_CLIENT_ID }}
+          BLOGGER_CLIENT_SECRET: ${{ secrets.BLOGGER_CLIENT_SECRET }}
+          BLOGGER_REFRESH_TOKEN: ${{ secrets.BLOGGER_REFRESH_TOKEN }}
         run: python scripts/vibeeuro_autopost.py
 
-      - name: Save Ready-for-Review draft state
+      - name: Save posted history state
         run: |
           if [ -n "$(git status --porcelain)" ]; then
-            git config user.name "VibeEuro Review Draft"
+            git config user.name "VibeEuro Auto-Draft Bot"
             git config user.email "autopilot@users.noreply.github.com"
-            git add .vibeeuro_pending_draft.json
-            git commit -m "chore: save Ready-for-Review draft (manual approval)"
+            git add .vibeeuro_posted_history.json
+            git commit -m "chore: update posted history after Blogger draft"
             git push
           fi
