@@ -38,9 +38,9 @@ jobs:
       - name: Save posted history state
         run: |
           if [ -n "$(git status --porcelain)" ]; then
-            git config user.name "VibeEuro Auto-Draft Bot"
+            git config user.name "VibeEuro Auto-Publish Bot"
             git config user.email "autopilot@users.noreply.github.com"
             git add .vibeeuro_posted_history.json
-            git commit -m "chore: update posted history after Blogger draft"
+            git commit -m "chore: update posted history after live publish"
             git push
           fi
