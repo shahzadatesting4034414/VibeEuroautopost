@@ -173,41 +173,73 @@ Return strictly JSON with keys: primaryCategory, title, labels, customPermalink,
     last_err = Exception("Gemini unavailable")
     base_models = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3-flash", "gemini-3-flash-preview", "gemini-2.5-flash", "gemini-2.5-flash-lite"]
     for key_idx, current_key in enumerate(GEMINI_KEYS, start=1):
-        models_for_key = list(base_models)
-        discovered_added = False
-        idx = 0
+        endpoint_bases = [
+            ("ai_studio", "https://generativelanguage.googleapis.com/v1beta/models/{mdl}:generateContent", [base_models]),
+            ("vertex_v1beta1", "https://aiplatform.googleapis.com/v1beta1/publishers/google/models/{mdl}:generateContent", [base_models]),
+            ("vertex_v1", "https://aiplatform.googleapis.com/v1/publishers/google/models/{mdl}:generateContent", [["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.5-pro", "gemini-2.0-flash"]]),
+        ]
         rotate_key = False
-        while idx < len(models_for_key):
-            mdl = models_for_key[idx]
-            idx += 1
-            for attempt in range(2):
-                try:
-                    res = json.loads(http_req(
-                        f"https://generativelanguage.googleapis.com/v1beta/models/{mdl}:generateContent",
-                        data={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"responseMimeType": "application/json"}},
-                        headers={"x-goog-api-key": current_key},
-                    ))
-                    raw = res["candidates"][0]["content"]["parts"][0]["text"]
-                    return json.loads(raw[raw.find("{"):raw.rfind("}") + 1])
-                except Exception as e:
-                    last_err = e
-                    msg = str(e)
-                    low = msg.lower()
-                    print(f"Key #{key_idx} / {mdl} attempt {attempt + 1} failed: {msg}")
-                    if "http 401" in low or "http 403" in low or "http 429" in low or "api_key_invalid" in low or "quota" in low:
-                        rotate_key = True
-                        break
-                    if "http 404" in low or "not found" in low or "no longer available" in low or "not supported" in low or "deprecated" in low:
-                        break
-                    time.sleep(1.5)
+        for ep_name, ep_tpl, model_groups in endpoint_bases:
+            models_for_key = list(model_groups[0])
+            discovered_added = ep_name != "ai_studio"
+            idx = 0
+            try_next_ep = False
+            while idx < len(models_for_key):
+                mdl = models_for_key[idx]
+                idx += 1
+                tried_query_param = False
+                for attempt in range(2):
+                    try:
+                        base_ep = ep_tpl.format(mdl=mdl)
+                        if tried_query_param:
+                            sep = "&" if "?" in base_ep else "?"
+                            req_url = f"{base_ep}{sep}key={urllib.parse.quote(current_key, safe='')}"
+                            req_headers = {}
+                        else:
+                            req_url = base_ep
+                            req_headers = {"x-goog-api-key": current_key}
+                        res = json.loads(http_req(
+                            req_url,
+                            data={"contents": [{"role": "user", "parts": [{"text": prompt}]}], "generationConfig": {"responseMimeType": "application/json"}},
+                            headers=req_headers,
+                        ))
+                        cands = res.get("candidates") or []
+                        if not cands:
+                            raise Exception("Gemini returned no candidates")
+                        parts = (cands[0].get("content") or {}).get("parts") or []
+                        raw = "".join(p.get("text", "") for p in parts if isinstance(p, dict) and not p.get("thought") and p.get("text"))
+                        if not raw:
+                            raw = "".join(p.get("text", "") for p in parts if isinstance(p, dict) and p.get("text"))
+                        if not raw:
+                            raise Exception("Gemini returned empty response")
+                        return json.loads(raw[raw.find("{"):raw.rfind("}") + 1])
+                    except Exception as e:
+                        last_err = e
+                        msg = str(e)
+                        low = msg.lower()
+                        print(f"Key #{key_idx} ({ep_name}) / {mdl} attempt {attempt + 1} failed: {msg}")
+                        if ("http 401" in low or "http 403" in low or ("http 400" in low and ("api_key" in low or "access_token_type_unsupported" in low))) and not tried_query_param:
+                            tried_query_param = True
+                            continue
+                        if "http 429" in low or "quota" in low:
+                            rotate_key = True
+                            break
+                        if "http 401" in low or "http 403" in low or "api_key_invalid" in low or "access_token_type_unsupported" in low:
+                            try_next_ep = True
+                            break
+                        if "http 404" in low or "not found" in low or "no longer available" in low or "not supported" in low or "deprecated" in low:
+                            break
+                        time.sleep(1.5)
+                if rotate_key or try_next_ep:
+                    break
+                if not discovered_added:
+                    discovered_added = True
+                    extras = [m for m in discover_gemini_models(current_key) if m not in models_for_key]
+                    if extras:
+                        print(f"Discovered active models for Key #{key_idx}: {extras[:5]}")
+                        models_for_key[idx:idx] = extras[:5]
             if rotate_key:
                 break
-            if not discovered_added:
-                discovered_added = True
-                extras = [m for m in discover_gemini_models(current_key) if m not in models_for_key]
-                if extras:
-                    print(f"Discovered active models for Key #{key_idx}: {extras[:5]}")
-                    models_for_key[idx:idx] = extras[:5]
     raise last_err
 
 
@@ -248,8 +280,7 @@ def build_animated_card_html(article):
 
 def build_internal_links_html(recent_links, primary_cat):
     same_cat = [(t, u) for t, u, cs in recent_links if any(c.lower() == primary_cat.lower() for c in cs)]
-    others = [(t, u) for t, u, _ in recent_links if (t, u) not in same_cat]
-    chosen = (same_cat + others)[:3]
+    chosen = same_cat[:3]
     if not chosen:
         return ""
     lis = "\n".join(
