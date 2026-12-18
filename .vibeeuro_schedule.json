@@ -1,0 +1,9 @@
+{
+  "scheduleEnabled": true,
+  "intervalHours": 4,
+  "startMode": "custom",
+  "customStartTimePkt": "12:00",
+  "anchorStartTimeUTC": "2026-12-19T07:00:00Z",
+  "nextPostTimeUTC": "2026-12-19T07:00:00Z",
+  "updatedAtUTC": "2026-12-18T23:24:21Z"
+}
