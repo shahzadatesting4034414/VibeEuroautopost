@@ -1,12 +1,12 @@
-name: VibeEuro Hourly AI Blogger
+name: VibeEuro 4h Global Trending AutoPost
 
 on:
   schedule:
-    - cron: '0 * * * *'
+    - cron: '0 */4 * * *'
   workflow_dispatch:
     inputs:
       force_latest:
-        description: 'Run next viral category SEO draft now'
+        description: 'Publish real-time global trending post now'
         required: false
         default: 'false'
 
@@ -25,22 +25,32 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Create & Send Blogger Draft
+      - name: Run 4-Key Global Trending AutoPost
         env:
           BLOG_URL: "${{ vars.BLOG_URL || 'https://vibeeuro.blogspot.com' }}"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_KEY_1: ${{ secrets.GEMINI_KEY_1 }}
+          GEMINI_KEY_2: ${{ secrets.GEMINI_KEY_2 }}
+          GEMINI_KEY_3: ${{ secrets.GEMINI_KEY_3 }}
+          GEMINI_KEY_4: ${{ secrets.GEMINI_KEY_4 }}
           BLOGGER_BLOG_ID: ${{ secrets.BLOGGER_BLOG_ID }}
           BLOGGER_CLIENT_ID: ${{ secrets.BLOGGER_CLIENT_ID }}
           BLOGGER_CLIENT_SECRET: ${{ secrets.BLOGGER_CLIENT_SECRET }}
           BLOGGER_REFRESH_TOKEN: ${{ secrets.BLOGGER_REFRESH_TOKEN }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          APPS_SCRIPT_WEBHOOK_URL: ${{ secrets.APPS_SCRIPT_WEBHOOK_URL }}
         run: python scripts/vibeeuro_autopost.py
 
-      - name: Save posted history state
+      - name: Save posted history and rotation state
+        if: always()
         run: |
           if [ -n "$(git status --porcelain)" ]; then
             git config user.name "VibeEuro Auto-Publish Bot"
             git config user.email "autopilot@users.noreply.github.com"
             git add .vibeeuro_posted_history.json
-            git commit -m "chore: update posted history after live publish"
+            git commit -m "chore: update 4h run state & post history"
             git push
           fi
