@@ -1,5 +1,5 @@
 {
-  "nextKeyIndex": 2,
+  "nextKeyIndex": 1,
   "posts": [
     {
       "postId": "532256838940753639",
@@ -789,6 +789,16 @@
       "createdAt": "2026-12-19T12:26:21-08:00",
       "status": "Published",
       "apiKeySlotUsed": 2
+    },
+    {
+      "postId": "2410136703936501818",
+      "title": "Foreign Affairs Council: High Representative Kaja Kallas Delivers Press Remarks Upon Arrival",
+      "category": "World & Europe",
+      "url": "https://vibeeuro.blogspot.com/2026/12/foreign-affairs-council-high.html",
+      "publishedIso": "2026-12-19T12:54:22-08:00",
+      "createdAt": "2026-12-19T12:54:22-08:00",
+      "status": "Published",
+      "apiKeySlotUsed": 1
     }
   ],
   "runs": [
@@ -833,6 +843,13 @@
       "summary": "Published 'Paris Demonstrators Protest for Education Funding Amid Europ' (World & Europe) via Key 2",
       "apiKeySlotUsed": 2,
       "eventId": "gh-202612192026"
+    },
+    {
+      "runAtIso": "2026-12-19T12:54:22-08:00",
+      "ok": true,
+      "summary": "Published 'Foreign Affairs Council: High Representative Kaja Kallas Del' (World & Europe) via Key 1",
+      "apiKeySlotUsed": 1,
+      "eventId": "gh-202612192054"
     }
   ],
   "deliveredEventIds": [
@@ -841,6 +858,7 @@
     "gh-202612190831",
     "gh-202612191233",
     "gh-202612191627",
-    "gh-202612192026"
+    "gh-202612192026",
+    "gh-202612192054"
   ]
 }
