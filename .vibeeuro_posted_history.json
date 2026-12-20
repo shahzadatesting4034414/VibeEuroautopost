@@ -1,5 +1,5 @@
 {
-  "nextKeyIndex": 2,
+  "nextKeyIndex": 1,
   "posts": [
     {
       "postId": "532256838940753639",
@@ -819,6 +819,16 @@
       "createdAt": "2026-12-19T20:30:36-08:00",
       "status": "Published",
       "apiKeySlotUsed": 2
+    },
+    {
+      "postId": "3546454783448168528",
+      "title": "Will Russia Attack Europe? Examining Current Security Discussions and Geopolitical Perspectives",
+      "category": "World & Europe",
+      "url": "https://vibeeuro.blogspot.com/2026/12/will-russia-attack-europe-examining.html",
+      "publishedIso": "2026-12-20T00:36:15-08:00",
+      "createdAt": "2026-12-20T00:36:15-08:00",
+      "status": "Published",
+      "apiKeySlotUsed": 1
     }
   ],
   "runs": [
@@ -884,6 +894,13 @@
       "summary": "Published 'We Must Not Destroy the Magic of Europe: Latest Developments' (World & Europe) via Key 2",
       "apiKeySlotUsed": 2,
       "eventId": "gh-202612200430"
+    },
+    {
+      "runAtIso": "2026-12-20T00:36:15-08:00",
+      "ok": true,
+      "summary": "Published 'Will Russia Attack Europe? Examining Current Security Discus' (World & Europe) via Key 1",
+      "apiKeySlotUsed": 1,
+      "eventId": "gh-202612200836"
     }
   ],
   "deliveredEventIds": [
@@ -895,6 +912,7 @@
     "gh-202612192026",
     "gh-202612192054",
     "gh-202612200032",
-    "gh-202612200430"
+    "gh-202612200430",
+    "gh-202612200836"
   ]
 }
