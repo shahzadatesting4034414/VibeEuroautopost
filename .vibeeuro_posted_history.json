@@ -1,5 +1,5 @@
 {
-  "nextKeyIndex": 0,
+  "nextKeyIndex": 2,
   "posts": [
     {
       "postId": "532256838940753639",
@@ -809,6 +809,16 @@
       "createdAt": "2026-12-19T16:32:21-08:00",
       "status": "Published",
       "apiKeySlotUsed": 3
+    },
+    {
+      "postId": "2183403584740798654",
+      "title": "We Must Not Destroy the Magic of Europe: Latest Developments and Perspectives",
+      "category": "World & Europe",
+      "url": "https://vibeeuro.blogspot.com/2026/12/we-must-not-destroy-magic-of-europe.html",
+      "publishedIso": "2026-12-19T20:30:36-08:00",
+      "createdAt": "2026-12-19T20:30:36-08:00",
+      "status": "Published",
+      "apiKeySlotUsed": 2
     }
   ],
   "runs": [
@@ -867,6 +877,13 @@
       "summary": "Published 'Tinubu at G20 Summit: The Inductive Effect Explored in Globa' (World & Europe) via Key 3",
       "apiKeySlotUsed": 3,
       "eventId": "gh-202612200032"
+    },
+    {
+      "runAtIso": "2026-12-19T20:30:36-08:00",
+      "ok": true,
+      "summary": "Published 'We Must Not Destroy the Magic of Europe: Latest Developments' (World & Europe) via Key 2",
+      "apiKeySlotUsed": 2,
+      "eventId": "gh-202612200430"
     }
   ],
   "deliveredEventIds": [
@@ -877,6 +894,7 @@
     "gh-202612191627",
     "gh-202612192026",
     "gh-202612192054",
-    "gh-202612200032"
+    "gh-202612200032",
+    "gh-202612200430"
   ]
 }
