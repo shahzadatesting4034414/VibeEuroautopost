@@ -918,6 +918,13 @@
       "summary": "Published 'Europe Continues New Era of Weather Forecasting with MetOp-S' (World & Europe) via Key 1",
       "apiKeySlotUsed": 1,
       "eventId": "gh-202612201234"
+    },
+    {
+      "runAtIso": "2026-12-20T16:47:29Z",
+      "ok": false,
+      "summary": "Duplicate/No Trend Found: No fresh (<24h) non-duplicate European/global news found in last 25 posts.",
+      "apiKeySlotUsed": 0,
+      "eventId": "gh-202612201647"
     }
   ],
   "deliveredEventIds": [
@@ -931,6 +938,7 @@
     "gh-202612200032",
     "gh-202612200430",
     "gh-202612200836",
-    "gh-202612201234"
+    "gh-202612201234",
+    "gh-202612201647"
   ]
 }
