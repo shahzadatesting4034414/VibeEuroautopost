@@ -829,6 +829,16 @@
       "createdAt": "2026-12-20T00:36:15-08:00",
       "status": "Published",
       "apiKeySlotUsed": 1
+    },
+    {
+      "postId": "4881918576648472424",
+      "title": "Europe Continues New Era of Weather Forecasting with MetOp-SG B1",
+      "category": "World & Europe",
+      "url": "https://vibeeuro.blogspot.com/2026/12/europe-continues-new-era-of-weather.html",
+      "publishedIso": "2026-12-20T04:36:23-08:00",
+      "createdAt": "2026-12-20T04:36:23-08:00",
+      "status": "Published",
+      "apiKeySlotUsed": 1
     }
   ],
   "runs": [
@@ -901,6 +911,13 @@
       "summary": "Published 'Will Russia Attack Europe? Examining Current Security Discus' (World & Europe) via Key 1",
       "apiKeySlotUsed": 1,
       "eventId": "gh-202612200836"
+    },
+    {
+      "runAtIso": "2026-12-20T04:36:23-08:00",
+      "ok": true,
+      "summary": "Published 'Europe Continues New Era of Weather Forecasting with MetOp-S' (World & Europe) via Key 1",
+      "apiKeySlotUsed": 1,
+      "eventId": "gh-202612201234"
     }
   ],
   "deliveredEventIds": [
@@ -913,6 +930,7 @@
     "gh-202612192054",
     "gh-202612200032",
     "gh-202612200430",
-    "gh-202612200836"
+    "gh-202612200836",
+    "gh-202612201234"
   ]
 }
