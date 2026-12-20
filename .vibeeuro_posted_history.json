@@ -925,6 +925,13 @@
       "summary": "Duplicate/No Trend Found: No fresh (<24h) non-duplicate European/global news found in last 25 posts.",
       "apiKeySlotUsed": 0,
       "eventId": "gh-202612201647"
+    },
+    {
+      "runAtIso": "2026-12-20T20:41:41Z",
+      "ok": false,
+      "summary": "too many values to unpack (expected 2)",
+      "apiKeySlotUsed": 0,
+      "eventId": "gh-202612202041"
     }
   ],
   "deliveredEventIds": [
@@ -939,6 +946,7 @@
     "gh-202612200430",
     "gh-202612200836",
     "gh-202612201234",
-    "gh-202612201647"
+    "gh-202612201647",
+    "gh-202612202041"
   ]
 }
