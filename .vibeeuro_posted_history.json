@@ -1,5 +1,5 @@
 {
-  "nextKeyIndex": 1,
+  "nextKeyIndex": 0,
   "posts": [
     {
       "postId": "532256838940753639",
@@ -799,6 +799,16 @@
       "createdAt": "2026-12-19T12:54:22-08:00",
       "status": "Published",
       "apiKeySlotUsed": 1
+    },
+    {
+      "postId": "737858486693363942",
+      "title": "Tinubu at G20 Summit: The Inductive Effect Explored in Global Diplomacy",
+      "category": "World & Europe",
+      "url": "https://vibeeuro.blogspot.com/2026/12/tinubu-at-g20-summit-inductive-effect.html",
+      "publishedIso": "2026-12-19T16:32:21-08:00",
+      "createdAt": "2026-12-19T16:32:21-08:00",
+      "status": "Published",
+      "apiKeySlotUsed": 3
     }
   ],
   "runs": [
@@ -850,6 +860,13 @@
       "summary": "Published 'Foreign Affairs Council: High Representative Kaja Kallas Del' (World & Europe) via Key 1",
       "apiKeySlotUsed": 1,
       "eventId": "gh-202612192054"
+    },
+    {
+      "runAtIso": "2026-12-19T16:32:21-08:00",
+      "ok": true,
+      "summary": "Published 'Tinubu at G20 Summit: The Inductive Effect Explored in Globa' (World & Europe) via Key 3",
+      "apiKeySlotUsed": 3,
+      "eventId": "gh-202612200032"
     }
   ],
   "deliveredEventIds": [
@@ -859,6 +876,7 @@
     "gh-202612191233",
     "gh-202612191627",
     "gh-202612192026",
-    "gh-202612192054"
+    "gh-202612192054",
+    "gh-202612200032"
   ]
 }
