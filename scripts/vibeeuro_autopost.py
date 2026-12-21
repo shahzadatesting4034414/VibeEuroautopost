@@ -478,8 +478,9 @@ def call_gemini_grounded(prompt, start_key_index=0, use_google_search=True):
                 idx += 1
                 tried_query_param = False
                 enable_tool = use_google_search
-                use_thinking_cap = True
-                for attempt in range(2):
+                use_thinking_cap = ep_name != "vertex_v1"
+                use_json_mime = not enable_tool
+                for attempt in range(4):
                     try:
                         base_ep = ep_tpl.format(mdl=mdl)
                         if tried_query_param:
@@ -498,7 +499,7 @@ def call_gemini_grounded(prompt, start_key_index=0, use_google_search=True):
                         }
                         if enable_tool:
                             payload["tools"] = [{"googleSearch": {}}]
-                        else:
+                        elif use_json_mime:
                             gen_cfg["responseMimeType"] = "application/json"
                         if gen_cfg:
                             payload["generationConfig"] = gen_cfg
@@ -525,15 +526,20 @@ def call_gemini_grounded(prompt, start_key_index=0, use_google_search=True):
                         if not first_detailed_reason:
                             first_detailed_reason = f"{mdl}: {short_msg}"
                         low = msg.lower()
+                        is_invalid_arg_400 = "http 400" in low and ("invalid_argument" in low or "invalid argument" in low)
                         print(f"Key {key_slot} ({ep_name}) / {mdl} attempt {attempt + 1} failed: {short_msg}")
-                        if use_thinking_cap and "http 400" in low and "thinking" in low:
+                        if use_thinking_cap and "http 400" in low and ("thinking" in low or is_invalid_arg_400):
                             use_thinking_cap = False
                             continue
                         if enable_tool and (
-                            ("http 400" in low and ("tool" in low or "google_search" in low or "googlesearch" in low or "not supported" in low))
+                            ("http 400" in low and ("tool" in low or "google_search" in low or "googlesearch" in low or "not supported" in low or is_invalid_arg_400))
                             or ("http 429" in low and attempt == 0)
                         ):
                             enable_tool = False
+                            use_json_mime = True
+                            continue
+                        if use_json_mime and is_invalid_arg_400:
+                            use_json_mime = False
                             continue
                         if ("http 401" in low or "http 403" in low or ("http 400" in low and ("api_key" in low or "access_token_type_unsupported" in low))) and not tried_query_param:
                             tried_query_param = True
