@@ -203,7 +203,9 @@ def infer_topic_first_category(title, summary, ai_suggested, allowed):
         return next((c for c in allowed if "tech" in c.lower() and "ai" in c.lower()), "Tech & AI")
     if re.search(r"\b(cricket|football|soccer|premier league|champions league|la liga|bundesliga|serie a|uefa|fifa|world cup|t20|odi|test match|tennis|wimbledon|us open|f1|formula 1|grand prix|nba|nfl|olympics|medal|athlete|coach|striker|goalkeeper|tournament|stadium|match report|penalty|transfer window|sports)\b", txt):
         return next((c for c in allowed if c.lower() == "sports"), "Sports")
-    if re.search(r"\b(movie|film|cinema|box office|netflix|disney|hbo|streaming|series|tv show|actor|actress|director|celebrity|music|album|song|concert|tour|festival|oscar|grammy|emmy|bafta|lego|gaming|video game|ps5|xbox|nintendo|gta|trailer|hollywood|bollywood|entertainment|tourism|travel|culture|heritage|museum|theatre|theater|opera|fashion|podcast)\b", txt):
+    if re.search(r"\b(winter storm|snowstorm|blizzard|tornado|heatwave|severe weather|extreme weather|power outage|power outages|storm|storms|hurricane|cyclone|typhoon|flood|floods|flooding|earthquake|landslide|drought)\b", txt):
+        return next((c for c in allowed if "world" in c.lower()), "World & Europe")
+    if re.search(r"\b(movie|film|cinema|box office|netflix|disney|hbo|streaming|series|tv show|actor|actress|director|celebrity|music|album|song|concert|tour|festival|oscar|grammy|emmy|bafta|lego|gaming|video game|ps5|xbox|nintendo|gta|trailer|hollywood|bollywood|entertainment|culture|heritage|museum|theatre|theater|opera|fashion|podcast)\b", txt):
         return next((c for c in allowed if c.lower() == "entertainment"), "Entertainment")
     if re.search(r"\b(europe|european|eu|brussels|parliament|senate|commission|president|prime minister|election|summit|treaty|united nations|nato|embassy|sanctions|ceasefire|earthquake|hurricane|flood|storm|border|minister|government|policy|ukraine|russia|france|germany|uk|britain|italy|spain|poland|energy grid|power grid|nuclear|pipeline|renewable|breaking news)\b", txt):
         return next((c for c in allowed if "world" in c.lower()), "World & Europe")
@@ -636,11 +638,11 @@ Existing Live Blog Posts (use ONLY these real URLs if linking naturally):
 {STRICT_FACTUAL_SYSTEM_INSTRUCTION}
 
 MANDATORY EDITORIAL & FORMATTING RULES:
-1. ENGLISH-ONLY SOURCE ATTRIBUTION (CRITICAL): Always translate/transliterate non-English publisher names into standard English (e.g., "Jaekyung Ilbo" instead of "재경일보"). NEVER output Korean, Arabic, Chinese, Japanese, or Cyrillic characters anywhere. Credit "{src_publisher}" in the opening lead AND let the script append "Source: Originally reported by {src_publisher}." at the bottom.
+1. ENGLISH-ONLY SOURCE ATTRIBUTION (CRITICAL): Always translate/transliterate non-English publisher names into standard English (e.g., "Jaekyung Ilbo" instead of "재경일보") and keep acronyms uppercase ("BBC", "CNN", "AP", "AFP", "DW", "NATO"). NEVER output Korean, Arabic, Chinese, Japanese, or Cyrillic characters anywhere. Credit "{src_publisher}" in the opening lead, and do NOT write your own "Source: Originally reported by..." footer paragraph — the script automatically appends the verified clickable source link.
 2. JOURNALISTIC DEPTH & ZERO REPETITION: Include specific verified dates, official titles, leader names, locations, organizations, percentages, and figures strictly from the source text. Avoid generic filler.
 3. DIRECT NEWS LEAD: First paragraph (2-3 crisp sentences) starts immediately with Who, What, Where, When and names "{src_publisher}". FORBID "On this day...", "In today's world...", or "As the world...".
 4. BAN AI CLICHES: FORBID "crucial intersection", "delicate balance", "testament", "pivotal", "tapestry", "landscape", "underscores", "delve", "ever-evolving", "complex challenge", "central challenge". Write in Reuters/BBC style.
-5. Classify strictly into the SINGLE best label from {allowed_categories}. NEVER default non-tech stories to "Tech & AI".
+5. Classify strictly into the SINGLE best label from {allowed_categories}. NEVER default non-tech stories to "Tech & AI" and NEVER classify storms/weather/travel disruptions as "Entertainment".
 6. REQUIRED HTML STRUCTURE (650-950 words, NO <img>, NO <h1>, NO <script>, NO code fences, NO MathML/mrow>, NO fabricated HTML tables, short 2-3 sentence paragraphs):
    - Lead paragraph (2-3 crisp sentences with specific names, location & {src_publisher})
    - Quick Summary box: <div class="quick-summary" style="background:#F0FDF4;border-left:4px solid #0D7A5F;padding:14px 16px;border-radius:8px;margin:16px 0;"><strong>Quick Summary:</strong> [2-sentence crisp summary]</div>
@@ -648,7 +650,7 @@ MANDATORY EDITORIAL & FORMATTING RULES:
    - <h2>📋 Key Facts</h2> with 4-5 bullet points (Event Date, Primary Publisher in English, Core Issue, Geographic Focus, specific figures)
    - <h2>📌 Frequently Asked Questions</h2> with 3 relevant <h3> questions and direct <p> answers
    - Do NOT write generic "via original news report".
-7. keyHighlights: return 3 to 4 short REAL factual highlights extracted STRICTLY from the source text: [{{"title":"2-4 words","detail":"5-8 words"}}]. NEVER return image prompts, captions, "Key Fact 1", or "Verified News Report". searchDescription MUST be 140-155 chars.
+7. keyHighlights: return 3 to 4 short REAL factual highlights extracted STRICTLY from the source text: [{{"title":"2-4 words","detail":"5-11 words"}}]. NEVER drop quantity multipliers (keep "hundreds of thousands", "millions", "billion", "percent" intact!). NEVER return image prompts, captions, "Key Fact 1", or "Verified News Report". searchDescription MUST be 140-155 chars.
 Return ONLY raw JSON with keys: primaryCategory, title, labels, customPermalink, searchDescription, keyHighlights, htmlContent.'''
 
         article, key_slot = call_gemini_grounded(prompt, start_key_index=cur_key_idx, use_google_search=needs_search)
@@ -719,18 +721,81 @@ KNOWN_PUBLISHERS = {
 }
 
 
+PUBLISHER_BRAND_CASING = {
+    "bbc": "BBC",
+    "bbc news": "BBC News",
+    "bbc sport": "BBC Sport",
+    "cnn": "CNN",
+    "nbc": "NBC",
+    "cbs": "CBS",
+    "abc": "ABC",
+    "ap": "AP",
+    "apnews": "AP News",
+    "ap news": "AP News",
+    "afp": "AFP",
+    "npr": "NPR",
+    "dw": "DW",
+    "ecb": "ECB",
+    "eu": "EU",
+    "un": "UN",
+    "who": "WHO",
+    "nato": "NATO",
+    "imf": "IMF",
+    "nasa": "NASA",
+    "esa": "ESA",
+    "cnbc": "CNBC",
+    "pbs": "PBS",
+    "itv": "ITV",
+    "ft": "FT",
+    "rfi": "RFI",
+    "rte": "RTE",
+    "rbc": "RBC",
+    "tass": "TASS",
+    "wsj": "WSJ",
+    "nyt": "NYT",
+    "nytimes": "The New York Times",
+    "washingtonpost": "The Washington Post",
+    "theguardian": "The Guardian",
+    "the guardian": "The Guardian",
+    "guardian": "The Guardian",
+    "france24": "France 24",
+    "aljazeera": "Al Jazeera",
+    "alarabiya": "Al Arabiya",
+    "euronews": "Euronews",
+    "reuters": "Reuters",
+    "politico": "Politico",
+    "bloomberg": "Bloomberg",
+    "sky news": "Sky News",
+}
+
+
+def _normalize_publisher_brand(candidate):
+    clean = re.sub(r"\s+", " ", (candidate or "").strip())
+    if not clean:
+        return ""
+    exact = PUBLISHER_BRAND_CASING.get(clean.lower())
+    if exact:
+        return exact
+    return " ".join(PUBLISHER_BRAND_CASING.get(w.lower(), w) for w in clean.split())
+
+
 def ensure_english_publisher(raw_pub, src_url=""):
     txt = (raw_pub or "").strip()
     for fk, eng in KNOWN_PUBLISHERS.items():
         if fk in txt:
             return eng
     latin = re.sub(r"\s+", " ", NON_LATIN_RE.sub(" ", txt)).strip()
-    if len(latin) >= 3 and re.search(r"[A-Za-z]", latin):
-        return latin
+    if len(latin) >= 2 and re.search(r"[A-Za-z]", latin):
+        exact = PUBLISHER_BRAND_CASING.get(latin.lower())
+        if exact:
+            return exact
+        if len(latin) >= 3:
+            return _normalize_publisher_brand(latin)
     if src_url:
         host = urllib.parse.urlparse(src_url).netloc.replace("www.", "").replace("m.", "").strip()
         if host and "google.com" not in host.lower():
-            return host.split(".")[0].replace("-", " ").title()
+            base = host.split(".")[0].replace("-", " ").strip()
+            return PUBLISHER_BRAND_CASING.get(base.lower(), base.title())
     return "International News Report"
 
 
@@ -742,10 +807,18 @@ def strip_non_latin(text):
     return re.sub(r" {2,}", " ", NON_LATIN_RE.sub("", out)).strip()
 
 
+DANGLING_HIGHLIGHT_WORDS = {
+    "of", "in", "at", "to", "for", "across", "near", "over", "under", "about", "more", "than",
+    "nearly", "up", "and", "or", "with", "by", "from", "the", "a", "an",
+    "hundreds", "thousands", "millions", "billions", "dozens", "tens",
+}
+
+
 def trim_words_clean(raw, max_words=5, max_chars=38):
     words = re.sub(r"\s+", " ", (raw or "").strip()).strip(".,:;-—").split()
-    out, total = [], 0
-    for w in words:
+    out, total, idx = [], 0, 0
+    while idx < len(words):
+        w = words[idx]
         if len(out) >= max_words:
             break
         nxt = len(w) if not out else total + 1 + len(w)
@@ -753,6 +826,32 @@ def trim_words_clean(raw, max_words=5, max_chars=38):
             break
         out.append(w)
         total = nxt
+        idx += 1
+    extra = 0
+    while extra < 3 and idx < len(words) and out:
+        last_low = out[-1].lower().rstrip(".,:;")
+        next_low = words[idx].lower().rstrip(".,:;")
+        completes_qty = (
+            (last_low in {"hundreds", "thousands", "millions", "billions", "dozens", "tens"} and next_low == "of")
+            or (last_low == "of" and next_low in {"thousands", "millions", "billions", "hundreds", "people", "homes", "flights"})
+            or (re.fullmatch(r"[\d,.]+", last_low) is not None and next_low in {"thousand", "million", "billion", "percent"})
+        )
+        if not completes_qty:
+            break
+        w = words[idx]
+        if total + 1 + len(w) > max_chars + 26:
+            break
+        out.append(w)
+        total += 1 + len(w)
+        idx += 1
+        extra += 1
+    if len(out) < len(words):
+        while len(out) > 1:
+            tail = out[-1].lower().rstrip(".,:;")
+            prev = out[-2].lower().rstrip(".,:;")
+            if (prev == "of" and tail in {"hundreds", "thousands", "millions", "billions", "dozens", "tens"}) or tail not in DANGLING_HIGHLIGHT_WORDS:
+                break
+            out.pop()
     return " ".join(out).strip(".,:;-—")
 
 
@@ -848,8 +947,8 @@ def extract_real_highlights(article, body_html="", max_items=4):
     def _add(rt, rd):
         if len(points) >= max_items:
             return
-        t = trim_words_clean(LEADING_EMOJI_RE.sub("", strip_non_latin(re.sub(r"<[^>]*>", " ", rt or ""))), 5, 36)
-        d = trim_words_clean(LEADING_EMOJI_RE.sub("", strip_non_latin(re.sub(r"<[^>]*>", " ", rd or ""))), 9, 64)
+        t = trim_words_clean(LEADING_EMOJI_RE.sub("", strip_non_latin(re.sub(r"<[^>]*>", " ", rt or ""))), 5, 42)
+        d = trim_words_clean(LEADING_EMOJI_RE.sub("", strip_non_latin(re.sub(r"<[^>]*>", " ", rd or ""))), 12, 86)
         if len(t) < 3 or _is_banned_highlight(t):
             return
         safe_d = "" if (_is_banned_highlight(d) or d.lower() == t.lower()) else d
@@ -933,7 +1032,7 @@ def _is_live_url(url):
         return False
     for method in ("HEAD", "GET"):
         try:
-            req = urllib.request.Request(u, method=method, headers={"User-Agent": "VibeEuroAutoPost/5.9"})
+            req = urllib.request.Request(u, method=method, headers={"User-Agent": "VibeEuroAutoPost/6.1"})
             with urllib.request.urlopen(req, timeout=4) as resp:
                 return 200 <= getattr(resp, "status", 200) < 400
         except urllib.error.HTTPError as he:
@@ -1083,7 +1182,7 @@ def generate_and_upload_editorial_card(article, post_slug):
         headers = {
             "Authorization": f"Bearer {GITHUB_TOKEN}",
             "Accept": "application/vnd.github+json",
-            "User-Agent": "VibeEuroAutoPost/5.9",
+            "User-Agent": "VibeEuroAutoPost/6.1",
         }
         payload = {
             "message": f"chore(media): add editorial card {safe_slug}",
@@ -1128,13 +1227,14 @@ def assemble_live_html(raw_html, article, recent_links, featured_img_url=""):
 
     src_url = (article.get("sourceUrl") or "").strip()
     src_pub = ensure_english_publisher(article.get("sourcePublisher") or "", src_url)
-    if "originally reported by" not in body.lower():
-        esc_pub = html.escape(src_pub)
-        if src_url.startswith("http"):
-            esc_src = html.escape(src_url)
-            body += f'\n<p style="font-size:13px;color:#475569;margin-top:20px;clear:both;"><em>Source: Originally reported by <a href="{esc_src}" target="_blank" rel="noopener noreferrer nofollow" style="color:#0D7A5F;text-decoration:underline;">{esc_pub}</a>.</em></p>'
-        else:
-            body += f'\n<p style="font-size:13px;color:#475569;margin-top:20px;clear:both;"><em>Source: Originally reported by {esc_pub}.</em></p>'
+    esc_pub = html.escape(src_pub)
+    has_linked_source = bool(re.search(r"originally reported by\s*<a\b[^>]*href=[\"']https?://", body, flags=re.IGNORECASE))
+    if src_url.startswith("http") and not has_linked_source:
+        esc_src = html.escape(src_url)
+        body = re.sub(r"<p\b[^>]*>\s*(?:<em[^>]*>\s*)?Source:\s*Originally reported by[\s\S]*?</p>", "", body, flags=re.IGNORECASE).strip()
+        body += f'\n<p style="font-size:13px;color:#475569;margin-top:20px;clear:both;"><em>Source: Originally reported by <a href="{esc_src}" target="_blank" rel="noopener noreferrer nofollow" style="color:#0D7A5F;text-decoration:underline;">{esc_pub}</a>.</em></p>'
+    elif "originally reported by" not in body.lower():
+        body += f'\n<p style="font-size:13px;color:#475569;margin-top:20px;clear:both;"><em>Source: Originally reported by {esc_pub}.</em></p>'
 
     links_html = build_internal_links_html(recent_links, article.get("primaryCategory", ""))
     if links_html:
