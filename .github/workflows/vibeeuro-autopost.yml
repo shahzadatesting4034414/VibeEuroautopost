@@ -2,7 +2,7 @@ name: VibeEuro 4h Global Trending AutoPost
 
 on:
   schedule:
-    - cron: '0 */4 * * *'
+    - cron: '0 3,7,11,15,19,23 * * *'
   workflow_dispatch:
     inputs:
       force_latest:
@@ -25,18 +25,21 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Run 4-Key Global Trending AutoPost
+      - name: Install Pillow for editorial cover cards
+        run: python -m pip install --quiet pillow
+
+      - name: Run 3-Key Global Trending AutoPost
         env:
           BLOG_URL: "${{ vars.BLOG_URL || 'https://vibeeuro.blogspot.com' }}"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_KEY_1: ${{ secrets.GEMINI_KEY_1 }}
           GEMINI_KEY_2: ${{ secrets.GEMINI_KEY_2 }}
-          GEMINI_KEY_3: ${{ secrets.GEMINI_KEY_3 }}
-          GEMINI_KEY_4: ${{ secrets.GEMINI_KEY_4 }}
           BLOGGER_BLOG_ID: ${{ secrets.BLOGGER_BLOG_ID }}
           BLOGGER_CLIENT_ID: ${{ secrets.BLOGGER_CLIENT_ID }}
           BLOGGER_CLIENT_SECRET: ${{ secrets.BLOGGER_CLIENT_SECRET }}
           BLOGGER_REFRESH_TOKEN: ${{ secrets.BLOGGER_REFRESH_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
           SMTP_USER: ${{ secrets.SMTP_USER }}
@@ -50,7 +53,8 @@ jobs:
           if [ -n "$(git status --porcelain)" ]; then
             git config user.name "VibeEuro Auto-Publish Bot"
             git config user.email "autopilot@users.noreply.github.com"
-            git add .vibeeuro_posted_history.json
-            git commit -m "chore: update 4h run state & post history"
+            git add .vibeeuro_posted_history.json .vibeeuro_schedule.json 2>/dev/null || true
+            git commit -m "chore: update 4h run state & post history" || true
+            git pull --rebase --autostash origin HEAD || true
             git push
           fi
