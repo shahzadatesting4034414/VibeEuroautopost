@@ -990,6 +990,13 @@
       "summary": "Published 'Russian Intelligence Chief Warns Europe Cannot Hold NATO’s E' (World & Europe) via Key 1",
       "apiKeySlotUsed": 1,
       "eventId": "gh-202612211246"
+    },
+    {
+      "runAtIso": "2026-12-21T16:39:14Z",
+      "ok": false,
+      "summary": "All 3 Gemini Keys Exhausted/Failed — Key 2: HTTP 401/403 Auth | Key 3: HTTP 401/403 Auth | Key 1: HTTP 401/403 Auth",
+      "apiKeySlotUsed": 0,
+      "eventId": "gh-202612211639"
     }
   ],
   "deliveredEventIds": [
@@ -1009,6 +1016,7 @@
     "gh-202612210100",
     "gh-202612210453",
     "gh-202612210852",
-    "gh-202612211246"
+    "gh-202612211246",
+    "gh-202612211639"
   ]
 }
