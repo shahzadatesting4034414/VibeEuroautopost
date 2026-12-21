@@ -1,0 +1,44 @@
+name: VibeEuro Blog Health Audit & Auto-Repair
+
+on:
+  schedule:
+    - cron: '0 */12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  blog_audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run Safe Blog Health Audit & Auto-Repair
+        env:
+          BLOG_URL: "${{ vars.BLOG_URL || 'https://vibeeuro.blogspot.com' }}"
+          BLOGGER_BLOG_ID: ${{ secrets.BLOGGER_BLOG_ID }}
+          BLOGGER_CLIENT_ID: ${{ secrets.BLOGGER_CLIENT_ID }}
+          BLOGGER_CLIENT_SECRET: ${{ secrets.BLOGGER_CLIENT_SECRET }}
+          BLOGGER_REFRESH_TOKEN: ${{ secrets.BLOGGER_REFRESH_TOKEN }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+        run: python scripts/vibeeuro_audit.py
+
+      - name: Save audit logs
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "VibeEuro Audit Bot"
+            git config user.email "autopilot@users.noreply.github.com"
+            git add .vibeeuro_audit_logs.json .vibeeuro_audit_schedule.json 2>/dev/null || true
+            git commit -m "chore(audit): update blog health audit log" || true
+            git pull --rebase --autostash origin HEAD || true
+            git push
+          fi
