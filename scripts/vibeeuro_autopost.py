@@ -197,7 +197,7 @@ def infer_topic_first_category(title, summary, ai_suggested, allowed):
         return next((c for c in allowed if "health" in c.lower()), "Health & Wellness")
     if re.search(r"\b(nasa|esa|cern|space|planet|asteroid|galaxy|eclipse|telescope|quantum|physics|chemistry|biology|climate|emission|emissions|fossil|archaeology|genome|dna|fusion|rocket|mars|moon mission|scientific study|researchers|scientists|weather|forecast|forecasting|meteorology|meteorological|satellite|satellites|metop|eumetsat|copernicus|atmosphere|atmospheric|ocean|solar|glacier|wildfire|species|biodiversity|laboratory|discovery)\b", txt):
         return next((c for c in allowed if "science" in c.lower()), "Science")
-    if re.search(r"\b(economy|economic|eurozone|ecb|stock|stocks|nasdaq|s&p 500|dow jones|bitcoin|crypto|cryptocurrency|ethereum|interest rate|federal reserve|inflation|gdp|mortgage|banking|bank|currency|forex|bond|dividend|earnings report|tariff|tariffs|tax|oil price|gas price|energy price|company|startup|merger|acquisition|ceo|layoffs|revenue|supply chain|retail|airline|airlines|market share|ipo|enterprise|trade deal|trade|business|finance|budget|funding|investment|employment|unemployment|wage|wages|housing|rent|pension|manufacturing|industry|debt|deficit|central bank)\b", txt):
+    if re.search(r"\b(economy|economic|eurozone|ecb|stock|stocks|nasdaq|s&p|s&p 500|stoxx|ftse|dax|cac 40|dow jones|index|indices|delisted|dropped from|equity|equities|share price|shares|bitcoin|crypto|cryptocurrency|ethereum|interest rate|federal reserve|inflation|gdp|mortgage|banking|bank|currency|forex|bond|dividend|earnings report|tariff|tariffs|tax|oil price|gas price|energy price|company|startup|merger|acquisition|ceo|layoffs|revenue|supply chain|retail|airline|airlines|market share|ipo|enterprise|trade deal|trade corridor|transport corridor|middle corridor|corridor|belt and road|rail freight|transit route|trade|business|finance|budget|funding|investment|employment|unemployment|wage|wages|housing|rent|pension|manufacturing|industry|debt|deficit|central bank)\b", txt):
         return next((c for c in allowed if "business" in c.lower() or "economy" in c.lower()), "Business & Economy")
     if re.search(r"\b(ai|artificial intelligence|openai|chatgpt|gemini|claude|llm|nvidia|apple|iphone|android|google|microsoft|meta|cybersecurity|ransomware|hack|data breach|software|chip|semiconductor|robot|robotics|tesla|cloud computing|smartphone|laptop|browser|5g|6g|starlink|drone|drones|electric vehicle|battery|data center|privacy)\b", txt):
         return next((c for c in allowed if "tech" in c.lower() and "ai" in c.lower()), "Tech & AI")
@@ -921,10 +921,33 @@ def build_animated_card_html(article, body_html=""):
     )
 
 
+def _is_live_url(url):
+    u = (url or "").strip()
+    if not u.startswith("http") or "blogger.com/blog/post/edit" in u.lower():
+        return False
+    for method in ("HEAD", "GET"):
+        try:
+            req = urllib.request.Request(u, method=method, headers={"User-Agent": "VibeEuroAutoPost/5.9"})
+            with urllib.request.urlopen(req, timeout=4) as resp:
+                return 200 <= getattr(resp, "status", 200) < 400
+        except urllib.error.HTTPError as he:
+            if method == "HEAD" and he.code in (403, 405):
+                continue
+            return False
+        except Exception:
+            return False
+    return False
+
+
 def build_internal_links_html(recent_links, primary_cat):
-    # Strictly same-category links only (never attach unrelated posts like LEGO guides to geopolitics)
+    # Strictly same-category AND verified-live links only (never attach deleted 404 or unrelated posts)
     same_cat = [(t, u) for t, u, cs in recent_links if any(c.lower() == primary_cat.lower() for c in cs)]
-    chosen = same_cat[:3]
+    chosen = []
+    for t, u in same_cat:
+        if len(chosen) >= 3:
+            break
+        if _is_live_url(u):
+            chosen.append((t, u))
     if not chosen:
         return ""
     lis = "\n".join(
@@ -1018,24 +1041,26 @@ def generate_and_upload_editorial_card(article, post_slug):
             draw.text((64, ty), line, fill=(248, 250, 252), font=f_title)
             ty += 54
 
-        # 3 highlight cards from images[]
-        slots = article.get("images") or []
+        # Up to 3 real highlight cards only (zero fake placeholders)
+        real_pts = extract_real_highlights(article, article.get("htmlContent") or "", max_items=3)
         by = max(325, ty + 22)
-        for i in range(3):
-            sl = slots[i] if i < len(slots) else {}
-            st = trim_words_clean(strip_non_latin(sl.get("sectionHeading") or f"Key Development {i+1}"), 4, 30)
-            ss = trim_words_clean(strip_non_latin(sl.get("caption") or "Verified News Update"), 5, 38)
+        for st_esc, ss_esc in real_pts:
+            st = trim_words_clean(html.unescape(st_esc), 4, 30)
+            ss = trim_words_clean(html.unescape(ss_esc), 5, 38) if ss_esc else ""
             draw.rounded_rectangle([64, by, 780, by + 68], radius=14, fill=(13, 46, 39), outline=(48, 118, 99), width=2)
             draw.ellipse([82, by + 16, 118, by + 52], outline=accent, width=3)
-            draw.text((134, by + 12), st, fill=(255, 255, 255), font=f_card_t)
-            draw.text((134, by + 39), ss, fill=(186, 230, 215), font=f_card_s)
+            if ss:
+                draw.text((134, by + 12), st, fill=(255, 255, 255), font=f_card_t)
+                draw.text((134, by + 39), ss, fill=(186, 230, 215), font=f_card_s)
+            else:
+                draw.text((134, by + 22), st, fill=(255, 255, 255), font=f_card_t)
             by += 80
 
         # Timestamp & brand footer
         now_pkt_lbl = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5))).strftime("%b %d, %Y • %I:%M %p PKT")
         draw.text((855, 385), now_pkt_lbl, fill=accent, font=f_card_t)
         draw.text((855, 425), "VibeEuro Newsroom", fill=(226, 232, 240), font=f_sub)
-        draw.text((855, 458), "Verified Report", fill=(167, 243, 208), font=f_card_s)
+        draw.text((855, 458), "Latest Update", fill=(167, 243, 208), font=f_card_s)
 
         draw.line([(64, h - 78), (w - 64, h - 78)], fill=(38, 102, 86), width=2)
         draw.text((64, h - 62), "VibeEuro", fill=accent, font=f_foot)
@@ -1052,7 +1077,7 @@ def generate_and_upload_editorial_card(article, post_slug):
         headers = {
             "Authorization": f"Bearer {GITHUB_TOKEN}",
             "Accept": "application/vnd.github+json",
-            "User-Agent": "VibeEuroAutoPost/5.5",
+            "User-Agent": "VibeEuroAutoPost/5.9",
         }
         payload = {
             "message": f"chore(media): add editorial card {safe_slug}",
