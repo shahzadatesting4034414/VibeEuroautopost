@@ -869,6 +869,16 @@
       "createdAt": "2026-12-21T17:46:54+05:00",
       "status": "Published",
       "apiKeySlotUsed": 1
+    },
+    {
+      "postId": "2228894659816504619",
+      "title": "Gerwyn Price Rules Out 2027 Premier League Darts",
+      "category": "Sports",
+      "url": "https://vibeeuro.blogspot.com/2026/12/gerwyn-price-rules-out-2027-premier.html",
+      "publishedIso": "2026-12-22T00:41:25+05:00",
+      "createdAt": "2026-12-22T00:41:25+05:00",
+      "status": "Published",
+      "apiKeySlotUsed": 1
     }
   ],
   "runs": [
@@ -997,6 +1007,13 @@
       "summary": "All 3 Gemini Keys Exhausted/Failed — Key 2: HTTP 401/403 Auth | Key 3: HTTP 401/403 Auth | Key 1: HTTP 401/403 Auth",
       "apiKeySlotUsed": 0,
       "eventId": "gh-202612211639"
+    },
+    {
+      "runAtIso": "2026-12-22T00:41:25+05:00",
+      "ok": true,
+      "summary": "Published 'Gerwyn Price Rules Out 2027 Premier League Darts' (Sports) via Key 1",
+      "apiKeySlotUsed": 1,
+      "eventId": "gh-202612211941"
     }
   ],
   "deliveredEventIds": [
@@ -1017,6 +1034,7 @@
     "gh-202612210453",
     "gh-202612210852",
     "gh-202612211246",
-    "gh-202612211639"
+    "gh-202612211639",
+    "gh-202612211941"
   ]
 }
