@@ -1,12 +1,15 @@
+import base64
 import datetime
 import email.mime.text
 import email.utils
 import html
+import io
 import json
 import os
 import re
 import smtplib
 import sys
+import textwrap
 import time
 import urllib.error
 import urllib.parse
@@ -18,6 +21,8 @@ BLOGGER_BLOG_ID = os.environ.get("BLOGGER_BLOG_ID", "9010130174692747685").strip
 BLOGGER_CLIENT_ID = os.environ.get("BLOGGER_CLIENT_ID", "").strip()
 BLOGGER_CLIENT_SECRET = os.environ.get("BLOGGER_CLIENT_SECRET", "").strip()
 BLOGGER_REFRESH_TOKEN = os.environ.get("BLOGGER_REFRESH_TOKEN", "").strip()
+GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
+GITHUB_REPOSITORY = os.environ.get("GITHUB_REPOSITORY", "").strip()
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "").strip()
 ALERT_EMAIL = os.environ.get("ALERT_EMAIL", "").strip()
 SMTP_USER = os.environ.get("SMTP_USER", "").strip()
@@ -25,12 +30,12 @@ SMTP_PASS = os.environ.get("SMTP_PASS", "").strip()
 APPS_SCRIPT_WEBHOOK_URL = os.environ.get("APPS_SCRIPT_WEBHOOK_URL", "").strip()
 PUBLISH_AS_DRAFT = False
 HISTORY_FILE = ".vibeeuro_posted_history.json"
-STANDARD_CATEGORIES = ["World & Europe", "Business & Economy", "Tech & AI", "Science", "Health & Wellness", "Guides", "Mobile Apps"]
-STRICT_FACTUAL_SYSTEM_INSTRUCTION = "STRICT FACTUAL ACCURACY RULE: Write ONLY about the verified live news event happening on today's exact date. You are strictly forbidden from inventing, guessing, or fabricating any facts, quotes, treaty names, statistics, dates, comparison tables, or future outcomes that do not appear in the provided source text or live Google Search grounding results. If specific statistics or comparisons are not present in the verified news report, do NOT create a fabricated HTML table—use clear factual bullet points based solely on verified details."
+STANDARD_CATEGORIES = ["World & Europe", "Business & Economy", "Tech & AI", "Entertainment", "Sports", "Science", "Health & Wellness", "Guides", "Mobile Apps"]
+STRICT_FACTUAL_SYSTEM_INSTRUCTION = "STRICT FACTUAL & JOURNALISTIC ACCURACY RULE: Write ONLY about the verified live news event using concrete facts from the provided source text and live Google Search grounding results. Extract and include exact names of countries, cities, regions, people, organizations, companies, dates, and specific figures/percentages/amounts. NEVER generalize (e.g., write Sweden's Kiruna region, not northern regions). Write in crisp, direct Reuters/BBC news style with ZERO repetition across paragraphs or sections. Start immediately with the core news hook (Who, What, Where, When) — NEVER open with On this day, In today's world, or As the world. Strictly FORBID AI clichés: crucial intersection, delicate balance, testament, pivotal, tapestry, landscape, underscores, delve, ever-evolving, complex challenge, central challenge. Keep EVERY H2 heading short (3 to 5 words max). NEVER invent facts, quotes, treaty names, statistics, dates, or fabricated HTML comparison tables—use clear factual bullet points when exact comparisons are absent."
 
 def collect_gemini_keys():
     combined = []
-    for env_name in ("GEMINI_KEY_1", "GEMINI_KEY_2", "GEMINI_KEY_3", "GEMINI_KEY_4", "GEMINI_API_KEY"):
+    for env_name in ("GEMINI_API_KEY", "GEMINI_KEY_1", "GEMINI_KEY_2"):
         raw = os.environ.get(env_name, "").strip()
         if not raw:
             continue
@@ -38,7 +43,7 @@ def collect_gemini_keys():
             clean = piece.strip().strip('"').strip("'")
             if clean and clean not in combined:
                 combined.append(clean)
-    return combined[:4]
+    return combined[:3]
 
 GEMINI_KEYS = collect_gemini_keys()
 
@@ -113,10 +118,53 @@ def norm_tokens(title):
     return {w for w in cleaned.split() if len(w) >= 3 and w not in STOP_WORDS}
 
 
+ERROR_PATTERNS = [
+    re.compile(r"\bHTTP\s*(?:400|403|429|500|503)\b", re.IGNORECASE),
+    re.compile(r"\bAPI\s*Key\b", re.IGNORECASE),
+    re.compile(r"\bGEMINI_KEY(?:_\d+)?\b", re.IGNORECASE),
+    re.compile(r"\bQuota\s+exceeded\b", re.IGNORECASE),
+    re.compile(r"\bBad\s+Request\b", re.IGNORECASE),
+    re.compile(r"\bServerException\b", re.IGNORECASE),
+    re.compile(r"\bundefined\b"),
+    re.compile(r"\bnull\b"),
+]
+
+
+def is_valid_news_source(text, min_len=80):
+    clean = (text or "").strip()
+    if len(clean) < min_len:
+        return False
+    return not any(p.search(clean) for p in ERROR_PATTERNS)
+
+
+def contains_error_signature(text):
+    clean = (text or "").strip()
+    if not clean:
+        return True
+    return any(p.search(clean) for p in ERROR_PATTERNS)
+
+
+def compute_headline_similarity(a, b):
+    norm_a = " ".join(re.sub(r"[^a-z0-9\s]", " ", (a or "").lower()).split())
+    norm_b = " ".join(re.sub(r"[^a-z0-9\s]", " ", (b or "").lower()).split())
+    if not norm_a or not norm_b:
+        return 0.0
+    if norm_a == norm_b:
+        return 1.0
+    tok_a = norm_tokens(a)
+    tok_b = norm_tokens(b)
+    if not tok_a or not tok_b:
+        return 0.0
+    inter = len(tok_a.intersection(tok_b))
+    union = len(tok_a.union(tok_b))
+    jaccard = (inter / union) if union else 0.0
+    overlap = inter / min(len(tok_a), len(tok_b))
+    return max(jaccard, overlap if inter >= 3 else jaccard)
+
+
 def is_duplicate_entity(candidate, existing_titles):
     cand_norm = " ".join(re.sub(r"[^a-z0-9\s]", " ", (candidate or "").lower()).split())
-    cand_tok = norm_tokens(candidate)
-    for prev in existing_titles[:25]:
+    for prev in existing_titles[:100]:
         prev_norm = " ".join(re.sub(r"[^a-z0-9\s]", " ", (prev or "").lower()).split())
         if not prev_norm:
             continue
@@ -124,28 +172,40 @@ def is_duplicate_entity(candidate, existing_titles):
             return True
         if (len(cand_norm) >= 14 and cand_norm[:20] in prev_norm) or (len(prev_norm) >= 14 and prev_norm[:20] in cand_norm):
             return True
-        prev_tok = norm_tokens(prev)
-        if len(cand_tok) >= 2 and len(prev_tok) >= 2:
-            shared = cand_tok.intersection(prev_tok)
-            ratio = len(shared) / min(len(cand_tok), len(prev_tok))
-            if len(shared) >= 3 or (len(shared) >= 2 and ratio >= 0.55):
-                return True
+        if compute_headline_similarity(candidate, prev) >= 0.70:
+            return True
     return False
+
+
+def clean_headline_fillers(title):
+    clean = (title or "").strip()
+    patterns = [
+        r"\s*[:\-–—]\s*(?:Latest Developments and Perspectives|Latest News and Updates|Examining Current .*|Breaking News Updates?|What You Need to Know|Everything You Need to Know|Complete Guide|Ultimate Guide)\s*$",
+        r"\s+Amid\s+(?:Europe|Global|World)\s+News\s+Updates?\s*$",
+        r"\s+in\s+Global\s+Diplomacy\s*$",
+    ]
+    for pat in patterns:
+        clean = re.sub(pat, "", clean, flags=re.IGNORECASE)
+    return re.sub(r"\s{2,}", " ", clean).strip(" :-–—")
 
 
 def infer_topic_first_category(title, summary, ai_suggested, allowed):
     txt = f"{title} {summary}".lower()
     if re.search(r"\b(mobile app|mobile apps|android app|ios app|play store|app store|whatsapp|telegram|tiktok|instagram|apk|smartphone app|iphone app)\b", txt):
         return next((c for c in allowed if c.lower() == "mobile apps"), "Mobile Apps")
-    if re.search(r"\b(health|medical|doctor|hospital|disease|vaccine|virus|outbreak|nutrition|diet|fitness|workout|sleep|mental health|therapy|skincare|skin|hair|remedy|unani|herbal|vitamin|symptom|fda|who|wellness|diabetes|blood pressure|cancer|clinical trial|public health)\b", txt):
+    if re.search(r"\b(health|medical|doctor|hospital|disease|vaccine|virus|outbreak|nutrition|diet|fitness|workout|sleep|mental health|therapy|skincare|skin|hair|remedy|unani|herbal|vitamin|symptom|fda|who|wellness|diabetes|blood pressure|cancer|clinical trial|public health|surgery|medicine|patient|patients|clinic|pharmacist|drug|drugs|obesity|flu|measles|epidemic)\b", txt):
         return next((c for c in allowed if "health" in c.lower()), "Health & Wellness")
-    if re.search(r"\b(nasa|esa|cern|space|planet|asteroid|galaxy|eclipse|telescope|quantum|physics|chemistry|biology|climate|emission|emissions|fossil|archaeology|genome|dna|fusion|rocket|mars|moon mission|scientific study|researchers|scientists)\b", txt):
+    if re.search(r"\b(nasa|esa|cern|space|planet|asteroid|galaxy|eclipse|telescope|quantum|physics|chemistry|biology|climate|emission|emissions|fossil|archaeology|genome|dna|fusion|rocket|mars|moon mission|scientific study|researchers|scientists|weather|forecast|forecasting|meteorology|meteorological|satellite|satellites|metop|eumetsat|copernicus|atmosphere|atmospheric|ocean|solar|glacier|wildfire|species|biodiversity|laboratory|discovery)\b", txt):
         return next((c for c in allowed if "science" in c.lower()), "Science")
-    if re.search(r"\b(economy|economic|eurozone|ecb|stock|stocks|nasdaq|s&p 500|dow jones|bitcoin|crypto|cryptocurrency|ethereum|interest rate|federal reserve|inflation|gdp|mortgage|banking|bank|currency|forex|bond|dividend|earnings report|tariff|tariffs|tax|oil price|gas price|energy price|company|startup|merger|acquisition|ceo|layoffs|revenue|supply chain|retail|airline|market share|ipo|enterprise|trade deal|business|finance|budget)\b", txt):
+    if re.search(r"\b(economy|economic|eurozone|ecb|stock|stocks|nasdaq|s&p 500|dow jones|bitcoin|crypto|cryptocurrency|ethereum|interest rate|federal reserve|inflation|gdp|mortgage|banking|bank|currency|forex|bond|dividend|earnings report|tariff|tariffs|tax|oil price|gas price|energy price|company|startup|merger|acquisition|ceo|layoffs|revenue|supply chain|retail|airline|airlines|market share|ipo|enterprise|trade deal|trade|business|finance|budget|funding|investment|employment|unemployment|wage|wages|housing|rent|pension|manufacturing|industry|debt|deficit|central bank)\b", txt):
         return next((c for c in allowed if "business" in c.lower() or "economy" in c.lower()), "Business & Economy")
-    if re.search(r"\b(ai|artificial intelligence|openai|chatgpt|gemini|claude|llm|nvidia|apple|iphone|android|google|microsoft|meta|cybersecurity|ransomware|hack|data breach|software|chip|semiconductor|robot|robotics|tesla|cloud computing)\b", txt):
+    if re.search(r"\b(ai|artificial intelligence|openai|chatgpt|gemini|claude|llm|nvidia|apple|iphone|android|google|microsoft|meta|cybersecurity|ransomware|hack|data breach|software|chip|semiconductor|robot|robotics|tesla|cloud computing|smartphone|laptop|browser|5g|6g|starlink|drone|drones|electric vehicle|battery|data center|privacy)\b", txt):
         return next((c for c in allowed if "tech" in c.lower() and "ai" in c.lower()), "Tech & AI")
-    if re.search(r"\b(europe|european|eu|brussels|parliament|senate|commission|president|prime minister|election|summit|treaty|united nations|nato|embassy|sanctions|ceasefire|earthquake|hurricane|flood|storm|border|minister|government|policy|ukraine|russia|france|germany|uk|britain|italy|spain|poland|energy grid|power grid|nuclear|pipeline|renewable|breaking news|cricket|football|soccer|sports|movie|film|celebrity|entertainment)\b", txt):
+    if re.search(r"\b(cricket|football|soccer|premier league|champions league|la liga|bundesliga|serie a|uefa|fifa|world cup|t20|odi|test match|tennis|wimbledon|us open|f1|formula 1|grand prix|nba|nfl|olympics|medal|athlete|coach|striker|goalkeeper|tournament|stadium|match report|penalty|transfer window|sports)\b", txt):
+        return next((c for c in allowed if c.lower() == "sports"), "Sports")
+    if re.search(r"\b(movie|film|cinema|box office|netflix|disney|hbo|streaming|series|tv show|actor|actress|director|celebrity|music|album|song|concert|tour|festival|oscar|grammy|emmy|bafta|lego|gaming|video game|ps5|xbox|nintendo|gta|trailer|hollywood|bollywood|entertainment|tourism|travel|culture|heritage|museum|theatre|theater|opera|fashion|podcast)\b", txt):
+        return next((c for c in allowed if c.lower() == "entertainment"), "Entertainment")
+    if re.search(r"\b(europe|european|eu|brussels|parliament|senate|commission|president|prime minister|election|summit|treaty|united nations|nato|embassy|sanctions|ceasefire|earthquake|hurricane|flood|storm|border|minister|government|policy|ukraine|russia|france|germany|uk|britain|italy|spain|poland|energy grid|power grid|nuclear|pipeline|renewable|breaking news)\b", txt):
         return next((c for c in allowed if "world" in c.lower()), "World & Europe")
     if re.search(r"\b(how to|step-by-step|tutorial|checklist|beginner guide|troubleshooting|walkthrough)\b", txt):
         return next((c for c in allowed if c.lower() == "guides"), "Guides")
@@ -296,26 +356,37 @@ def extract_source_text(url):
             low_p = txt.lower()
             if len(txt) >= 55 and not low_p.startswith(("cookie", "subscribe", "sign up", "privacy policy", "comprehensive up-to-date news", "we use cookies")):
                 paragraphs.append(txt)
-            if len(" ".join(paragraphs)) >= 2200:
+            if len(paragraphs) >= 8 or len(" ".join(paragraphs)) >= 1800:
                 break
         combined = " ".join([x for x in [meta_desc] + paragraphs if x]).strip()
         if "comprehensive up-to-date news coverage" in combined.lower() and len(paragraphs) == 0:
             return ""
-        return combined[:2400]
+        return combined[:1800]
     except Exception:
         return ""
 
 
-def fetch_live_trends_all(recent_titles):
+def fetch_live_trends_all(recent_titles, recent_categories=None):
+    recent_cats_low = [str(c).strip().lower() for c in (recent_categories or [])[-3:] if str(c).strip()]
     urls = [
-        "https://news.google.com/rss/search?q=(Europe+OR+%22European+Union%22)+when:1d&hl=en-GB&gl=GB&ceid=GB:en",
-        "https://news.google.com/rss/search?q=(Europe+politics+OR+EU+parliament+OR+global+summit)+when:1d&hl=en-GB&gl=GB&ceid=GB:en",
-        "https://news.google.com/rss/search?q=(energy+OR+renewable+OR+%22gas+price%22+OR+%22oil+price%22+Europe)+when:1d&hl=en-GB&gl=GB&ceid=GB:en",
-        "https://news.google.com/rss/headlines/section/topic/WORLD?hl=en-GB&gl=GB&ceid=GB:en",
-        "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=en-GB&gl=GB&ceid=GB:en",
-        "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-GB&gl=GB&ceid=GB:en",
+        # Diverse direct English publishers across ALL categories so posts never pile into World & Europe
+        "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml",
+        "https://feeds.bbci.co.uk/news/technology/rss.xml",
+        "https://feeds.bbci.co.uk/news/business/rss.xml",
+        "https://feeds.bbci.co.uk/news/health/rss.xml",
+        "https://feeds.bbci.co.uk/sport/rss.xml",
+        "https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml",
+        "https://feeds.bbci.co.uk/news/world/europe/rss.xml",
+        "https://www.theguardian.com/science/rss",
+        "https://www.theguardian.com/technology/rss",
+        "https://www.theguardian.com/world/europe-news/rss",
+        "https://rss.dw.com/xml/rss-en-eu",
+        # Google News fallbacks
         "https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=en-GB&gl=GB&ceid=GB:en",
+        "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-GB&gl=GB&ceid=GB:en",
+        "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=en-GB&gl=GB&ceid=GB:en",
         "https://news.google.com/rss/headlines/section/topic/HEALTH?hl=en-GB&gl=GB&ceid=GB:en",
+        "https://news.google.com/rss/headlines/section/topic/WORLD?hl=en-GB&gl=GB&ceid=GB:en",
     ]
     now_dt = datetime.datetime.now(datetime.timezone.utc)
     scored = []
@@ -325,14 +396,19 @@ def fetch_live_trends_all(recent_titles):
             xml_txt = http_req(u, timeout=15)
             root = ET.fromstring(xml_txt)
             for item in root.findall(".//item"):
-                t = ((item.findtext("title") or "").rsplit(" - ", 1)[0]).strip()
+                full_t = (item.findtext("title") or "").strip()
+                t = (full_t.rsplit(" - ", 1)[0]).strip()
+                src_el = item.find("source")
+                publisher = (src_el.text.strip() if (src_el is not None and src_el.text) else "")
+                if not publisher and " - " in full_t:
+                    publisher = full_t.rsplit(" - ", 1)[1].strip()
                 link = (item.findtext("link") or "").strip()
                 desc_raw = (item.findtext("description") or "").strip()
                 desc = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", desc_raw))).strip()[:400]
                 if not t or len(t) < 8 or re.search(r"[\u0600-\u06FF]", t):
                     continue
                 low_t = t.lower()
-                if "complete guide" in low_t or "ultimate guide" in low_t or low_t in ("daily search trends", "top stories"):
+                if any(bad in low_t for bad in ("complete guide", "ultimate guide", "we must not", "opinion:", "editorial:", "daily search trends", "top stories")):
                     continue
                 pub_raw = (item.findtext("pubDate") or "").strip()
                 if not pub_raw:
@@ -350,9 +426,18 @@ def fetch_live_trends_all(recent_titles):
                 if t in seen or is_duplicate_entity(t, recent_titles[:25]):
                     continue
                 seen.add(t)
-                scored.append((max(0.0, age_hours), {
+                eng_pub = ensure_english_publisher(publisher, link)
+                is_gnews = "news.google.com" in link.lower()
+                cand_cat = infer_topic_first_category(t, desc, "", STANDARD_CATEGORIES)
+                cat_penalty = 20.0 if cand_cat.lower() in recent_cats_low else 0.0
+                if recent_cats_low and cand_cat.lower() == recent_cats_low[-1]:
+                    cat_penalty += 15.0
+                rank_score = max(0.0, age_hours) + (10.0 if is_gnews else 0.0) + cat_penalty
+                scored.append((rank_score, {
                     "title": t,
                     "url": link,
+                    "publisher": eng_pub,
+                    "category": cand_cat,
                     "pubDate": pdt_utc.strftime("%a, %d %b %Y %H:%M:%S GMT"),
                     "summary": desc,
                     "age_hours": round(max(0.0, age_hours), 1),
@@ -366,17 +451,23 @@ def fetch_live_trends_all(recent_titles):
 def call_gemini_grounded(prompt, start_key_index=0, use_google_search=True):
     last_err = Exception("Gemini unavailable")
     key_summaries = []
-    base_models = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-flash"]
+    base_models = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"]
     rotated_order = [((start_key_index + off) % len(GEMINI_KEYS)) for off in range(len(GEMINI_KEYS))]
     for raw_idx in rotated_order:
         key_slot = raw_idx + 1
         current_key = GEMINI_KEYS[raw_idx]
         key_reason = "unavailable"
-        endpoint_bases = [
-            ("ai_studio", "https://generativelanguage.googleapis.com/v1beta/models/{mdl}:generateContent", [base_models]),
-            ("vertex_v1beta1", "https://aiplatform.googleapis.com/v1beta1/publishers/google/models/{mdl}:generateContent", [[base_models[0], "gemini-2.5-flash", "gemini-2.5-flash-lite"]]),
-            ("vertex_v1", "https://aiplatform.googleapis.com/v1/publishers/google/models/{mdl}:generateContent", [[base_models[0], "gemini-2.5-flash", "gemini-2.5-flash-lite"]]),
-        ]
+        first_detailed_reason = None
+        if current_key.startswith("AQ."):
+            endpoint_bases = [
+                ("ai_studio", "https://generativelanguage.googleapis.com/v1beta/models/{mdl}:generateContent", [base_models]),
+                ("vertex_v1beta1", "https://aiplatform.googleapis.com/v1beta1/publishers/google/models/{mdl}:generateContent", [[base_models[0], "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"]]),
+                ("vertex_v1", "https://aiplatform.googleapis.com/v1/publishers/google/models/{mdl}:generateContent", [[base_models[0], "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"]]),
+            ]
+        else:
+            endpoint_bases = [
+                ("ai_studio", "https://generativelanguage.googleapis.com/v1beta/models/{mdl}:generateContent", [base_models]),
+            ]
         rotate_key = False
         for ep_name, ep_tpl, model_groups in endpoint_bases:
             models_for_key = list(dict.fromkeys(model_groups[0]))
@@ -387,7 +478,8 @@ def call_gemini_grounded(prompt, start_key_index=0, use_google_search=True):
                 idx += 1
                 tried_query_param = False
                 enable_tool = use_google_search
-                for attempt in range(3):
+                use_thinking_cap = True
+                for attempt in range(2):
                     try:
                         base_ep = ep_tpl.format(mdl=mdl)
                         if tried_query_param:
@@ -397,6 +489,9 @@ def call_gemini_grounded(prompt, start_key_index=0, use_google_search=True):
                         else:
                             req_url = base_ep
                             req_headers = {"x-goog-api-key": current_key}
+                        gen_cfg = {}
+                        if use_thinking_cap:
+                            gen_cfg["thinkingConfig"] = {"thinkingBudget": 0}
                         payload = {
                             "systemInstruction": {"parts": [{"text": STRICT_FACTUAL_SYSTEM_INSTRUCTION}]},
                             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
@@ -404,7 +499,9 @@ def call_gemini_grounded(prompt, start_key_index=0, use_google_search=True):
                         if enable_tool:
                             payload["tools"] = [{"googleSearch": {}}]
                         else:
-                            payload["generationConfig"] = {"responseMimeType": "application/json"}
+                            gen_cfg["responseMimeType"] = "application/json"
+                        if gen_cfg:
+                            payload["generationConfig"] = gen_cfg
                         res = json.loads(http_req(req_url, data=payload, headers=req_headers))
                         cands = res.get("candidates") or []
                         if not cands:
@@ -423,9 +520,15 @@ def call_gemini_grounded(prompt, start_key_index=0, use_google_search=True):
                         return parsed, key_slot
                     except Exception as e:
                         last_err = e
-                        msg = str(e)
+                        msg = str(e).replace(current_key, "[KEY]")
+                        short_msg = re.sub(r"\s+", " ", msg).strip()[:120]
+                        if not first_detailed_reason:
+                            first_detailed_reason = f"{mdl}: {short_msg}"
                         low = msg.lower()
-                        print(f"Key {key_slot} ({ep_name}) / {mdl} attempt {attempt + 1} failed: {msg}")
+                        print(f"Key {key_slot} ({ep_name}) / {mdl} attempt {attempt + 1} failed: {short_msg}")
+                        if use_thinking_cap and "http 400" in low and "thinking" in low:
+                            use_thinking_cap = False
+                            continue
                         if enable_tool and (
                             ("http 400" in low and ("tool" in low or "google_search" in low or "googlesearch" in low or "not supported" in low))
                             or ("http 429" in low and attempt == 0)
@@ -436,12 +539,12 @@ def call_gemini_grounded(prompt, start_key_index=0, use_google_search=True):
                             tried_query_param = True
                             continue
                         if "http 429" in low or "quota" in low:
-                            key_reason = "HTTP 429 Quota"
+                            key_reason = first_detailed_reason or "HTTP 429 Quota"
                             rotate_key = True
                             break
                         if "http 503" in low:
                             key_reason = f"HTTP 503 ({mdl})"
-                            if mdl != "gemini-2.5-flash" and "gemini-2.5-flash" in models_for_key[idx:]:
+                            if idx < len(models_for_key):
                                 break
                             rotate_key = True
                             break
@@ -450,81 +553,103 @@ def call_gemini_grounded(prompt, start_key_index=0, use_google_search=True):
                             rotate_key = True
                             break
                         if "http 401" in low or "http 403" in low or "api_key_invalid" in low or "access_token_type_unsupported" in low:
-                            key_reason = "HTTP 401/403 Auth"
+                            key_reason = first_detailed_reason or "HTTP 401/403 Auth"
                             try_next_ep = True
                             break
                         if "http 404" in low or "not found" in low or "no longer available" in low or "deprecated" in low:
-                            key_reason = f"HTTP 404 ({mdl})"
+                            key_reason = first_detailed_reason or f"HTTP 404 ({mdl})"
                             break
                         time.sleep(0.8)
                 if rotate_key or try_next_ep:
                     break
             if rotate_key:
                 break
-        key_summaries.append(f"Key {key_slot}: {key_reason}")
+        key_summaries.append(f"Key {key_slot}: {first_detailed_reason or key_reason}")
     detail = " | ".join(key_summaries) or str(last_err)
     raise RuntimeError(f"All {len(GEMINI_KEYS)} Gemini Keys Exhausted/Failed — {detail}")
 
 
 def fact_check_article(article, source_item, source_text, allowed_categories, start_key_index=0):
     now_utc = datetime.datetime.now(datetime.timezone.utc).strftime("%a, %d %b %Y %H:%M:%S GMT")
+    needs_search = len((source_text or "").strip()) < 350
     audit_prompt = f'''UTC Date: {now_utc}
 Source: {source_item.get("title", "")} | {source_item.get("pubDate", "")} | {source_item.get("url", "")}
-Source Text: {(source_text[:1500] or source_item.get("summary", ""))[:1500]}
+Source Text: {(source_text[:1400] or source_item.get("summary", ""))[:1400]}
 Categories: {allowed_categories}
 Title: {article.get("title", "")} | Category: {article.get("primaryCategory", "")}
-HTML: {article.get("htmlContent", "")[:4200]}
+HTML: {article.get("htmlContent", "")[:3600]}
 
-Audit with Google Search grounding: (a) dates match today, (b) all people/orgs/policies/events real, (c) zero fabricated claims/treaties/quotes/stats/tables.
-Verdicts: "PASS" (leave correctedHtml ""), "REVISED" (fix minor issue in correctedHtml, no img/h1/script), "ABORT" (unverified/outdated/hallucinated).
+Audit strictly against source text{' and Google Search grounding' if needs_search else ''}: (a) dates match today, (b) all people/orgs/policies/events real, (c) zero fabricated claims/treaties/quotes/stats/tables.
+Verdicts: "PASS" (leave correctedHtml ""), "REVISED" (fix minor issue in correctedHtml, no img/h1/script/code fences/mrow>), "ABORT" (unverified/outdated/hallucinated).
 Return ONLY raw JSON: {{"verdict":"PASS|REVISED|ABORT","issues":[],"correctedTitle":"","correctedCategory":"","correctedHtml":""}}'''
-    return call_gemini_grounded(audit_prompt, start_key_index=start_key_index, use_google_search=True)
+    return call_gemini_grounded(audit_prompt, start_key_index=start_key_index, use_google_search=needs_search)
 
 
-def generate_adsense_article(recent_titles, allowed_categories, recent_links, start_key_index=0):
+def generate_adsense_article(recent_titles, allowed_categories, recent_links, start_key_index=0, recent_categories=None):
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     now_pkt = now_utc.astimezone(datetime.timezone(datetime.timedelta(hours=5)))
     utc_str = now_utc.strftime("%a, %d %b %Y %H:%M:%S GMT")
     pkt_str = now_pkt.strftime("%A, %B %d, %Y %I:%M %p PKT")
 
-    live_trends = fetch_live_trends_all(recent_titles)
+    live_trends = fetch_live_trends_all(recent_titles, recent_categories=recent_categories)
     if not live_trends:
-        raise RuntimeError("Duplicate/No Trend Found: No fresh (<24h) non-duplicate European/global news found in last 25 posts.")
+        raise RuntimeError("Duplicate/No Trend Found: No fresh (<24h) non-duplicate European/global news found in local history.")
 
     links_ctx = "\n".join([f"- {t} -> {u}" for t, u, _ in recent_links[:5]]) or "None yet"
     cur_key_idx = start_key_index
     abort_notes = []
 
-    for cand in live_trends[:2]:
+    for ci, cand in enumerate(live_trends[:6]):
         src_url = cand.get("url", "")
-        src_text = extract_source_text(src_url) or cand.get("summary", "")
+        src_publisher = (cand.get("publisher") or "").strip() or "Verified News Source"
+        src_text = (extract_source_text(src_url) or cand.get("summary", ""))[:1800]
+        guard_text = f"{cand.get('title', '')}\n{src_text}".strip()
+        if not is_valid_news_source(guard_text, min_len=80):
+            print(f"SKIP invalid/error news source (<80 chars or error signature): {cand.get('title', '')[:60]}")
+            abort_notes.append(f"Skipped invalid source: {cand.get('title', '')[:45]}")
+            continue
+        if len(src_text.strip()) < 240 and ci < min(len(live_trends), 6) - 1:
+            print(f"SKIP thin news source ({len(src_text.strip())} chars): {cand.get('title', '')[:60]}")
+            abort_notes.append(f"Skipped thin source: {cand.get('title', '')[:45]}")
+            continue
+        needs_search = len(src_text.strip()) < 350
+        src_publisher = ensure_english_publisher(src_publisher, src_url)
         prompt = f'''Exact Current UTC Date: {utc_str} | Local: {pkt_str}
 Blog: {BLOG_URL} (Brand: VibeEuro)
 Allowed Category Labels: {allowed_categories}
 Verified Live News Event (<=24h old):
 - Headline: {cand.get("title", "")}
+- Original Publisher (English): {src_publisher}
 - Published Timestamp: {cand.get("pubDate", "")}
 - Source URL: {src_url}
-- Extracted Source Text: {src_text[:2200]}
+- Extracted Source Text: {src_text[:1800]}
 
-Last 25 Published Titles (STRICTLY DO NOT repeat or overlap): {recent_titles[:25]}
 Existing Live Blog Posts (use ONLY these real URLs if linking naturally):
 {links_ctx}
 
 {STRICT_FACTUAL_SYSTEM_INSTRUCTION}
 
-RULES:
-1. Write ONLY about the verified live news event above happening on today's date ({utc_str}). Cite the source naturally in the text.
-2. NEVER invent statistics, quotes, treaties, dates, or fabricated comparison HTML tables. If no verified numbers exist, use clear factual bullet points.
-3. Classify accurately into the SINGLE best label from {allowed_categories}. NEVER default non-tech stories to "Tech & AI".
-4. Write clean, responsive International English HTML (800-1200 words) with <h2>/<h3>, factual bullet points, and 4 concise FAQs based strictly on verified facts. NO <img>, NO <h1>, NO <script>.
-5. searchDescription MUST be 140-155 chars.
-Return ONLY raw JSON with keys: primaryCategory, title, labels, customPermalink, searchDescription, images, htmlContent.'''
+MANDATORY EDITORIAL & FORMATTING RULES:
+1. ENGLISH-ONLY SOURCE ATTRIBUTION (CRITICAL): Always translate/transliterate non-English publisher names into standard English (e.g., "Jaekyung Ilbo" instead of "재경일보"). NEVER output Korean, Arabic, Chinese, Japanese, or Cyrillic characters anywhere. Credit "{src_publisher}" in the opening lead AND let the script append "Source: Originally reported by {src_publisher}." at the bottom.
+2. JOURNALISTIC DEPTH & ZERO REPETITION: Include specific verified dates, official titles, leader names, locations, organizations, percentages, and figures strictly from the source text. Avoid generic filler.
+3. DIRECT NEWS LEAD: First paragraph (2-3 crisp sentences) starts immediately with Who, What, Where, When and names "{src_publisher}". FORBID "On this day...", "In today's world...", or "As the world...".
+4. BAN AI CLICHES: FORBID "crucial intersection", "delicate balance", "testament", "pivotal", "tapestry", "landscape", "underscores", "delve", "ever-evolving", "complex challenge", "central challenge". Write in Reuters/BBC style.
+5. Classify strictly into the SINGLE best label from {allowed_categories}. NEVER default non-tech stories to "Tech & AI".
+6. REQUIRED HTML STRUCTURE (650-950 words, NO <img>, NO <h1>, NO <script>, NO code fences, NO MathML/mrow>, NO fabricated HTML tables, short 2-3 sentence paragraphs):
+   - Lead paragraph (2-3 crisp sentences with specific names, location & {src_publisher})
+   - Quick Summary box: <div class="quick-summary" style="background:#F0FDF4;border-left:4px solid #0D7A5F;padding:14px 16px;border-radius:8px;margin:16px 0;"><strong>Quick Summary:</strong> [2-sentence crisp summary]</div>
+   - 3 to 4 logical <h2> subheadings (3 to 5 words max each). Start each <h2> with ONE clean non-face object emoji matching the topic (e.g., 🛰️, 🛡️, 🤝, 📈, 💻, 🌍, 🏥, 🔬, ⚖️, ⚡, ⚽, 🎬 — NO cartoon faces).
+   - <h2>📋 Key Facts</h2> with 4-5 bullet points (Event Date, Primary Publisher in English, Core Issue, Geographic Focus, specific figures)
+   - <h2>📌 Frequently Asked Questions</h2> with 3 relevant <h3> questions and direct <p> answers
+   - Do NOT write generic "via original news report".
+7. keyHighlights: return 3 to 4 short REAL factual highlights extracted STRICTLY from the source text: [{{"title":"2-4 words","detail":"5-8 words"}}]. NEVER return image prompts, captions, "Key Fact 1", or "Verified News Report". searchDescription MUST be 140-155 chars.
+Return ONLY raw JSON with keys: primaryCategory, title, labels, customPermalink, searchDescription, keyHighlights, htmlContent.'''
 
-        article, key_slot = call_gemini_grounded(prompt, start_key_index=cur_key_idx, use_google_search=True)
+        article, key_slot = call_gemini_grounded(prompt, start_key_index=cur_key_idx, use_google_search=needs_search)
         cur_key_idx = key_slot % max(len(GEMINI_KEYS), 1)
         article["sourceUrl"] = src_url
         article["sourceTitle"] = cand.get("title", "")
+        article["sourcePublisher"] = src_publisher
         article["primaryCategory"] = infer_topic_first_category(
             article.get("title", ""),
             article.get("searchDescription", ""),
@@ -553,32 +678,232 @@ Return ONLY raw JSON with keys: primaryCategory, title, labels, customPermalink,
                 allowed_categories,
             )
             article["labels"] = [article["primaryCategory"]]
-        if is_duplicate_entity(article.get("title", ""), recent_titles[:25]):
+        article["title"] = clean_headline_fillers(article.get("title", "") or cand.get("title", ""))
+        if is_duplicate_entity(article.get("title", ""), recent_titles[:100]):
             abort_notes.append(f"Duplicate skipped: {article.get('title', '')[:45]}")
+            continue
+        if contains_error_signature(article.get("title", "")) or contains_error_signature(article.get("htmlContent", "")):
+            abort_notes.append(f"Blocked error text in output: {article.get('title', '')[:45]}")
             continue
         return article, audit_slot
 
     raise RuntimeError("Fact-Check Gate Aborted all candidates: " + " | ".join(abort_notes))
 
 
-def build_animated_card_html(article):
-    cat = html.escape((article.get("primaryCategory") or "World & Europe").upper())
-    slots = article.get("images") or []
-    points = []
-    for i in range(3):
-        sl = slots[i] if i < len(slots) else {}
-        t = html.escape((sl.get("sectionHeading") or f"Key Fact {i+1}").strip()[:30])
-        sub = html.escape((sl.get("caption") or "Verified News Report").strip()[:34])
-        points.append((t, sub))
+NON_LATIN_RE = re.compile(r"[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF\u0600-\u06FF\u4E00-\u9FFF\u3040-\u30FF\u0400-\u04FF\u0900-\u097F]+")
+KNOWN_PUBLISHERS = {
+    "재경일보": "Jaekyung Ilbo",
+    "연합뉴스": "Yonhap News",
+    "조선일보": "Chosun Ilbo",
+    "중앙일보": "JoongAng Ilbo",
+    "동아일보": "Dong-A Ilbo",
+    "한겨레": "Hankyoreh",
+    "매일경제": "Maeil Business Newspaper",
+    "한국경제": "Korea Economic Daily",
+    "毎日新聞": "Mainichi Shimbun",
+    "読売新聞": "Yomiuri Shimbun",
+    "朝日新聞": "Asahi Shimbun",
+    "日経": "Nikkei",
+    "الجزيرة": "Al Jazeera",
+    "العربية": "Al Arabiya",
+    "新华社": "Xinhua News",
+    "人民日报": "People's Daily",
+    "РБК": "RBC",
+    "ТАСС": "TASS",
+}
+
+
+def ensure_english_publisher(raw_pub, src_url=""):
+    txt = (raw_pub or "").strip()
+    for fk, eng in KNOWN_PUBLISHERS.items():
+        if fk in txt:
+            return eng
+    latin = re.sub(r"\s+", " ", NON_LATIN_RE.sub(" ", txt)).strip()
+    if len(latin) >= 3 and re.search(r"[A-Za-z]", latin):
+        return latin
+    if src_url:
+        host = urllib.parse.urlparse(src_url).netloc.replace("www.", "").replace("m.", "").strip()
+        if host and "google.com" not in host.lower():
+            return host.split(".")[0].replace("-", " ").title()
+    return "International News Report"
+
+
+def strip_non_latin(text):
+    out = text or ""
+    for fk, eng in KNOWN_PUBLISHERS.items():
+        if fk in out:
+            out = out.replace(fk, eng)
+    return re.sub(r" {2,}", " ", NON_LATIN_RE.sub("", out)).strip()
+
+
+def trim_words_clean(raw, max_words=5, max_chars=38):
+    words = re.sub(r"\s+", " ", (raw or "").strip()).strip(".,:;-—").split()
+    out, total = [], 0
+    for w in words:
+        if len(out) >= max_words:
+            break
+        nxt = len(w) if not out else total + 1 + len(w)
+        if nxt > max_chars and out:
+            break
+        out.append(w)
+        total = nxt
+    return " ".join(out).strip(".,:;-—")
+
+
+def insert_image_after_second_h2(body_html, figure_html):
+    if not figure_html:
+        return body_html
+    h2s = list(re.finditer(r"<h2\b[^>]*>[\s\S]*?</h2>", body_html, flags=re.IGNORECASE))
+    if len(h2s) >= 2:
+        sec_end = h2s[1].end()
+        tail = body_html[sec_end:]
+        m_end = re.search(r"</(?:p|ul|ol|blockquote|div)>", tail, flags=re.IGNORECASE)
+        ins = sec_end + m_end.end() if (m_end and m_end.end() < 1200) else sec_end
+        return f"{body_html[:ins]}\n{figure_html}\n{body_html[ins:]}"
+    if len(h2s) == 1:
+        ins = h2s[0].end()
+        return f"{body_html[:ins]}\n{figure_html}\n{body_html[ins:]}"
+    return f"{body_html}\n{figure_html}"
+
+
+BANNED_HIGHLIGHT_PHRASES = (
+    "key fact 1", "key fact 2", "key fact 3", "key fact 4",
+    "verified news report", "verified real-time report", "verified 2026 insight",
+    "practical benefits", "core 2026 overview", "evidence-based steps",
+    "safe daily routine", "2026 expert action",
+)
+LEADING_EMOJI_RE = re.compile(r"^[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200D]+\s*")
+STRAY_MATHML_TAG_RE = re.compile(
+    r"</?m(?:ath|row|i|n|o|s|text|space|style|table|tr|td|frac|sup|sub|subsup|sqrt|root|under|over|munderover|error|padded|phantom|fenced|enclose|semantics|annotation)\b[^>]*>",
+    flags=re.IGNORECASE,
+)
+
+
+def sanitize_stray_markup(raw_html):
+    try:
+        out = raw_html or ""
+        out = re.sub(r"```[a-zA-Z0-9_-]*", "", out)
+        out = out.replace("```", "")
+        out = re.sub(r"<!--[\s\S]*?-->", "", out)
+        out = re.sub(r"<math\b[^>]*>[\s\S]*?</math>", " ", out, flags=re.IGNORECASE)
+        out = STRAY_MATHML_TAG_RE.sub("", out)
+        out = re.sub(r"(?i)(?:\b(?:mrow|math|mfrac|msub|msup|munderover|semantics)\s*>|<\s*/?\s*mrow\b[^>]*>)", "", out)
+        out = re.sub(r"\[\[IMAGE_\d+\]\]", "", out, flags=re.IGNORECASE)
+        out = re.sub(r"(?i)(?m)^\s*mrow>\s*$", "", out)
+        out = re.sub(r"<p\b[^>]*>\s*(?:&nbsp;|\s)*</p>", "", out, flags=re.IGNORECASE)
+        out = re.sub(r"(?i)</?(?:mrow|math|html|head|body)\s*$", "", out)
+        out = re.sub(r"\n{3,}", "\n\n", out)
+        return out.strip()
+    except Exception:
+        return (raw_html or "").strip()
+
+
+def select_object_emoji(heading_text, fallback_cat=""):
+    t = f"{heading_text} {fallback_cat}".lower()
+    if re.search(r"\b(faq|faqs|frequently asked|questions?)\b", t): return "📌"
+    if re.search(r"\b(key facts?|facts?|takeaways?|summary|overview|highlights?|numbers?|data|stats?)\b", t): return "📋"
+    if re.search(r"\b(satellite|space|rocket|orbit|metop|nasa|esa|mars|moon|weather|forecast|climate|planet)\b", t): return "🛰️"
+    if re.search(r"\b(security|defense|defence|military|cyber|shield|safety|protect|border|nato|hack|breach|privacy|attack)\b", t): return "🛡️"
+    if re.search(r"\b(agreement|deal|treaty|summit|diplomac|talk|negotiation|partnership|alliance|cooperation|ceasefire|union|eu\b)\b", t): return "🤝"
+    if re.search(r"\b(market|econom|trade|tariff|inflation|stock|gdp|bank|ecb|price|cost|budget|invest|growth|profit|revenue|finance|business|job|wage)\b", t): return "📈"
+    if re.search(r"\b(ai\b|tech|software|chip|computer|app|android|ios|smartphone|google|apple|microsoft|nvidia|cloud|digital|robot|data center|internet|browser)\b", t): return "💻"
+    if re.search(r"\b(energy|oil|gas|power|grid|electric|battery|solar|wind|nuclear|renewable|fuel|pipeline)\b", t): return "⚡"
+    if re.search(r"\b(health|medical|hospital|doctor|vaccine|virus|disease|study|clinic|patient|drug|medicine|mental|sleep|diet|fitness)\b", t): return "🏥"
+    if re.search(r"\b(science|research|quantum|physics|chemistry|lab|dna|discovery|species|ocean)\b", t): return "🔬"
+    if re.search(r"\b(law|court|judge|rule|regulation|policy|parliament|senate|bill|vote|election|sanction|ban|government|minister)\b", t): return "⚖️"
+    if re.search(r"\b(sport|football|soccer|cricket|tennis|match|cup|league|f1|olympic|stadium|team|coach)\b", t): return "⚽"
+    if re.search(r"\b(movie|film|music|series|tv|streaming|concert|festival|award|game|gaming|culture|travel)\b", t): return "🎬"
+    if re.search(r"\b(europe|global|world|country|region|nation|international|crisis|conflict|city|paris|berlin|london|brussels)\b", t): return "🌍"
+    return "📰"
+
+
+def decorate_h2_with_emojis(body_html, fallback_cat=""):
+    try:
+        def _repl(m):
+            open_tag, inner, close_tag = m.group(1), m.group(2), m.group(3)
+            plain = re.sub(r"<[^>]*>", "", inner).strip()
+            if not plain or LEADING_EMOJI_RE.match(plain):
+                return m.group(0)
+            return f"{open_tag}{select_object_emoji(plain, fallback_cat)} {inner}{close_tag}"
+        return re.sub(r"(<h2\b[^>]*>)([\s\S]*?)(</h2>)", _repl, body_html or "", flags=re.IGNORECASE)
+    except Exception:
+        return body_html or ""
+
+
+def _is_banned_highlight(raw):
+    low = (raw or "").strip().lower()
+    if not low:
+        return True
+    return any(low == b or low.startswith(b) for b in BANNED_HIGHLIGHT_PHRASES)
+
+
+def extract_real_highlights(article, body_html="", max_items=4):
+    points, seen = [], set()
+    def _add(rt, rd):
+        if len(points) >= max_items:
+            return
+        t = trim_words_clean(LEADING_EMOJI_RE.sub("", strip_non_latin(re.sub(r"<[^>]*>", " ", rt or ""))), 5, 36)
+        d = trim_words_clean(LEADING_EMOJI_RE.sub("", strip_non_latin(re.sub(r"<[^>]*>", " ", rd or ""))), 9, 64)
+        if len(t) < 3 or _is_banned_highlight(t):
+            return
+        safe_d = "" if (_is_banned_highlight(d) or d.lower() == t.lower()) else d
+        key = t.lower()
+        if key not in seen:
+            seen.add(key)
+            points.append((html.escape(t), html.escape(safe_d)))
+
+    for kh in (article.get("keyHighlights") or []):
+        if isinstance(kh, dict):
+            _add(kh.get("title") or "", kh.get("detail") or "")
+    if len(points) < 3 and body_html:
+        kf = re.search(r"<h2\b[^>]*>[^<]*Key Facts[^<]*</h2>\s*<ul\b[^>]*>([\s\S]*?)</ul>", body_html, flags=re.IGNORECASE)
+        if kf:
+            for lm in re.finditer(r"<li\b[^>]*>([\s\S]*?)</li>", kf.group(1), flags=re.IGNORECASE):
+                txt = re.sub(r"\s+", " ", re.sub(r"<[^>]*>", " ", lm.group(1))).strip()
+                if ":" in txt:
+                    lbl, val = txt.split(":", 1)
+                    _add(lbl, val)
+                else:
+                    ws = txt.split()
+                    if len(ws) >= 4:
+                        _add(" ".join(ws[:3]), " ".join(ws[3:]))
+    if len(points) < 3 and body_html:
+        h2s = list(re.finditer(r"<h2\b[^>]*>([\s\S]*?)</h2>", body_html, flags=re.IGNORECASE))
+        for idx, hm in enumerate(h2s):
+            if len(points) >= max_items:
+                break
+            heading = LEADING_EMOJI_RE.sub("", re.sub(r"<[^>]*>", "", hm.group(1))).strip()
+            low_h = heading.lower()
+            if not heading or any(x in low_h for x in ("frequently asked", "faq", "key facts", "key takeaways")):
+                continue
+            s_start = hm.end()
+            s_end = h2s[idx + 1].start() if idx + 1 < len(h2s) else len(body_html)
+            pm = re.search(r"<p\b[^>]*>([\s\S]*?)</p>", body_html[s_start:s_end], flags=re.IGNORECASE)
+            sent = ""
+            if pm:
+                p_txt = re.sub(r"\s+", " ", re.sub(r"<[^>]*>", " ", pm.group(1))).strip()
+                sent = p_txt.split(". ")[0].strip()
+            _add(heading, sent)
+    return points
+
+
+def build_animated_card_html(article, body_html=""):
+    cat = html.escape(strip_non_latin((article.get("primaryCategory") or "World & Europe").upper()))
+    points = extract_real_highlights(article, body_html, max_items=4)
+    if not points:
+        return ""
     icons = [
         '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6EE7B7" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/></svg>',
         '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6EE7B7" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
         '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6EE7B7" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
     ]
-    tiles_html = "\n".join(
-        f'<div class="ve-tile"><div class="ve-icon">{icons[i]}</div><div><div class="ve-t-title">{t}</div><div class="ve-t-sub">{sub}</div></div></div>'
-        for i, (t, sub) in enumerate(points)
-    )
+    tile_parts = []
+    for i, (t, sub) in enumerate(points):
+        sub_div = f'<div class="ve-t-sub">{sub}</div>' if sub else ""
+        tile_parts.append(
+            f'<div class="ve-tile"><div class="ve-icon">{icons[i % len(icons)]}</div><div><div class="ve-t-title">{t}</div>{sub_div}</div></div>'
+        )
+    tiles_html = "\n".join(tile_parts)
     return (
         '<style>@keyframes veFloatCard{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}'
         '@keyframes veGlowBorder{0%,100%{box-shadow:0 12px 28px rgba(6,28,23,.28),0 0 16px rgba(110,231,183,.16)}'
@@ -591,18 +916,19 @@ def build_animated_card_html(article):
         '.ve-icon{width:38px;height:38px;min-width:38px;border-radius:999px;background:rgba(110,231,183,.14);border:1px solid rgba(110,231,183,.48);display:flex;align-items:center;justify-content:center}'
         '.ve-t-title{font-size:13.5px;font-weight:700;color:#fff}.ve-t-sub{font-size:11.5px;color:#CBD5E1;margin-top:2px}'
         '</style>'
-        f'<div class="ve-anim-wrap"><div class="ve-anim-head"><span class="ve-badge">{cat} • LIVE HIGHLIGHTS</span><span style="font-size:12px;color:#A7F3D0;font-weight:700;">Verified Real-Time Report</span></div>'
+        f'<div class="ve-anim-wrap"><div class="ve-anim-head"><span class="ve-badge">{cat} • KEY FACTS</span><span style="font-size:12px;color:#A7F3D0;font-weight:700;">Article Summary</span></div>'
         f'<div class="ve-grid">{tiles_html}</div></div>'
     )
 
 
 def build_internal_links_html(recent_links, primary_cat):
+    # Strictly same-category links only (never attach unrelated posts like LEGO guides to geopolitics)
     same_cat = [(t, u) for t, u, cs in recent_links if any(c.lower() == primary_cat.lower() for c in cs)]
-    chosen = (same_cat or recent_links)[:3]
+    chosen = same_cat[:3]
     if not chosen:
         return ""
     lis = "\n".join(
-        f'<li style="margin:6px 0;"><a href="{html.escape(u)}" style="color:#0D7A5F;font-weight:700;text-decoration:underline;">{html.escape(t)}</a></li>'
+        f'<li style="margin:6px 0;"><a href="{html.escape(u)}" style="color:#0D7A5F;font-weight:700;text-decoration:underline;">{html.escape(strip_non_latin(t))}</a></li>'
         for t, u in chosen
     )
     return (
@@ -612,31 +938,172 @@ def build_internal_links_html(recent_links, primary_cat):
     )
 
 
+def _load_pil_font(size, bold=True):
+    from PIL import ImageFont
+    candidates = [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+    ]
+    for path in candidates:
+        if os.path.exists(path):
+            try:
+                return ImageFont.truetype(path, size)
+            except Exception:
+                pass
+    return ImageFont.load_default()
+
+
+def generate_and_upload_editorial_card(article, post_slug):
+    # Renders a crisp 1200x675 VibeEuro editorial summary card PNG and uploads it directly to GitHub.
+    if not (GITHUB_TOKEN and GITHUB_REPOSITORY):
+        return ""
+    try:
+        from PIL import Image, ImageDraw
+    except Exception as pe:
+        print("Warn: Pillow unavailable for card rendering:", pe)
+        return ""
+
+    try:
+        title = strip_non_latin(clean_headline_fillers(article.get("title") or "VibeEuro News Update"))
+        cat = strip_non_latin((article.get("primaryCategory") or "World & Europe").upper())
+        accent_map = {
+            "SCIENCE": (56, 189, 248),
+            "TECH & AI": (52, 211, 153),
+            "BUSINESS & ECONOMY": (251, 191, 36),
+            "HEALTH & WELLNESS": (74, 222, 128),
+            "SPORTS": (110, 231, 183),
+            "ENTERTAINMENT": (192, 132, 252),
+            "MOBILE APPS": (45, 212, 191),
+        }
+        accent = accent_map.get(cat, (110, 231, 183))
+        w, h = 1200, 675
+        img = Image.new("RGB", (w, h), (7, 30, 25))
+        draw = ImageDraw.Draw(img)
+
+        # Subtle gradient & editorial grid lines
+        for y in range(h):
+            t = y / float(h)
+            r = int(6 + 10 * t)
+            g = int(26 + 34 * t)
+            b = int(22 + 24 * t)
+            draw.line([(0, y), (w, y)], fill=(r, g, b))
+        for gx in range(0, w, 60):
+            draw.line([(gx, 0), (gx, h)], fill=(18, 62, 52), width=1)
+        for gy in range(0, h, 60):
+            draw.line([(0, gy), (w, gy)], fill=(18, 62, 52), width=1)
+
+        # Outer border & right accent panel
+        draw.rounded_rectangle([28, 28, w - 28, h - 28], radius=24, outline=accent, width=3)
+        draw.rounded_rectangle([820, 96, w - 64, h - 106], radius=20, fill=(10, 44, 36), outline=(52, 130, 108), width=2)
+        draw.ellipse([915, 195, 1045, 325], outline=accent, width=4)
+        draw.ellipse([955, 235, 1005, 285], fill=accent)
+
+        f_badge = _load_pil_font(22, bold=True)
+        f_title = _load_pil_font(44, bold=True)
+        f_sub = _load_pil_font(22, bold=False)
+        f_card_t = _load_pil_font(22, bold=True)
+        f_card_s = _load_pil_font(18, bold=False)
+        f_foot = _load_pil_font(21, bold=True)
+
+        # Category pill
+        pill_txt = f"{cat}  •  LIVE REPORT"
+        pill_w = min(680, max(240, len(pill_txt) * 14 + 44))
+        draw.rounded_rectangle([64, 68, 64 + pill_w, 112], radius=22, fill=accent)
+        draw.text((88, 78), pill_txt, fill=(6, 30, 24), font=f_badge)
+
+        # Wrapped title (max 3 lines)
+        lines = textwrap.wrap(title, width=28)[:3]
+        ty = 136
+        for line in lines:
+            draw.text((64, ty), line, fill=(248, 250, 252), font=f_title)
+            ty += 54
+
+        # 3 highlight cards from images[]
+        slots = article.get("images") or []
+        by = max(325, ty + 22)
+        for i in range(3):
+            sl = slots[i] if i < len(slots) else {}
+            st = trim_words_clean(strip_non_latin(sl.get("sectionHeading") or f"Key Development {i+1}"), 4, 30)
+            ss = trim_words_clean(strip_non_latin(sl.get("caption") or "Verified News Update"), 5, 38)
+            draw.rounded_rectangle([64, by, 780, by + 68], radius=14, fill=(13, 46, 39), outline=(48, 118, 99), width=2)
+            draw.ellipse([82, by + 16, 118, by + 52], outline=accent, width=3)
+            draw.text((134, by + 12), st, fill=(255, 255, 255), font=f_card_t)
+            draw.text((134, by + 39), ss, fill=(186, 230, 215), font=f_card_s)
+            by += 80
+
+        # Timestamp & brand footer
+        now_pkt_lbl = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5))).strftime("%b %d, %Y • %I:%M %p PKT")
+        draw.text((855, 385), now_pkt_lbl, fill=accent, font=f_card_t)
+        draw.text((855, 425), "VibeEuro Newsroom", fill=(226, 232, 240), font=f_sub)
+        draw.text((855, 458), "Verified Report", fill=(167, 243, 208), font=f_card_s)
+
+        draw.line([(64, h - 78), (w - 64, h - 78)], fill=(38, 102, 86), width=2)
+        draw.text((64, h - 62), "VibeEuro", fill=accent, font=f_foot)
+        draw.text((w - 310, h - 62), "vibeeuro.blogspot.com", fill=(186, 230, 215), font=f_sub)
+
+        buf = io.BytesIO()
+        img.save(buf, format="PNG", optimize=True)
+        b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+
+        safe_slug = re.sub(r"[^a-z0-9\-]+", "-", (post_slug or "vibeeuro-news").lower()).strip("-")[:48] or "vibeeuro-news"
+        ts_suffix = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d%H%M")
+        rel_path = f"images/{safe_slug}-{ts_suffix}.png"
+        api_url = f"https://api.github.com/repos/{GITHUB_REPOSITORY}/contents/{rel_path}"
+        headers = {
+            "Authorization": f"Bearer {GITHUB_TOKEN}",
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "VibeEuroAutoPost/5.5",
+        }
+        payload = {
+            "message": f"chore(media): add editorial card {safe_slug}",
+            "content": b64,
+        }
+        http_req(api_url, data=payload, headers=headers, method="PUT", timeout=35)
+        cdn_url = f"https://cdn.jsdelivr.net/gh/{GITHUB_REPOSITORY}@main/{rel_path}"
+        print("Uploaded editorial card PNG:", cdn_url)
+        return cdn_url
+    except Exception as ce:
+        print("Warn: editorial card upload failed:", ce, file=sys.stderr)
+        return ""
+
+
 def assemble_live_html(raw_html, article, recent_links, featured_img_url=""):
     body = re.sub(r"<img\b[^>]*>", "", raw_html or "", flags=re.IGNORECASE).strip()
-    body = re.sub(r"\[\[IMAGE_\d+\]\]", "", body, flags=re.IGNORECASE).strip()
+    body = sanitize_stray_markup(body)
+    body = strip_non_latin(body)
+    body = decorate_h2_with_emojis(body, article.get("primaryCategory", ""))
     body = re.sub(
         r'(<(?:div|nav)\b[^>]*?(?:toc|table-of-contents)[^>]*?)(style\s*=\s*["\'])([^"\']*)(["\'][^>]*>)',
         lambda m: f"{m.group(1)}{m.group(2)}{m.group(3).rstrip('; ')}; margin-top: 24px; clear: both;{m.group(4)}",
         body,
         flags=re.IGNORECASE,
     )
-    anim_card = build_animated_card_html(article)
-    bq_match = re.search(r"</blockquote>", body, flags=re.IGNORECASE)
-    h2_match = re.search(r"<h2\b", body, flags=re.IGNORECASE)
-    if bq_match:
-        idx = bq_match.end()
-        body = f"{body[:idx]}\n{anim_card}\n{body[idx:]}"
-    elif h2_match:
-        idx = h2_match.start()
-        body = f"{body[:idx]}\n{anim_card}\n{body[idx:]}"
-    else:
-        body = f"{anim_card}\n{body}"
+    anim_card = build_animated_card_html(article, body)
+    if anim_card:
+        qs_match = re.search(r'<div\b[^>]*class=["\'][^"\']*quick-summary[^"\']*["\'][^>]*>[\s\S]*?</div>', body, flags=re.IGNORECASE)
+        bq_match = re.search(r"</blockquote>", body, flags=re.IGNORECASE)
+        h2_match = re.search(r"<h2\b", body, flags=re.IGNORECASE)
+        if qs_match:
+            idx = qs_match.end()
+            body = f"{body[:idx]}\n{anim_card}\n{body[idx:]}"
+        elif bq_match:
+            idx = bq_match.end()
+            body = f"{body[:idx]}\n{anim_card}\n{body[idx:]}"
+        elif h2_match:
+            idx = h2_match.start()
+            body = f"{body[:idx]}\n{anim_card}\n{body[idx:]}"
+        else:
+            body = f"{anim_card}\n{body}"
 
     src_url = (article.get("sourceUrl") or "").strip()
-    if src_url.startswith("http") and src_url not in body:
-        esc_src = html.escape(src_url)
-        body += f'\n<p style="font-size:13px;color:#475569;margin-top:20px;clear:both;"><em>Source: Verified live reporting via <a href="{esc_src}" target="_blank" rel="noopener noreferrer nofollow" style="color:#0D7A5F;text-decoration:underline;">original news report</a>.</em></p>'
+    src_pub = ensure_english_publisher(article.get("sourcePublisher") or "", src_url)
+    if "originally reported by" not in body.lower():
+        esc_pub = html.escape(src_pub)
+        if src_url.startswith("http"):
+            esc_src = html.escape(src_url)
+            body += f'\n<p style="font-size:13px;color:#475569;margin-top:20px;clear:both;"><em>Source: Originally reported by <a href="{esc_src}" target="_blank" rel="noopener noreferrer nofollow" style="color:#0D7A5F;text-decoration:underline;">{esc_pub}</a>.</em></p>'
+        else:
+            body += f'\n<p style="font-size:13px;color:#475569;margin-top:20px;clear:both;"><em>Source: Originally reported by {esc_pub}.</em></p>'
 
     links_html = build_internal_links_html(recent_links, article.get("primaryCategory", ""))
     if links_html:
@@ -647,16 +1114,23 @@ def assemble_live_html(raw_html, article, recent_links, featured_img_url=""):
         else:
             body = f"{body}\n{links_html}"
 
-    hero_html = ""
+    # Single primary image placed strictly AFTER the 2nd <h2> section (never near TOC or Quick Summary)
     if featured_img_url and featured_img_url.startswith("http"):
         esc_img = html.escape(featured_img_url)
-        esc_alt = html.escape((article.get("title") or "VibeEuro News").strip())
-        hero_html = f'<div style="margin-bottom: 24px; text-align: center;"><img src="{esc_img}" alt="{esc_alt}" style="width:100%;max-width:1200px;height:auto;border-radius:12px;display:block;margin:0 auto;" /></div>\n'
+        esc_alt = html.escape(strip_non_latin("Editorial summary card for " + (article.get("title") or "VibeEuro News")).strip())
+        hero_fig = f'<div style="margin: 24px 0; text-align: center;"><img src="{esc_img}" alt="{esc_alt}" width="1200" height="675" style="width:100%;max-width:1200px;height:auto;border-radius:12px;display:block;margin:0 auto;" /></div>'
+        body = insert_image_after_second_h2(body, hero_fig)
 
-    return (
+    # Visible exact published date & clock time (PKT) bar so every post clearly displays time regardless of Blogger theme
+    now_pkt_display = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5))).strftime("%B %d, %Y • %I:%M %p PKT")
+    esc_cat = html.escape(strip_non_latin(article.get("primaryCategory") or "World & Europe"))
+    byline_bar = f'<div class="ve-byline" style="font-size:12.5px;color:#475569;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid #E2E8F0;font-weight:600;">Published: {now_pkt_display} &nbsp;|&nbsp; {esc_cat} &nbsp;|&nbsp; VibeEuro</div>'
+
+    final_html = (
         '<div dir="ltr" style="font-family:\'Plus Jakarta Sans\',system-ui,-apple-system,sans-serif;line-height:1.7;text-align:left;color:#111827;max-width:860px;margin:0 auto;">'
-        f"\n{hero_html}{body}\n</div>"
+        f"\n{byline_bar}\n{body}\n</div>"
     )
+    return sanitize_stray_markup(final_html)
 
 
 def get_blogger_access_token():
@@ -682,13 +1156,13 @@ def post_blogger_live(blog_id, access_token, article, final_html):
     cat = article.get("primaryCategory") or STANDARD_CATEGORIES[0]
     title = (article.get("title") or "Untitled Post").strip()
     search_desc = (article.get("searchDescription") or "").strip()[:155]
-    now_iso = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    now_pkt_iso = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5))).strftime("%Y-%m-%dT%H:%M:%S+05:00")
     payload = {
         "kind": "blogger#post",
         "title": title,
         "content": final_html,
         "labels": [cat],
-        "published": now_iso,
+        "published": now_pkt_iso,
     }
     if search_desc:
         payload["customMetaData"] = search_desc
@@ -723,6 +1197,42 @@ def ping_websub_and_gsc(access_token):
         pass
 
 
+SCHEDULE_FILE = ".vibeeuro_schedule.json"
+
+
+def load_schedule():
+    try:
+        if os.path.exists(SCHEDULE_FILE):
+            with open(SCHEDULE_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if isinstance(data, dict):
+                    return data
+    except Exception:
+        pass
+    return {}
+
+
+def save_schedule(sched):
+    try:
+        with open(SCHEDULE_FILE, "w", encoding="utf-8") as f:
+            json.dump(sched, f, indent=2)
+    except Exception as e:
+        print("Warn: failed to save schedule file:", e, file=sys.stderr)
+
+
+def parse_utc_iso(raw):
+    try:
+        s = (raw or "").strip()
+        if not s:
+            return None
+        if s.endswith("Z"):
+            s = s[:-1] + "+00:00"
+        dt = datetime.datetime.fromisoformat(s)
+        return dt.astimezone(datetime.timezone.utc)
+    except Exception:
+        return None
+
+
 def main():
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     now_pkt = now_utc.astimezone(datetime.timezone(datetime.timedelta(hours=5)))
@@ -730,6 +1240,17 @@ def main():
     display_pkt = now_pkt.strftime("%b %d, %Y • %I:%M %p PKT")
     event_id = f"gh-{now_utc.strftime('%Y%m%d%H%M')}"
     state = load_state()
+    sched = load_schedule()
+    event_name = os.environ.get("GITHUB_EVENT_NAME", "").strip().lower()
+
+    if event_name == "schedule" and sched:
+        if not sched.get("scheduleEnabled", True):
+            print("Schedule paused in .vibeeuro_schedule.json — skipping cron run.")
+            return
+        next_dt = parse_utc_iso(sched.get("nextPostTimeUTC", ""))
+        if next_dt and (now_utc + datetime.timedelta(minutes=5)) < next_dt:
+            print(f"Not due yet (nextPostTimeUTC={sched.get('nextPostTimeUTC')}) — skipping cron run.")
+            return
 
     try:
         if not GEMINI_KEYS:
@@ -740,11 +1261,21 @@ def main():
             raise RuntimeError("BLOGGER_BLOG_ID missing and could not be auto-detected.")
 
         history_titles = [h.get("title", "") for h in state.get("posts", []) if h.get("title")]
-        recent_titles = list(dict.fromkeys(feed_titles[:25] + history_titles))[:25]
+        recent_titles = list(dict.fromkeys(feed_titles[:25] + history_titles[-100:]))[:100]
+        recent_categories = [h.get("category", "") for h in state.get("posts", [])[-5:] if h.get("category")]
         start_idx = int(state.get("nextKeyIndex", 0) or 0) % len(GEMINI_KEYS)
 
-        article, key_slot_used = generate_adsense_article(recent_titles, allowed_categories, recent_links, start_key_index=start_idx)
+        article, key_slot_used = generate_adsense_article(
+            recent_titles,
+            allowed_categories,
+            recent_links,
+            start_key_index=start_idx,
+            recent_categories=recent_categories,
+        )
+        article["title"] = clean_headline_fillers(article.get("title", ""))
         featured_img_url = (article.get("featuredImageUrl") or article.get("imageUrl") or os.environ.get("FEATURED_IMAGE_URL", "")).strip()
+        if not featured_img_url:
+            featured_img_url = generate_and_upload_editorial_card(article, article.get("customPermalink") or article.get("title", ""))
         final_html = assemble_live_html(article.get("htmlContent", ""), article, recent_links, featured_img_url=featured_img_url)
         posted = post_blogger_live(blog_id, access_token, article, final_html)
         if not PUBLISH_AS_DRAFT:
@@ -784,6 +1315,29 @@ def main():
             live_url=live_url,
         )
         save_state(state)
+        # Only scheduled cron runs advance the fixed 12:00 PM PKT 4-hour schedule; manual workflow_dispatch test posts leave the schedule untouched
+        if event_name == "schedule" or not sched.get("nextPostTimeUTC"):
+            try:
+                interval_h = max(1, int(sched.get("intervalHours", 4) or 4))
+                pkt_tz = datetime.timezone(datetime.timedelta(hours=5))
+                anchor_dt = parse_utc_iso(sched.get("anchorStartTimeUTC", ""))
+                if not anchor_dt:
+                    anchor_pkt = now_pkt.replace(hour=12, minute=0, second=0, microsecond=0)
+                    anchor_dt = anchor_pkt.astimezone(datetime.timezone.utc)
+                step_sec = interval_h * 3600
+                next_dt = anchor_dt
+                while next_dt > now_utc:
+                    next_dt -= datetime.timedelta(seconds=step_sec)
+                while next_dt <= now_utc:
+                    next_dt += datetime.timedelta(seconds=step_sec)
+                sched["anchorStartTimeUTC"] = anchor_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+                sched["nextPostTimeUTC"] = next_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+                sched["lastScheduledRunUTC"] = run_iso
+                sched["intervalHours"] = interval_h
+                sched["updatedAtUTC"] = run_iso
+                save_schedule(sched)
+            except Exception as se:
+                print("Warn: schedule update failed:", se, file=sys.stderr)
         print(f"Published on Blogger via Key {key_slot_used}:", posted.get("id", ""), live_url, post_title)
     except Exception as err:
         err_msg = str(err)
