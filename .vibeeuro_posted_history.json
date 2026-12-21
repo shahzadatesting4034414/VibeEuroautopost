@@ -1,5 +1,5 @@
 {
-  "nextKeyIndex": 0,
+  "nextKeyIndex": 2,
   "posts": [
     {
       "postId": "532256838940753639",
@@ -849,6 +849,16 @@
       "createdAt": "2026-12-21T06:00:19+05:00",
       "status": "Published",
       "apiKeySlotUsed": 3
+    },
+    {
+      "postId": "1146191269169020861",
+      "title": "Middle Corridor Looking Beyond Europe Towards Middle East",
+      "category": "World & Europe",
+      "url": "https://vibeeuro.blogspot.com/2026/12/middle-corridor-looking-beyond-europe.html",
+      "publishedIso": "2026-12-21T09:53:32+05:00",
+      "createdAt": "2026-12-21T09:53:32+05:00",
+      "status": "Published",
+      "apiKeySlotUsed": 2
     }
   ],
   "runs": [
@@ -949,6 +959,13 @@
       "summary": "Published 'Alstom SA Dropped from S&P Europe 350 Index' (World & Europe) via Key 3",
       "apiKeySlotUsed": 3,
       "eventId": "gh-202612210100"
+    },
+    {
+      "runAtIso": "2026-12-21T09:53:32+05:00",
+      "ok": true,
+      "summary": "Published 'Middle Corridor Looking Beyond Europe Towards Middle East' (World & Europe) via Key 2",
+      "apiKeySlotUsed": 2,
+      "eventId": "gh-202612210453"
     }
   ],
   "deliveredEventIds": [
@@ -965,6 +982,7 @@
     "gh-202612201234",
     "gh-202612201647",
     "gh-202612202041",
-    "gh-202612210100"
+    "gh-202612210100",
+    "gh-202612210453"
   ]
 }
