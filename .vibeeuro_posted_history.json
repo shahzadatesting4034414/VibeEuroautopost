@@ -966,6 +966,13 @@
       "summary": "Published 'Middle Corridor Looking Beyond Europe Towards Middle East' (World & Europe) via Key 2",
       "apiKeySlotUsed": 2,
       "eventId": "gh-202612210453"
+    },
+    {
+      "runAtIso": "2026-12-21T08:52:19Z",
+      "ok": false,
+      "summary": "too many values to unpack (expected 2)",
+      "apiKeySlotUsed": 0,
+      "eventId": "gh-202612210852"
     }
   ],
   "deliveredEventIds": [
@@ -983,6 +990,7 @@
     "gh-202612201647",
     "gh-202612202041",
     "gh-202612210100",
-    "gh-202612210453"
+    "gh-202612210453",
+    "gh-202612210852"
   ]
 }
