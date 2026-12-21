@@ -1,5 +1,5 @@
 {
-  "nextKeyIndex": 1,
+  "nextKeyIndex": 0,
   "posts": [
     {
       "postId": "532256838940753639",
@@ -839,6 +839,16 @@
       "createdAt": "2026-12-20T04:36:23-08:00",
       "status": "Published",
       "apiKeySlotUsed": 1
+    },
+    {
+      "postId": "4013374232758949989",
+      "title": "Alstom SA Dropped from S&P Europe 350 Index",
+      "category": "World & Europe",
+      "url": "https://vibeeuro.blogspot.com/2026/12/alstom-sa-dropped-from-s-europe-350.html",
+      "publishedIso": "2026-12-21T06:00:19+05:00",
+      "createdAt": "2026-12-21T06:00:19+05:00",
+      "status": "Published",
+      "apiKeySlotUsed": 3
     }
   ],
   "runs": [
@@ -932,6 +942,13 @@
       "summary": "too many values to unpack (expected 2)",
       "apiKeySlotUsed": 0,
       "eventId": "gh-202612202041"
+    },
+    {
+      "runAtIso": "2026-12-21T06:00:19+05:00",
+      "ok": true,
+      "summary": "Published 'Alstom SA Dropped from S&P Europe 350 Index' (World & Europe) via Key 3",
+      "apiKeySlotUsed": 3,
+      "eventId": "gh-202612210100"
     }
   ],
   "deliveredEventIds": [
@@ -947,6 +964,7 @@
     "gh-202612200836",
     "gh-202612201234",
     "gh-202612201647",
-    "gh-202612202041"
+    "gh-202612202041",
+    "gh-202612210100"
   ]
 }
