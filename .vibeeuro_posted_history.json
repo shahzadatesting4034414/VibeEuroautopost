@@ -1,5 +1,5 @@
 {
-  "nextKeyIndex": 2,
+  "nextKeyIndex": 1,
   "posts": [
     {
       "postId": "532256838940753639",
@@ -859,6 +859,16 @@
       "createdAt": "2026-12-21T09:53:32+05:00",
       "status": "Published",
       "apiKeySlotUsed": 2
+    },
+    {
+      "postId": "5638058570921150762",
+      "title": "Russian Intelligence Chief Warns Europe Cannot Hold NATO’s Eastern Flank Without Full U.S. Support",
+      "category": "World & Europe",
+      "url": "https://vibeeuro.blogspot.com/2026/12/russian-intelligence-chief-warns-europe.html",
+      "publishedIso": "2026-12-21T17:46:54+05:00",
+      "createdAt": "2026-12-21T17:46:54+05:00",
+      "status": "Published",
+      "apiKeySlotUsed": 1
     }
   ],
   "runs": [
@@ -973,6 +983,13 @@
       "summary": "too many values to unpack (expected 2)",
       "apiKeySlotUsed": 0,
       "eventId": "gh-202612210852"
+    },
+    {
+      "runAtIso": "2026-12-21T17:46:54+05:00",
+      "ok": true,
+      "summary": "Published 'Russian Intelligence Chief Warns Europe Cannot Hold NATO’s E' (World & Europe) via Key 1",
+      "apiKeySlotUsed": 1,
+      "eventId": "gh-202612211246"
     }
   ],
   "deliveredEventIds": [
@@ -991,6 +1008,7 @@
     "gh-202612202041",
     "gh-202612210100",
     "gh-202612210453",
-    "gh-202612210852"
+    "gh-202612210852",
+    "gh-202612211246"
   ]
 }
