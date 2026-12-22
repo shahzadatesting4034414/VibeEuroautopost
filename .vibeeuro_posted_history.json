@@ -909,6 +909,16 @@
       "createdAt": "2026-12-22T12:59:54+05:00",
       "status": "Published",
       "apiKeySlotUsed": 1
+    },
+    {
+      "postId": "2858928477264869768",
+      "title": "Huge Mosaic Found at Mieza Gymnasium Where Aristotle Taught Alexander the Great",
+      "category": "World & Europe",
+      "url": "https://vibeeuro.blogspot.com/2026/12/huge-mosaic-found-at-mieza-gymnasium.html",
+      "publishedIso": "2026-12-22T16:38:32+05:00",
+      "createdAt": "2026-12-22T16:38:32+05:00",
+      "status": "Published",
+      "apiKeySlotUsed": 1
     }
   ],
   "runs": [
@@ -1065,6 +1075,13 @@
       "summary": "Published 'Joe Root Eyes Sachin Tendulkar’s Run Record' (Sports) via Key 1",
       "apiKeySlotUsed": 1,
       "eventId": "gh-202612220759"
+    },
+    {
+      "runAtIso": "2026-12-22T16:38:32+05:00",
+      "ok": true,
+      "summary": "Published 'Huge Mosaic Found at Mieza Gymnasium Where Aristotle Taught ' (World & Europe) via Key 1",
+      "apiKeySlotUsed": 1,
+      "eventId": "gh-202612221138"
     }
   ],
   "deliveredEventIds": [
@@ -1089,6 +1106,7 @@
     "gh-202612211941",
     "gh-202612212329",
     "gh-202612220344",
-    "gh-202612220759"
+    "gh-202612220759",
+    "gh-202612221138"
   ]
 }
