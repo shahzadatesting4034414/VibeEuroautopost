@@ -889,6 +889,16 @@
       "createdAt": "2026-12-22T04:30:04+05:00",
       "status": "Published",
       "apiKeySlotUsed": 1
+    },
+    {
+      "postId": "3939742522523221918",
+      "title": "US Congress Passes AI Chip Export Restrictions in Wake of Nvidia Scandal",
+      "category": "Business & Economy",
+      "url": "https://vibeeuro.blogspot.com/2026/12/us-congress-passes-ai-chip-export.html",
+      "publishedIso": "2026-12-22T08:44:38+05:00",
+      "createdAt": "2026-12-22T08:44:38+05:00",
+      "status": "Published",
+      "apiKeySlotUsed": 1
     }
   ],
   "runs": [
@@ -1031,6 +1041,13 @@
       "summary": "Published 'Hydropower Project Threatens India's Western Ghats Biodivers' (Science) via Key 1",
       "apiKeySlotUsed": 1,
       "eventId": "gh-202612212329"
+    },
+    {
+      "runAtIso": "2026-12-22T08:44:38+05:00",
+      "ok": true,
+      "summary": "Published 'US Congress Passes AI Chip Export Restrictions in Wake of Nv' (Business & Economy) via Key 1",
+      "apiKeySlotUsed": 1,
+      "eventId": "gh-202612220344"
     }
   ],
   "deliveredEventIds": [
@@ -1053,6 +1070,7 @@
     "gh-202612211246",
     "gh-202612211639",
     "gh-202612211941",
-    "gh-202612212329"
+    "gh-202612212329",
+    "gh-202612220344"
   ]
 }
