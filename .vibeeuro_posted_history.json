@@ -919,6 +919,16 @@
       "createdAt": "2026-12-22T16:38:32+05:00",
       "status": "Published",
       "apiKeySlotUsed": 1
+    },
+    {
+      "postId": "7548042290349540121",
+      "title": "Real Madrid Star Jude Bellingham Receives Freedom of Dudley",
+      "category": "Entertainment",
+      "url": "https://vibeeuro.blogspot.com/2026/12/real-madrid-star-jude-bellingham.html",
+      "publishedIso": "2026-12-22T20:42:33+05:00",
+      "createdAt": "2026-12-22T20:42:33+05:00",
+      "status": "Published",
+      "apiKeySlotUsed": 1
     }
   ],
   "runs": [
@@ -1082,6 +1092,13 @@
       "summary": "Published 'Huge Mosaic Found at Mieza Gymnasium Where Aristotle Taught ' (World & Europe) via Key 1",
       "apiKeySlotUsed": 1,
       "eventId": "gh-202612221138"
+    },
+    {
+      "runAtIso": "2026-12-22T20:42:33+05:00",
+      "ok": true,
+      "summary": "Published 'Real Madrid Star Jude Bellingham Receives Freedom of Dudley' (Entertainment) via Key 1",
+      "apiKeySlotUsed": 1,
+      "eventId": "gh-202612221542"
     }
   ],
   "deliveredEventIds": [
@@ -1107,6 +1124,7 @@
     "gh-202612212329",
     "gh-202612220344",
     "gh-202612220759",
-    "gh-202612221138"
+    "gh-202612221138",
+    "gh-202612221542"
   ]
 }
