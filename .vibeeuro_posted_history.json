@@ -899,6 +899,16 @@
       "createdAt": "2026-12-22T08:44:38+05:00",
       "status": "Published",
       "apiKeySlotUsed": 1
+    },
+    {
+      "postId": "8159062519459535752",
+      "title": "Joe Root Eyes Sachin Tendulkar’s Run Record",
+      "category": "Sports",
+      "url": "https://vibeeuro.blogspot.com/2026/12/joe-root-eyes-sachin-tendulkars-run.html",
+      "publishedIso": "2026-12-22T12:59:54+05:00",
+      "createdAt": "2026-12-22T12:59:54+05:00",
+      "status": "Published",
+      "apiKeySlotUsed": 1
     }
   ],
   "runs": [
@@ -1048,6 +1058,13 @@
       "summary": "Published 'US Congress Passes AI Chip Export Restrictions in Wake of Nv' (Business & Economy) via Key 1",
       "apiKeySlotUsed": 1,
       "eventId": "gh-202612220344"
+    },
+    {
+      "runAtIso": "2026-12-22T12:59:54+05:00",
+      "ok": true,
+      "summary": "Published 'Joe Root Eyes Sachin Tendulkar’s Run Record' (Sports) via Key 1",
+      "apiKeySlotUsed": 1,
+      "eventId": "gh-202612220759"
     }
   ],
   "deliveredEventIds": [
@@ -1071,6 +1088,7 @@
     "gh-202612211639",
     "gh-202612211941",
     "gh-202612212329",
-    "gh-202612220344"
+    "gh-202612220344",
+    "gh-202612220759"
   ]
 }
