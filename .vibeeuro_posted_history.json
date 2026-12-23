@@ -959,6 +959,16 @@
       "createdAt": "2026-12-23T08:45:03+05:00",
       "status": "Published",
       "apiKeySlotUsed": 1
+    },
+    {
+      "postId": "9124309645210253125",
+      "title": "Russian Strikes Kill at Least 10 in Ukraine on Eve of Christmas Ceasefire",
+      "category": "World & Europe",
+      "url": "https://vibeeuro.blogspot.com/2026/12/russian-strikes-kill-at-least-10-in.html",
+      "publishedIso": "2026-12-23T12:59:40+05:00",
+      "createdAt": "2026-12-23T12:59:40+05:00",
+      "status": "Published",
+      "apiKeySlotUsed": 1
     }
   ],
   "runs": [
@@ -1150,6 +1160,13 @@
       "summary": "Published 'Arturo Ruiz Leaves Brighton Manager Role After Four Months' (Sports) via Key 1",
       "apiKeySlotUsed": 1,
       "eventId": "gh-202612230344"
+    },
+    {
+      "runAtIso": "2026-12-23T12:59:40+05:00",
+      "ok": true,
+      "summary": "Published 'Russian Strikes Kill at Least 10 in Ukraine on Eve of Christ' (World & Europe) via Key 1",
+      "apiKeySlotUsed": 1,
+      "eventId": "gh-202612230759"
     }
   ],
   "deliveredEventIds": [
@@ -1179,6 +1196,7 @@
     "gh-202612221542",
     "gh-202612221945",
     "gh-202612222330",
-    "gh-202612230344"
+    "gh-202612230344",
+    "gh-202612230759"
   ]
 }
