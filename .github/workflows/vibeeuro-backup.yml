@@ -1,0 +1,44 @@
+name: VibeEuro Weekly Backup & Log Rotation
+
+on:
+  schedule:
+    # Every Sunday at 03:00 UTC (08:00 AM PKT)
+    - cron: '0 3 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  backup_and_rotate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run weekly backup and 60-day cleanup
+        env:
+          BLOG_URL: "${{ vars.BLOG_URL || 'https://vibeeuro.blogspot.com' }}"
+          BLOGGER_BLOG_ID: ${{ secrets.BLOGGER_BLOG_ID }}
+          BLOGGER_CLIENT_ID: ${{ secrets.BLOGGER_CLIENT_ID }}
+          BLOGGER_CLIENT_SECRET: ${{ secrets.BLOGGER_CLIENT_SECRET }}
+          BLOGGER_REFRESH_TOKEN: ${{ secrets.BLOGGER_REFRESH_TOKEN }}
+          RETENTION_DAYS: '60'
+        run: python scripts/vibeeuro_backup.py
+
+      - name: Commit backup snapshot and pruned logs
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "VibeEuro Backup Bot"
+            git config user.email "autopilot@users.noreply.github.com"
+            git add -A backups/ reports/ 2>/dev/null || true
+            git commit -m "chore(backup): weekly snapshot & 60-day log rotation" || true
+            git pull --rebase --autostash origin HEAD || true
+            git push
+          fi
