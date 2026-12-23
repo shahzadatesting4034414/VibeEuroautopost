@@ -969,6 +969,16 @@
       "createdAt": "2026-12-23T12:59:40+05:00",
       "status": "Published",
       "apiKeySlotUsed": 1
+    },
+    {
+      "postId": "2197873179927031855",
+      "title": "Nigel Farage Accused by Albanian Prime Minister Edi Rama of Demonising Nationals",
+      "category": "World & Europe",
+      "url": "https://vibeeuro.blogspot.com/2026/12/nigel-farage-accused-by-albanian-prime.html",
+      "publishedIso": "2026-12-23T16:39:21+05:00",
+      "createdAt": "2026-12-23T16:39:21+05:00",
+      "status": "Published",
+      "apiKeySlotUsed": 1
     }
   ],
   "runs": [
@@ -1167,6 +1177,13 @@
       "summary": "Published 'Russian Strikes Kill at Least 10 in Ukraine on Eve of Christ' (World & Europe) via Key 1",
       "apiKeySlotUsed": 1,
       "eventId": "gh-202612230759"
+    },
+    {
+      "runAtIso": "2026-12-23T16:39:21+05:00",
+      "ok": true,
+      "summary": "Published 'Nigel Farage Accused by Albanian Prime Minister Edi Rama of ' (World & Europe) via Key 1",
+      "apiKeySlotUsed": 1,
+      "eventId": "gh-202612231139"
     }
   ],
   "deliveredEventIds": [
@@ -1197,6 +1214,7 @@
     "gh-202612221945",
     "gh-202612222330",
     "gh-202612230344",
-    "gh-202612230759"
+    "gh-202612230759",
+    "gh-202612231139"
   ]
 }
