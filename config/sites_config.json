@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "sites": [
+    {
+      "siteId": "vibeeuro",
+      "brandName": "VibeEuro",
+      "enabled": true,
+      "bloggerBlogId": "env:BLOGGER_BLOG_ID",
+      "blogUrl": "https://vibeeuro.blogspot.com",
+      "language": "en",
+      "timezone": "Asia/Karachi",
+      "fixedSlotsPkt": [
+        "00:00",
+        "04:00",
+        "08:00",
+        "12:00",
+        "16:00",
+        "20:00"
+      ],
+      "intervalHours": 4,
+      "categories": [
+        "World & Europe",
+        "Business & Economy",
+        "Tech & AI",
+        "Entertainment",
+        "Sports",
+        "Science",
+        "Health & Wellness",
+        "Guides",
+        "Mobile Apps"
+      ],
+      "wordCountRange": [1000, 1400],
+      "titleLengthRange": [55, 65],
+      "metaTargetRange": [135, 150],
+      "metaMaxChars": 150,
+      "maxParagraphLines": 4,
+      "coverSize": [1200, 630],
+      "maxCoverSizeKb": 250,
+      "maxRetries": 2,
+      "holdAsDraftOnGateFailure": true,
+      "modelsConfigRef": "config/models_config.json",
+      "lessonsConfigRef": "config/lessons_learned.json",
+      "reportsDir": "reports"
+    }
+  ]
+}
