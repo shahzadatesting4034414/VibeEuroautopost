@@ -57,7 +57,7 @@ STOP_WORDS = {
 
 
 def http_req(url, data=None, headers=None, form=False, method=None, timeout=75):
-    hdrs = {"User-Agent": "VibeEuroAutoPost/4.7"}
+    hdrs = {"User-Agent": "VibeEuroAutoPost/6.6"}
     if headers:
         hdrs.update(headers)
     body = None
@@ -453,11 +453,34 @@ def fetch_live_trends_all(recent_titles, recent_categories=None):
     return [obj for _, obj in scored[:12]]
 
 
-def call_gemini_grounded(prompt, start_key_index=0, use_google_search=True):
+def call_gemini_grounded(
+    prompt,
+    start_key_index=0,
+    use_google_search=True,
+    inline_image_bytes=None,
+    inline_image_mime="image/png",
+    models_cfg=None,
+    model_key="textModels",
+):
     last_err = Exception("Gemini unavailable")
     key_summaries = []
-    base_models = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"]
+    cfg_models = (models_cfg or {}).get(model_key) if isinstance(models_cfg, dict) else None
+    if isinstance(cfg_models, list) and [m for m in cfg_models if str(m).strip()]:
+        base_models = list(dict.fromkeys([str(m).strip() for m in cfg_models if str(m).strip()]))
+    else:
+        base_models = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"]
     rotated_order = [((start_key_index + off) % len(GEMINI_KEYS)) for off in range(len(GEMINI_KEYS))]
+    user_parts = [{"text": prompt}]
+    if inline_image_bytes:
+        try:
+            user_parts.append({
+                "inlineData": {
+                    "mimeType": inline_image_mime or "image/png",
+                    "data": base64.b64encode(inline_image_bytes).decode("ascii"),
+                }
+            })
+        except Exception as ie:
+            print("Warn: could not attach inline image for vision check:", ie, file=sys.stderr)
     for raw_idx in rotated_order:
         key_slot = raw_idx + 1
         current_key = GEMINI_KEYS[raw_idx]
@@ -500,7 +523,7 @@ def call_gemini_grounded(prompt, start_key_index=0, use_google_search=True):
                             gen_cfg["thinkingConfig"] = {"thinkingBudget": 0}
                         payload = {
                             "systemInstruction": {"parts": [{"text": STRICT_FACTUAL_SYSTEM_INSTRUCTION}]},
-                            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+                            "contents": [{"role": "user", "parts": user_parts}],
                         }
                         if enable_tool:
                             payload["tools"] = [{"googleSearch": {}}]
@@ -596,11 +619,26 @@ Return ONLY raw JSON: {{"verdict":"PASS|REVISED|ABORT","issues":[],"correctedTit
     return call_gemini_grounded(audit_prompt, start_key_index=start_key_index, use_google_search=needs_search)
 
 
-def generate_adsense_article(recent_titles, allowed_categories, recent_links, start_key_index=0, recent_categories=None):
+def generate_adsense_article(
+    recent_titles,
+    allowed_categories,
+    recent_links,
+    start_key_index=0,
+    recent_categories=None,
+    site_cfg=None,
+    models_cfg=None,
+    lessons_cfg=None,
+):
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     now_pkt = now_utc.astimezone(datetime.timezone(datetime.timedelta(hours=5)))
     utc_str = now_utc.strftime("%a, %d %b %Y %H:%M:%S GMT")
     pkt_str = now_pkt.strftime("%A, %B %d, %Y %I:%M %p PKT")
+    site_cfg = site_cfg or {}
+    lessons_cfg = lessons_cfg or {"lessons": []}
+    wc_range = site_cfg.get("wordCountRange") or [1000, 1400]
+    t_range = site_cfg.get("titleLengthRange") or [55, 65]
+    m_range = site_cfg.get("metaTargetRange") or [135, 150]
+    lessons_block = format_lessons_prompt_block(lessons_cfg)
 
     live_trends = fetch_live_trends_all(recent_titles, recent_categories=recent_categories)
     if not live_trends:
@@ -613,7 +651,7 @@ def generate_adsense_article(recent_titles, allowed_categories, recent_links, st
     for ci, cand in enumerate(live_trends[:6]):
         src_url = cand.get("url", "")
         src_publisher = (cand.get("publisher") or "").strip() or "Verified News Source"
-        src_text = (extract_source_text(src_url) or cand.get("summary", ""))[:1800]
+        src_text = (extract_source_text(src_url) or cand.get("summary", ""))[:2200]
         guard_text = f"{cand.get('title', '')}\n{src_text}".strip()
         if not is_valid_news_source(guard_text, min_len=80):
             print(f"SKIP invalid/error news source (<80 chars or error signature): {cand.get('title', '')[:60]}")
@@ -633,34 +671,64 @@ Verified Live News Event (<=24h old):
 - Original Publisher (English): {src_publisher}
 - Published Timestamp: {cand.get("pubDate", "")}
 - Source URL: {src_url}
-- Extracted Source Text: {src_text[:1800]}
+- Extracted Source Text: {src_text[:2200]}
 
 Existing Live Blog Posts (use ONLY these real URLs if linking naturally):
 {links_ctx}
 
 {STRICT_FACTUAL_SYSTEM_INSTRUCTION}
-
+{lessons_block}
 MANDATORY EDITORIAL & FORMATTING RULES:
-1. ENGLISH-ONLY SOURCE ATTRIBUTION (CRITICAL): Always translate/transliterate non-English publisher names into standard English (e.g., "Jaekyung Ilbo" instead of "재경일보") and keep acronyms uppercase ("BBC", "CNN", "AP", "AFP", "DW", "NATO"). NEVER output Korean, Arabic, Chinese, Japanese, or Cyrillic characters anywhere. Credit "{src_publisher}" in the opening lead, and do NOT write your own "Source: Originally reported by..." footer paragraph — the script automatically appends the verified clickable source link.
-2. JOURNALISTIC DEPTH & ZERO REPETITION: Include specific verified dates, official titles, leader names, locations, organizations, percentages, and figures strictly from the source text. Avoid generic filler.
-3. DIRECT NEWS LEAD: First paragraph (2-3 crisp sentences) starts immediately with Who, What, Where, When and names "{src_publisher}". FORBID "On this day...", "In today's world...", or "As the world...".
-4. BAN AI CLICHES: FORBID "crucial intersection", "delicate balance", "testament", "pivotal", "tapestry", "landscape", "underscores", "delve", "ever-evolving", "complex challenge", "central challenge". Write in Reuters/BBC style.
-5. Classify strictly into the SINGLE best label from {allowed_categories}. NEVER default non-tech stories to "Tech & AI" and NEVER classify storms/weather/travel disruptions as "Entertainment".
-6. REQUIRED HTML STRUCTURE (650-950 words, NO <img>, NO <h1>, NO <script>, NO code fences, NO MathML/mrow>, NO fabricated HTML tables, short 2-3 sentence paragraphs):
-   - Lead paragraph (2-3 crisp sentences with specific names, location & {src_publisher})
-   - Quick Summary box: <div class="quick-summary" style="background:#F0FDF4;border-left:4px solid #0D7A5F;padding:14px 16px;border-radius:8px;margin:16px 0;"><strong>Quick Summary:</strong> [2-sentence crisp summary]</div>
-   - 3 to 4 logical <h2> subheadings (3 to 5 words max each). Start each <h2> with ONE clean non-face object emoji matching the topic (e.g., 🛰️, 🛡️, 🤝, 📈, 💻, 🌍, 🏥, 🔬, ⚖️, ⚡, ⚽, 🎬 — NO cartoon faces).
-   - <h2>📋 Key Facts</h2> with 4-5 bullet points (Event Date, Reported by with proper uppercase acronyms like BBC/CNN/AP/NATO/US/UK/EU, Core Issue, Geographic Focus, specific figures)
-   - <h2>📌 Frequently Asked Questions</h2> with 3 relevant <h3> questions and direct <p> answers
-   - Do NOT write generic "via original news report".
-7. keyHighlights: return 3 to 4 short REAL factual highlights extracted STRICTLY from the source text: [{{"title":"2-4 words","detail":"5-11 words"}}]. NEVER drop quantity multipliers (keep "hundreds of thousands", "millions", "billion", "percent" intact!). NEVER return image prompts, captions, "Key Fact 1", or "Verified News Report". searchDescription MUST be 140-155 chars.
-Return ONLY raw JSON with keys: primaryCategory, title, labels, customPermalink, searchDescription, keyHighlights, htmlContent.'''
+1. ENGLISH-ONLY SOURCE ATTRIBUTION: Transliterate non-English publisher names into English and keep acronyms uppercase ("BBC", "CNN", "AP", "AFP", "DW", "NATO", "ECB", "IMF", "EU", "UK", "US", "UN"). NEVER output Korean, Arabic, Chinese, Japanese, or Cyrillic characters anywhere. Credit "{src_publisher}" in the opening lead; do NOT write your own "Source: Originally reported by..." footer paragraph.
+2. STRICT 15-PART SEPARATION: Return BOTH "visibleContent" (9 visible post parts) and "hiddenSettings" (6 hidden SEO/metadata settings) plus "htmlContent", "keyHighlights", and "faqItems".
+3. TITLE LENGTH: strictly {t_range[0]}-{t_range[1]} characters, factual newsroom headline (Reuters/BBC style).
+4. DIRECT NEWS LEAD & NO AI CLICHES: First paragraph (2-3 crisp sentences) starts with Who, What, Where, When and names "{src_publisher}". FORBID "crucial intersection", "delicate balance", "testament", "pivotal", "tapestry", "landscape", "underscores", "delve", "ever-evolving", "complex challenge".
+5. Classify strictly into the SINGLE best label from {allowed_categories}. NEVER default non-tech stories to "Tech & AI".
+6. REQUIRED HTML STRUCTURE ({wc_range[0]}-{wc_range[1]} words, NO <img>, NO <h1>, NO <script>, NO code fences, NO MathML/mrow>, NO fabricated HTML tables, short 3-4 line paragraphs):
+   - Lead paragraph (3-4 crisp lines naming {src_publisher})
+   - Quick Summary box: <div class="quick-summary" style="background:#F0FDF4;border-left:4px solid #0D7A5F;padding:14px 16px;border-radius:8px;margin:16px 0;"><strong>Quick Summary:</strong> [2-sentence summary]</div>
+   - 4 to 6 logical <h2> subheadings (with <h3> sub-points where helpful, 3 to 5 words max per <h2>). Start each <h2> with ONE clean non-face object emoji.
+   - <h2>📋 Key Takeaways</h2> with 4-6 factual bullet points
+   - <h2>📌 Frequently Asked Questions</h2> with 3-4 relevant <h3> questions and direct <p> answers
+7. searchDescription: strictly {m_range[0]}-{m_range[1]} chars (NEVER exceed 150 chars).
+8. keyHighlights: 3 to 4 REAL factual highlights STRICTLY from the source text: [{{"title":"2-4 words","detail":"5-11 words"}}]. Preserve multipliers ("hundreds of thousands", "millions", "billion", "percent").
+9. faqItems: 3 to 4 items: [{{"q":"...","a":"..."}}].
 
-        article, key_slot = call_gemini_grounded(prompt, start_key_index=cur_key_idx, use_google_search=needs_search)
+Return ONLY raw JSON:
+{{
+  "visibleContent": {{
+    "title": "{t_range[0]}-{t_range[1]} char headline",
+    "category": "one allowed category",
+    "coverImageSpec": "1200x630 PNG",
+    "hook": "crisp opening hook naming {src_publisher}",
+    "keyTakeaways": ["..."],
+    "sections": [{{"heading":"...","paragraphs":["..."],"subheadings":[{{"title":"...","text":"..."}}]}}],
+    "bodyParagraphs": [],
+    "sourceAttribution": "Originally reported by {src_publisher}.",
+    "internalLinksConclusion": "brief outlook & reader takeaway"
+  }},
+  "hiddenSettings": {{
+    "labels": ["one allowed category"],
+    "slug": "clean-lowercase-hyphen-slug",
+    "searchDescription": "{m_range[0]}-{m_range[1]} char SEO summary",
+    "imageAltText": "descriptive alt text for 1200x630 cover",
+    "publishedPktIso": "{now_pkt.strftime('%Y-%m-%dT%H:%M:%S+05:00')}"
+  }},
+  "keyHighlights": [{{"title":"2-4 words","detail":"5-11 words"}}],
+  "faqItems": [{{"q":"...","a":"..."}}],
+  "htmlContent": "full formatted HTML article ({wc_range[0]}-{wc_range[1]} words)"
+}}'''
+
+        raw_article, key_slot = call_gemini_grounded(
+            prompt,
+            start_key_index=cur_key_idx,
+            use_google_search=needs_search,
+            models_cfg=models_cfg,
+            model_key="textModels",
+        )
         cur_key_idx = key_slot % max(len(GEMINI_KEYS), 1)
-        article["sourceUrl"] = src_url
+        article = normalize_15_part_article(raw_article, src_url, src_publisher)
         article["sourceTitle"] = cand.get("title", "")
-        article["sourcePublisher"] = src_publisher
         article["primaryCategory"] = infer_topic_first_category(
             article.get("title", ""),
             article.get("searchDescription", ""),
@@ -668,37 +736,20 @@ Return ONLY raw JSON with keys: primaryCategory, title, labels, customPermalink,
             allowed_categories,
         )
         article["labels"] = [article["primaryCategory"]]
-
-        audit, audit_slot = fact_check_article(article, cand, src_text, allowed_categories, start_key_index=cur_key_idx)
-        cur_key_idx = audit_slot % max(len(GEMINI_KEYS), 1)
-        verdict = (audit.get("verdict") or "ABORT").strip().upper()
-        if verdict not in ("PASS", "REVISED"):
-            reason = "; ".join(str(x) for x in (audit.get("issues") or [])) or "Unverified"
-            abort_notes.append(f"{cand.get('title', '')[:45]}: {reason[:120]}")
-            print(f"Fact-Check ABORTED candidate '{cand.get('title', '')}': {reason}")
-            continue
-        if verdict == "REVISED":
-            if (audit.get("correctedTitle") or "").strip():
-                article["title"] = audit["correctedTitle"].strip()
-            if (audit.get("correctedHtml") or "").strip():
-                article["htmlContent"] = audit["correctedHtml"].strip()
-            article["primaryCategory"] = infer_topic_first_category(
-                article.get("title", ""),
-                article.get("searchDescription", ""),
-                audit.get("correctedCategory") or article.get("primaryCategory", ""),
-                allowed_categories,
-            )
-            article["labels"] = [article["primaryCategory"]]
+        article["visibleContent"]["category"] = article["primaryCategory"]
+        article["hiddenSettings"]["labels"] = [article["primaryCategory"]]
         article["title"] = clean_headline_fillers(article.get("title", "") or cand.get("title", ""))
+        article["visibleContent"]["title"] = article["title"]
+
         if is_duplicate_entity(article.get("title", ""), recent_titles[:100]):
             abort_notes.append(f"Duplicate skipped: {article.get('title', '')[:45]}")
             continue
         if contains_error_signature(article.get("title", "")) or contains_error_signature(article.get("htmlContent", "")):
             abort_notes.append(f"Blocked error text in output: {article.get('title', '')[:45]}")
             continue
-        return article, audit_slot
+        return article, cand, src_text, key_slot
 
-    raise RuntimeError("Fact-Check Gate Aborted all candidates: " + " | ".join(abort_notes))
+    raise RuntimeError("No valid candidate passed pre-audit screening: " + " | ".join(abort_notes))
 
 
 NON_LATIN_RE = re.compile(r"[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF\u0600-\u06FF\u4E00-\u9FFF\u3040-\u30FF\u0400-\u04FF\u0900-\u097F]+")
@@ -1081,7 +1132,7 @@ def _is_live_url(url):
         return False
     for method in ("HEAD", "GET"):
         try:
-            req = urllib.request.Request(u, method=method, headers={"User-Agent": "VibeEuroAutoPost/6.3"})
+            req = urllib.request.Request(u, method=method, headers={"User-Agent": "VibeEuroAutoPost/6.6"})
             with urllib.request.urlopen(req, timeout=4) as resp:
                 return 200 <= getattr(resp, "status", 200) < 400
         except urllib.error.HTTPError as he:
@@ -1131,7 +1182,7 @@ def _load_pil_font(size, bold=True):
 
 
 def generate_and_upload_editorial_card(article, post_slug):
-    # Renders a crisp 1200x675 VibeEuro editorial summary card PNG and uploads it directly to GitHub.
+    # Renders a crisp 1200x630 Open Graph VibeEuro editorial summary card PNG and uploads it directly to GitHub.
     if not (GITHUB_TOKEN and GITHUB_REPOSITORY):
         return ""
     try:
@@ -1153,7 +1204,7 @@ def generate_and_upload_editorial_card(article, post_slug):
             "MOBILE APPS": (45, 212, 191),
         }
         accent = accent_map.get(cat, (110, 231, 183))
-        w, h = 1200, 675
+        w, h = 1200, 630
         img = Image.new("RGB", (w, h), (7, 30, 25))
         draw = ImageDraw.Draw(img)
 
@@ -1170,26 +1221,26 @@ def generate_and_upload_editorial_card(article, post_slug):
             draw.line([(0, gy), (w, gy)], fill=(18, 62, 52), width=1)
 
         # Outer border & right accent panel
-        draw.rounded_rectangle([28, 28, w - 28, h - 28], radius=24, outline=accent, width=3)
-        panel_l, panel_t, panel_r, panel_b = 826, 92, w - 62, h - 102
+        draw.rounded_rectangle([26, 24, w - 26, h - 24], radius=22, outline=accent, width=3)
+        panel_l, panel_t, panel_r, panel_b = 826, 82, w - 62, h - 94
         panel_cx = (panel_l + panel_r) // 2
         draw.rounded_rectangle([panel_l, panel_t, panel_r, panel_b], radius=22, fill=(10, 44, 36), outline=(52, 130, 108), width=2)
-        # Crisp geometric category emblem (replaces flat dot)
-        emb_cy = 236
-        draw.ellipse([panel_cx - 66, emb_cy - 66, panel_cx + 66, emb_cy + 66], fill=(14, 56, 46), outline=accent, width=3)
-        draw.ellipse([panel_cx - 46, emb_cy - 46, panel_cx + 46, emb_cy + 46], outline=(186, 230, 215), width=2)
-        diamond = [(panel_cx, emb_cy - 28), (panel_cx + 28, emb_cy), (panel_cx, emb_cy + 28), (panel_cx - 28, emb_cy)]
+        # Crisp geometric category emblem
+        emb_cy = 216
+        draw.ellipse([panel_cx - 64, emb_cy - 64, panel_cx + 64, emb_cy + 64], fill=(14, 56, 46), outline=accent, width=3)
+        draw.ellipse([panel_cx - 44, emb_cy - 44, panel_cx + 44, emb_cy + 44], outline=(186, 230, 215), width=2)
+        diamond = [(panel_cx, emb_cy - 26), (panel_cx + 26, emb_cy), (panel_cx, emb_cy + 26), (panel_cx - 26, emb_cy)]
         draw.polygon(diamond, fill=accent)
-        draw.ellipse([panel_cx - 10, emb_cy - 10, panel_cx + 10, emb_cy + 10], fill=(7, 30, 25))
+        draw.ellipse([panel_cx - 9, emb_cy - 9, panel_cx + 9, emb_cy + 9], fill=(7, 30, 25))
         # Subtle pulse bars under emblem
-        draw.rounded_rectangle([panel_cx - 56, emb_cy + 86, panel_cx + 56, emb_cy + 92], radius=3, fill=(38, 102, 86))
-        draw.rounded_rectangle([panel_cx - 32, emb_cy + 86, panel_cx + 32, emb_cy + 92], radius=3, fill=accent)
+        draw.rounded_rectangle([panel_cx - 56, emb_cy + 82, panel_cx + 56, emb_cy + 88], radius=3, fill=(38, 102, 86))
+        draw.rounded_rectangle([panel_cx - 32, emb_cy + 82, panel_cx + 32, emb_cy + 88], radius=3, fill=accent)
 
-        f_badge = _load_pil_font(21, bold=True)
-        f_title = _load_pil_font(42, bold=True)
+        f_badge = _load_pil_font(20, bold=True)
+        f_title = _load_pil_font(40, bold=True)
         f_sub = _load_pil_font(20, bold=False)
-        f_card_t = _load_pil_font(21, bold=True)
-        f_card_s = _load_pil_font(16, bold=False)
+        f_card_t = _load_pil_font(20, bold=True)
+        f_card_s = _load_pil_font(15, bold=False)
         f_foot = _load_pil_font(21, bold=True)
         f_time_d = _load_pil_font(22, bold=True)
         f_time_t = _load_pil_font(19, bold=True)
@@ -1210,70 +1261,82 @@ def generate_and_upload_editorial_card(article, post_slug):
         # Category pill
         pill_txt = _fit_text(f"{cat}  •  LIVE REPORT", f_badge, 650)
         pill_w = min(690, max(240, int(draw.textlength(pill_txt, font=f_badge)) + 48))
-        draw.rounded_rectangle([64, 62, 64 + pill_w, 104], radius=21, fill=accent)
-        draw.text((88, 71), pill_txt, fill=(6, 30, 24), font=f_badge)
+        draw.rounded_rectangle([64, 52, 64 + pill_w, 92], radius=20, fill=accent)
+        draw.text((88, 60), pill_txt, fill=(6, 30, 24), font=f_badge)
 
-        # Wrapped title (max 3 lines, strictly clamped inside left column width 724px)
-        lines = textwrap.wrap(title, width=29)[:3]
-        ty = 124
+        # Wrapped title (max 3 lines, strictly clamped inside left column width 728px)
+        lines = textwrap.wrap(title, width=30)[:3]
+        ty = 112
         for line in lines:
             draw.text((64, ty), _fit_text(line, f_title, 728), fill=(248, 250, 252), font=f_title)
-            ty += 50
+            ty += 47
 
-        # Up to 3 real highlight cards with 2-line wrapped subtitles so ideas never cut off mid-thought
+        # Up to 3 real highlight cards with 2-line wrapped subtitles aligned cleanly inside 1200x630
         real_pts = extract_real_highlights(article, article.get("htmlContent") or "", max_items=3)
-        by = max(296, ty + 18)
+        by = max(272, ty + 14)
         card_max_w = 640
         for st_esc, ss_esc in real_pts:
-            if by + 84 > h - 92:
+            if by + 76 > h - 84:
                 break
             st = _fit_text(trim_words_clean(html.unescape(st_esc), 6, 44), f_card_t, card_max_w)
             ss_raw = trim_words_clean(html.unescape(ss_esc), 11, 78) if ss_esc else ""
             ss_lines = textwrap.wrap(ss_raw, width=48)[:2] if ss_raw else []
-            box_h = 84 if len(ss_lines) >= 2 else 72
+            box_h = 78 if len(ss_lines) >= 2 else 66
             draw.rounded_rectangle([64, by, 796, by + box_h], radius=14, fill=(13, 46, 39), outline=(48, 118, 99), width=2)
             ic_cy = by + box_h // 2
-            draw.ellipse([82, ic_cy - 17, 116, ic_cy + 17], fill=(18, 62, 52), outline=accent, width=2)
-            draw.ellipse([94, ic_cy - 5, 104, ic_cy + 5], fill=accent)
+            draw.ellipse([82, ic_cy - 16, 114, ic_cy + 16], fill=(18, 62, 52), outline=accent, width=2)
+            draw.ellipse([93, ic_cy - 5, 103, ic_cy + 5], fill=accent)
             if not ss_lines:
-                draw.text((132, ic_cy - 12), st, fill=(255, 255, 255), font=f_card_t)
+                draw.text((132, ic_cy - 11), st, fill=(255, 255, 255), font=f_card_t)
             elif len(ss_lines) == 1:
-                draw.text((132, by + 13), st, fill=(255, 255, 255), font=f_card_t)
-                draw.text((132, by + 40), _fit_text(ss_lines[0], f_card_s, card_max_w), fill=(186, 230, 215), font=f_card_s)
+                draw.text((132, by + 11), st, fill=(255, 255, 255), font=f_card_t)
+                draw.text((132, by + 37), _fit_text(ss_lines[0], f_card_s, card_max_w), fill=(186, 230, 215), font=f_card_s)
             else:
-                draw.text((132, by + 9), st, fill=(255, 255, 255), font=f_card_t)
-                draw.text((132, by + 35), _fit_text(ss_lines[0], f_card_s, card_max_w), fill=(186, 230, 215), font=f_card_s)
-                draw.text((132, by + 56), _fit_text(ss_lines[1], f_card_s, card_max_w), fill=(186, 230, 215), font=f_card_s)
-            by += box_h + 12
+                draw.text((132, by + 8), st, fill=(255, 255, 255), font=f_card_t)
+                draw.text((132, by + 32), _fit_text(ss_lines[0], f_card_s, card_max_w), fill=(186, 230, 215), font=f_card_s)
+                draw.text((132, by + 52), _fit_text(ss_lines[1], f_card_s, card_max_w), fill=(186, 230, 215), font=f_card_s)
+            by += box_h + 10
 
-        # Right panel: 2-line centered timestamp & brand label (never overflows right border)
+        # Right panel: 2-line centered timestamp & brand label
         now_pkt_dt = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5)))
         date_line = now_pkt_dt.strftime("%b %d, %Y")
         time_line = now_pkt_dt.strftime("%I:%M %p PKT")
         panel_inner_w = (panel_r - panel_l) - 36
-        _draw_centered(date_line, 360, f_time_d, accent, panel_inner_w)
-        _draw_centered(time_line, 392, f_time_t, (248, 250, 252), panel_inner_w)
-        _draw_centered("VibeEuro Newsroom", 442, f_sub, (226, 232, 240), panel_inner_w)
-        _draw_centered("Verified Report", 472, f_card_s, (167, 243, 208), panel_inner_w)
+        _draw_centered(date_line, 336, f_time_d, accent, panel_inner_w)
+        _draw_centered(time_line, 368, f_time_t, (248, 250, 252), panel_inner_w)
+        _draw_centered("VibeEuro Newsroom", 416, f_sub, (226, 232, 240), panel_inner_w)
+        _draw_centered("Verified Report", 446, f_card_s, (167, 243, 208), panel_inner_w)
 
-        draw.line([(64, h - 78), (w - 64, h - 78)], fill=(38, 102, 86), width=2)
-        draw.text((64, h - 62), "VibeEuro", fill=accent, font=f_foot)
+        draw.line([(64, h - 70), (w - 64, h - 70)], fill=(38, 102, 86), width=2)
+        draw.text((64, h - 55), "VibeEuro", fill=accent, font=f_foot)
         dom_txt = "vibeeuro.blogspot.com"
         dom_w = draw.textlength(dom_txt, font=f_sub)
-        draw.text((w - 64 - dom_w, h - 60), dom_txt, fill=(186, 230, 215), font=f_sub)
+        draw.text((w - 64 - dom_w, h - 53), dom_txt, fill=(186, 230, 215), font=f_sub)
 
+        cw, ch = img.size
         buf = io.BytesIO()
         img.save(buf, format="PNG", optimize=True)
-        b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+        png_bytes = buf.getvalue()
+        if len(png_bytes) > 248 * 1024:
+            for palette_n in (256, 128):
+                q_buf = io.BytesIO()
+                img.convert("RGB").convert("P", palette=Image.ADAPTIVE, colors=palette_n).save(q_buf, format="PNG", optimize=True)
+                cand_bytes = q_buf.getvalue()
+                if len(cand_bytes) < len(png_bytes):
+                    png_bytes = cand_bytes
+                if len(png_bytes) <= 248 * 1024:
+                    break
+        size_kb = max(1, int(round(len(png_bytes) / 1024.0)))
+        b64 = base64.b64encode(png_bytes).decode("ascii")
 
         safe_slug = re.sub(r"[^a-z0-9\-]+", "-", (post_slug or "vibeeuro-news").lower()).strip("-")[:48] or "vibeeuro-news"
-        ts_suffix = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d%H%M")
+        ts_suffix = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d%H%M%S")
         rel_path = f"images/{safe_slug}-{ts_suffix}.png"
         api_url = f"https://api.github.com/repos/{GITHUB_REPOSITORY}/contents/{rel_path}"
         headers = {
             "Authorization": f"Bearer {GITHUB_TOKEN}",
             "Accept": "application/vnd.github+json",
-            "User-Agent": "VibeEuroAutoPost/6.3",
+            "User-Agent": "VibeEuroAutoPost/6.6",
         }
         payload = {
             "message": f"chore(media): add editorial card {safe_slug}",
@@ -1281,11 +1344,11 @@ def generate_and_upload_editorial_card(article, post_slug):
         }
         http_req(api_url, data=payload, headers=headers, method="PUT", timeout=35)
         cdn_url = f"https://cdn.jsdelivr.net/gh/{GITHUB_REPOSITORY}@main/{rel_path}"
-        print("Uploaded editorial card PNG:", cdn_url)
-        return cdn_url
+        print(f"Uploaded editorial card PNG ({cw}x{ch}, {size_kb}KB):", cdn_url)
+        return cdn_url, {"width": cw, "height": ch, "size_kb": size_kb, "png_bytes": png_bytes}
     except Exception as ce:
         print("Warn: editorial card upload failed:", ce, file=sys.stderr)
-        return ""
+        return "", {"width": 0, "height": 0, "size_kb": 0, "png_bytes": None}
 
 
 def assemble_live_html(raw_html, article, recent_links, featured_img_url=""):
@@ -1340,7 +1403,7 @@ def assemble_live_html(raw_html, article, recent_links, featured_img_url=""):
     if featured_img_url and featured_img_url.startswith("http"):
         esc_img = html.escape(featured_img_url)
         esc_alt = html.escape(strip_non_latin("Editorial summary card for " + (article.get("title") or "VibeEuro News")).strip())
-        hero_fig = f'<div style="margin: 20px 0; text-align: center;"><img src="{esc_img}" alt="{esc_alt}" width="1200" height="675" style="width:100%;max-width:1200px;height:auto;border-radius:12px;display:block;margin:0 auto;" /></div>'
+        hero_fig = f'<div style="margin: 20px 0; text-align: center;"><img src="{esc_img}" alt="{esc_alt}" width="1200" height="630" style="width:100%;max-width:1200px;height:auto;border-radius:12px;display:block;margin:0 auto;" /></div>'
         body = insert_image_after_second_h2(body, hero_fig)
 
     body = fix_prose_acronyms(body)
@@ -1370,10 +1433,583 @@ def get_blogger_access_token():
     return token
 
 
-def post_blogger_live(blog_id, access_token, article, final_html):
+def trim_search_desc_150(raw):
+    clean = re.sub(r"\s+", " ", str(raw or "")).strip()
+    if len(clean) <= 150:
+        return clean
+    cut = clean[:147]
+    sp = cut.rfind(" ")
+    return (cut[:sp] if sp >= 100 else cut).rstrip(".,;:- ") + "..."
+
+
+SITES_CONFIG_FILE = "config/sites_config.json"
+MODELS_CONFIG_FILE = "config/models_config.json"
+LESSONS_FILE = "config/lessons_learned.json"
+
+
+def _load_json_file(path, default_val):
+    try:
+        if os.path.exists(path):
+            with open(path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if isinstance(data, type(default_val)):
+                    return data
+    except Exception:
+        pass
+    return default_val
+
+
+def load_ecosystem_configs():
+    sites_raw = _load_json_file(SITES_CONFIG_FILE, {})
+    site_cfg = {}
+    sites_list = sites_raw.get("sites") if isinstance(sites_raw, dict) else []
+    if isinstance(sites_list, list) and sites_list:
+        for s in sites_list:
+            if isinstance(s, dict) and s.get("enabled", True):
+                site_cfg = s
+                break
+    models_cfg = _load_json_file(MODELS_CONFIG_FILE, {})
+    lessons_cfg = _load_json_file(LESSONS_FILE, {"schemaVersion": 1, "maxLessons": 15, "lessons": []})
+    if not isinstance(lessons_cfg.get("lessons"), list):
+        lessons_cfg["lessons"] = []
+    return site_cfg, models_cfg, lessons_cfg
+
+
+def format_lessons_prompt_block(lessons_cfg):
+    items = [str(x).strip() for x in (lessons_cfg.get("lessons") or []) if str(x).strip()][-15:]
+    if not items:
+        return ""
+    joined = "\n".join(f"- {item}" for item in items)
+    return f"\nSELF-IMPROVEMENT LESSONS FROM PAST AUDITS (strictly follow):\n{joined}\n"
+
+
+def record_lesson_learned(lessons_cfg, lesson_text):
+    clean = re.sub(r"\s+", " ", str(lesson_text or "")).strip()[:160]
+    if not clean:
+        return
+    max_n = int(lessons_cfg.get("maxLessons", 15) or 15)
+    cur = [str(x).strip() for x in (lessons_cfg.get("lessons") or []) if str(x).strip()]
+    low = clean.lower()
+    if any(x.lower() == low for x in cur):
+        return
+    cur.append(clean)
+    lessons_cfg["lessons"] = cur[-max_n:]
+    try:
+        os.makedirs(os.path.dirname(LESSONS_FILE) or ".", exist_ok=True)
+        with open(LESSONS_FILE, "w", encoding="utf-8") as f:
+            json.dump(lessons_cfg, f, indent=2)
+    except Exception as le:
+        print("Warn: failed to save lessons_learned.json:", le, file=sys.stderr)
+
+
+def build_json_ld_schema(article, live_img_url=""):
+    title = str(article.get("title") or "").strip()
+    desc = trim_search_desc_150(article.get("searchDescription") or "")
+    pub_iso = str(article.get("publishedPktIso") or datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5))).strftime("%Y-%m-%dT%H:%M:%S+05:00"))
+    graph = [{
+        "@type": "NewsArticle",
+        "headline": title[:110],
+        "description": desc,
+        "datePublished": pub_iso,
+        "dateModified": pub_iso,
+        "author": {"@type": "Organization", "name": "VibeEuro Newsroom"},
+        "publisher": {"@type": "Organization", "name": "VibeEuro", "url": BLOG_URL},
+    }]
+    if live_img_url:
+        graph[0]["image"] = [live_img_url]
+    faqs = article.get("faqItems") or []
+    faq_entities = []
+    for fq in faqs[:4]:
+        if isinstance(fq, dict):
+            q = str(fq.get("q") or fq.get("question") or "").strip()
+            a = str(fq.get("a") or fq.get("answer") or "").strip()
+            if q and a:
+                faq_entities.append({
+                    "@type": "Question",
+                    "name": q,
+                    "acceptedAnswer": {"@type": "Answer", "text": a},
+                })
+    if faq_entities:
+        graph.append({"@type": "FAQPage", "mainEntity": faq_entities})
+    return {"@context": "https://schema.org", "@graph": graph}
+
+
+def normalize_15_part_article(raw, src_url, src_publisher):
+    vis = raw.get("visibleContent") if isinstance(raw.get("visibleContent"), dict) else {}
+    hid = raw.get("hiddenSettings") if isinstance(raw.get("hiddenSettings"), dict) else {}
+
+    title = str(vis.get("title") or raw.get("title") or "").strip()
+    category = str(vis.get("category") or raw.get("primaryCategory") or "").strip()
+    hook = str(vis.get("hook") or "").strip()
+    takeaways = vis.get("keyTakeaways") if isinstance(vis.get("keyTakeaways"), list) else []
+    sections = vis.get("sections") if isinstance(vis.get("sections"), list) else []
+    body_paras = vis.get("bodyParagraphs") if isinstance(vis.get("bodyParagraphs"), list) else []
+    src_attr = str(vis.get("sourceAttribution") or f"Originally reported by {src_publisher}.").strip()
+    conclusion = str(vis.get("internalLinksConclusion") or "").strip()
+
+    raw_html = str(raw.get("htmlContent") or "").strip()
+    if not raw_html and (hook or sections or body_paras):
+        chunks = []
+        if hook:
+            chunks.append(f"<p>{html.escape(hook)}</p>")
+            chunks.append(f'<div class="quick-summary" style="background:#F0FDF4;border-left:4px solid #0D7A5F;padding:14px 16px;border-radius:8px;margin:16px 0;"><strong>Quick Summary:</strong> {html.escape(hook)}</div>')
+        for p in body_paras:
+            pt = str(p or "").strip()
+            if pt:
+                chunks.append(f"<p>{html.escape(pt)}</p>")
+        for sec in sections:
+            if not isinstance(sec, dict):
+                continue
+            h2t = str(sec.get("heading") or "").strip()
+            if h2t:
+                chunks.append(f"<h2>{html.escape(h2t)}</h2>")
+            for sub in (sec.get("paragraphs") or []):
+                st = str(sub or "").strip()
+                if st:
+                    chunks.append(f"<p>{html.escape(st)}</p>")
+            for h3 in (sec.get("subheadings") or []):
+                if isinstance(h3, dict):
+                    sh = str(h3.get("title") or "").strip()
+                    sb = str(h3.get("text") or "").strip()
+                    if sh:
+                        chunks.append(f"<h3>{html.escape(sh)}</h3>")
+                    if sb:
+                        chunks.append(f"<p>{html.escape(sb)}</p>")
+        if takeaways:
+            li_html = "".join(f"<li>{html.escape(str(t).strip())}</li>" for t in takeaways[:6] if str(t).strip())
+            if li_html:
+                chunks.append(f"<h2>📋 Key Takeaways</h2><ul>{li_html}</ul>")
+        if conclusion:
+            chunks.append(f"<h2>🔎 Looking Ahead</h2><p>{html.escape(conclusion)}</p>")
+        raw_html = "\n".join(chunks)
+
+    labels_raw = hid.get("labels") if isinstance(hid.get("labels"), list) else raw.get("labels")
+    labels = [str(x).strip() for x in (labels_raw or []) if str(x).strip()] or ([category] if category else [])
+    raw_slug = str(hid.get("slug") or raw.get("customPermalink") or title).lower()
+    slug = re.sub(r"[^a-z0-9]+", "-", raw_slug).strip("-")[:56]
+    search_desc = trim_search_desc_150(hid.get("searchDescription") or raw.get("searchDescription") or "")
+    alt_text = str(hid.get("imageAltText") or f"{title} — VibeEuro News Cover").strip()[:125]
+    pkt_iso = str(hid.get("publishedPktIso") or datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5))).strftime("%Y-%m-%dT%H:%M:%S+05:00")).strip()
+
+    normalized = dict(raw)
+    normalized["title"] = title
+    normalized["primaryCategory"] = category
+    normalized["labels"] = labels[:1] if labels else []
+    normalized["customPermalink"] = slug
+    normalized["searchDescription"] = search_desc
+    normalized["imageAltText"] = alt_text
+    normalized["publishedPktIso"] = pkt_iso
+    normalized["htmlContent"] = raw_html
+    normalized["sourceUrl"] = src_url
+    normalized["sourcePublisher"] = src_publisher
+    normalized["visibleContent"] = {
+        "title": title,
+        "category": category,
+        "coverImageSpec": "1200x630 PNG",
+        "hook": hook,
+        "keyTakeaways": takeaways[:6],
+        "sections": sections,
+        "bodyParagraphs": body_paras,
+        "sourceAttribution": src_attr,
+        "internalLinksConclusion": conclusion,
+    }
+    normalized["hiddenSettings"] = {
+        "labels": normalized["labels"],
+        "slug": slug,
+        "searchDescription": search_desc,
+        "imageAltText": alt_text,
+        "publishedPktIso": pkt_iso,
+        "jsonLdSchema": hid.get("jsonLdSchema") or build_json_ld_schema(normalized),
+    }
+    return normalized
+
+
+def _plain_word_count(raw_html):
+    txt = re.sub(r"<(script|style)[^>]*>[\s\S]*?</\1>", " ", raw_html or "", flags=re.IGNORECASE)
+    txt = re.sub(r"<[^>]+>", " ", txt)
+    txt = html.unescape(txt)
+    words = [w for w in re.split(r"\s+", txt.strip()) if re.search(r"[a-zA-Z0-9]", w)]
+    return len(words)
+
+
+def _check_http_200(url, timeout=8):
+    if not url or not str(url).startswith("http"):
+        return False, "missing URL"
+    try:
+        req = urllib.request.Request(str(url), method="HEAD", headers={"User-Agent": "VibeEuroAuditBot/2.0"})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return (200 <= r.status < 400), f"HTTP {r.status}"
+    except Exception:
+        try:
+            req = urllib.request.Request(str(url), method="GET", headers={"User-Agent": "VibeEuroAuditBot/2.0"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return (200 <= r.status < 400), f"HTTP {r.status}"
+        except Exception as ge:
+            return False, str(ge)[:60]
+
+
+def run_12_code_gates(article, final_html, cover_url, cover_meta, allowed_categories, recent_titles, site_cfg):
+    wc_range = site_cfg.get("wordCountRange") or [1000, 1400]
+    min_wc, max_wc = int(wc_range[0]), int(wc_range[1])
+    t_range = site_cfg.get("titleLengthRange") or [55, 65]
+    min_t, max_t = int(t_range[0]), int(t_range[1])
+    m_range = site_cfg.get("metaTargetRange") or [135, 150]
+    min_m, max_m = int(m_range[0]), int(m_range[1])
+    max_kb = int(site_cfg.get("maxCoverSizeKb", 250) or 250)
+    exp_size = site_cfg.get("coverSize") or [1200, 630]
+    exp_w, exp_h = int(exp_size[0]), int(exp_size[1])
+
+    title = (article.get("title") or "").strip()
+    meta = (article.get("searchDescription") or "").strip()
+    slug = (article.get("customPermalink") or "").strip()
+    alt = (article.get("imageAltText") or "").strip()
+    cat = (article.get("primaryCategory") or "").strip()
+    body = final_html or article.get("htmlContent") or ""
+
+    # 1. Word count (1,000-1,400)
+    wc = _plain_word_count(body)
+    g1_ok = (min_wc <= wc <= max_wc)
+
+    # 2. Title length (55-65)
+    tl = len(title)
+    g2_ok = (min_t <= tl <= max_t)
+
+    # 3. Paragraph length (short <= 4 lines / ~72 words heuristic)
+    paras = [re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", m))).strip() for m in re.findall(r"<p\b[^>]*>([\s\S]*?)</p>", body, flags=re.IGNORECASE)]
+    long_paras = [p for p in paras if len(p.split()) > 85]
+    g3_ok = len(long_paras) == 0
+
+    # 4. Clean HTML & H2/H3 structure
+    has_h2 = bool(re.search(r"<h2\b", body, flags=re.IGNORECASE))
+    has_bad = bool(re.search(r"<iframe\b|<script\b(?!\s+type=[\"']application/ld\+json[\"'])|<h1\b|```|\bmrow>", body, flags=re.IGNORECASE))
+    open_divs = len(re.findall(r"<div\b", body, flags=re.IGNORECASE))
+    close_divs = len(re.findall(r"</div>", body, flags=re.IGNORECASE))
+    g4_ok = has_h2 and (not has_bad) and (open_divs == close_divs)
+
+    # 5. Internal links HTTP 200
+    blog_host = urllib.parse.urlparse(BLOG_URL).netloc.lower()
+    internal_urls = list(dict.fromkeys([
+        u for u in re.findall(r'<a\b[^>]*href=["\'](https?://[^"\']+)["\']', body, flags=re.IGNORECASE)
+        if blog_host and blog_host in u.lower()
+    ]))[:4]
+    bad_links = []
+    for iu in internal_urls:
+        ok_u, code_u = _check_http_200(iu, timeout=6)
+        if not ok_u:
+            bad_links.append(f"{iu} ({code_u})")
+    g5_ok = len(bad_links) == 0
+
+    # 6. Cover image dimensions 1200x630 & size < 250KB
+    cw = int(cover_meta.get("width", 0))
+    ch = int(cover_meta.get("height", 0))
+    ckb = int(cover_meta.get("size_kb", 0))
+    g6_ok = (cw == exp_w and ch == exp_h and 0 < ckb <= max_kb)
+
+    # 7. Live image URL HTTP 200
+    g7_ok, g7_detail = _check_http_200(cover_url, timeout=8)
+
+    # 8. Category whitelist match
+    valid_cats = allowed_categories or STANDARD_CATEGORIES
+    g8_ok = any(c.lower() == cat.lower() for c in valid_cats)
+
+    # 9. Meta description strict 135-150 chars
+    ml = len(meta)
+    g9_ok = (min_m <= ml <= max_m)
+
+    # 10. Clean slug & non-empty alt text
+    g10_ok = bool(re.match(r"^[a-z0-9-]+$", slug)) and len(slug) >= 4 and len(alt) >= 10
+
+    # 11. Duplicate ledger check
+    g11_ok = not is_duplicate_entity(title, recent_titles[:100])
+
+    # 12. Anti-error / metadata leak check
+    has_err_sig = contains_error_signature(title) or contains_error_signature(body)
+    has_non_latin = bool(NON_LATIN_RE.search(title + " " + meta))
+    g12_ok = (not has_err_sig) and (not has_non_latin)
+
+    return [
+        {"id": 1, "name": f"Word Count ({min_wc}-{max_wc})", "zeroToken": True, "passed": g1_ok, "detail": f"{wc} words"},
+        {"id": 2, "name": f"Title Length ({min_t}-{max_t})", "zeroToken": True, "passed": g2_ok, "detail": f"{tl} chars"},
+        {"id": 3, "name": "Short Paragraphs (<=4 lines)", "zeroToken": True, "passed": g3_ok, "detail": f"{len(long_paras)} oversized paragraph(s)"},
+        {"id": 4, "name": "Clean HTML & H2/H3 Structure", "zeroToken": True, "passed": g4_ok, "detail": f"H2={has_h2}, div={open_divs}/{close_divs}, bad={has_bad}"},
+        {"id": 5, "name": "Internal Links HTTP 200", "zeroToken": True, "passed": g5_ok, "detail": f"{len(internal_urls)} checked, {len(bad_links)} broken"},
+        {"id": 6, "name": f"Cover Spec ({exp_w}x{exp_h}, <={max_kb}KB)", "zeroToken": True, "passed": g6_ok, "detail": f"{cw}x{ch}, {ckb}KB"},
+        {"id": 7, "name": "Live Cover URL HTTP 200", "zeroToken": True, "passed": g7_ok, "detail": g7_detail},
+        {"id": 8, "name": "Category Whitelist Match", "zeroToken": True, "passed": g8_ok, "detail": cat or "missing"},
+        {"id": 9, "name": f"Meta Description ({min_m}-{max_m})", "zeroToken": True, "passed": g9_ok, "detail": f"{ml} chars"},
+        {"id": 10, "name": "Clean Slug & Alt Text", "zeroToken": True, "passed": g10_ok, "detail": f"slug='{slug[:36]}', alt={len(alt)}c"},
+        {"id": 11, "name": "Duplicate Ledger Check", "zeroToken": True, "passed": g11_ok, "detail": "Unique" if g11_ok else "Duplicate title detected"},
+        {"id": 12, "name": "Anti-Error & Script Leak Check", "zeroToken": True, "passed": g12_ok, "detail": "Clean" if g12_ok else f"err={has_err_sig}, nonLatin={has_non_latin}"},
+    ]
+
+
+def build_combined_ai_vision_prompt(article, source_item, source_text, allowed_categories, has_cover_image=False):
+    now_utc = datetime.datetime.now(datetime.timezone.utc).strftime("%a, %d %b %Y %H:%M:%S GMT")
+    vision_note = (
+        "Also visually inspect the attached 1200x630 VibeEuro cover image: verify NO text clipping, NO overlapping elements, legible contrast, and visible VibeEuro branding."
+        if has_cover_image else
+        "No cover image attached; evaluate visualGateOk=false with issue 'Cover image missing for vision check'."
+    )
+    return f'''UTC Date: {now_utc}
+Source: {source_item.get("title", "")} | {source_item.get("pubDate", "")} | {source_item.get("url", "")}
+Source Text: {(source_text[:1500] or source_item.get("summary", ""))[:1500]}
+Categories: {allowed_categories}
+Title ({len(article.get("title", ""))} chars): {article.get("title", "")}
+Category: {article.get("primaryCategory", "")}
+Search Description ({len(article.get("searchDescription", ""))} chars): {article.get("searchDescription", "")}
+HTML Preview: {(article.get("htmlContent") or "")[:4500]}
+
+Evaluate ALL 4 consolidated AI & Vision gates in ONE response:
+- Gate 13 (factualOk): Dates, names, orgs, figures match source text; zero fabricated quotes/claims.
+- Gate 14 (toneAdsenseOk): Neutral Reuters/BBC newsroom tone; safe for AdSense (no clickbait, medical/financial guarantees, or hate/harm).
+- Gate 15 (depthOriginalityOk): Substantial original analysis & context beyond a thin rewrite.
+- Gate 16 (visualGateOk): {vision_note}
+
+Return ONLY raw JSON:
+{{
+  "factualOk": true,
+  "toneAdsenseOk": true,
+  "depthOriginalityOk": true,
+  "visualGateOk": true,
+  "verdict": "PASS|REVISED|ABORT",
+  "issues": [],
+  "editorialNotes": "",
+  "visualNotes": "",
+  "correctedTitle": "",
+  "correctedSearchDescription": "",
+  "correctedCategory": "",
+  "correctedHtml": "",
+  "lessonHint": ""
+}}'''
+
+
+def build_targeted_retry_prompt(article, failed_gates, source_text, site_cfg):
+    wc_range = site_cfg.get("wordCountRange") or [1000, 1400]
+    t_range = site_cfg.get("titleLengthRange") or [55, 65]
+    m_range = site_cfg.get("metaTargetRange") or [135, 150]
+    fails_txt = "\n".join(f"- Gate {g['id']} ({g['name']}): {g['detail']}" for g in failed_gates)
+    return f'''Targeted Micro-Retry: Fix ONLY the failed checks listed below. Do NOT invent any new facts outside the source text.
+FAILED GATES:
+{fails_txt}
+
+REQUIREMENTS:
+- Title: strictly {t_range[0]}-{t_range[1]} ASCII characters.
+- searchDescription: strictly {m_range[0]}-{m_range[1]} characters (NEVER exceed 150).
+- htmlContent: {wc_range[0]}-{wc_range[1]} words, short 3-4 line paragraphs, H2/H3 structure, zero img/h1/script/mrow>.
+- Source Text: {source_text[:1800]}
+
+CURRENT ARTICLE:
+Title: {article.get("title", "")}
+Category: {article.get("primaryCategory", "")}
+searchDescription: {article.get("searchDescription", "")}
+htmlContent: {(article.get("htmlContent") or "")[:6500]}
+
+Return ONLY raw JSON with the updated fields (include title, searchDescription, customPermalink, imageAltText, htmlContent).'''
+
+
+def write_office_audit_report(
+    article,
+    gates,
+    ai_review,
+    cover_meta,
+    retries_used,
+    final_verdict,
+    live_url,
+    key_slot_used,
+    now_pkt,
+    reports_dir="reports",
+):
+    safe_slug = re.sub(r"[^a-z0-9-]+", "-", (article.get("customPermalink") or "vibeeuro-post").lower()).strip("-")[:48] or "vibeeuro-post"
+    month_dir = now_pkt.strftime("%Y-%m")
+    day_str = now_pkt.strftime("%Y-%m-%d")
+    out_dir = os.path.join(reports_dir, month_dir)
+    os.makedirs(out_dir, exist_ok=True)
+    base_name = f"audit-{day_str}-{safe_slug}"
+    json_path = os.path.join(out_dir, f"{base_name}.json")
+    md_path = os.path.join(out_dir, f"{base_name}.md")
+
+    passed_n = sum(1 for g in gates if g.get("passed"))
+    total_n = len(gates)
+    wc = _plain_word_count(article.get("htmlContent") or "")
+    meta_len = len((article.get("searchDescription") or "").strip())
+    cw = int(cover_meta.get("width", 0))
+    ch = int(cover_meta.get("height", 0))
+    ckb = int(cover_meta.get("size_kb", 0))
+    pkt_str = now_pkt.strftime("%b %d, %Y • %I:%M %p PKT")
+
+    g_map = {int(g["id"]): g for g in gates}
+    editorial_pass = all(g_map.get(k, {}).get("passed", False) for k in (1, 2, 3, 13, 15))
+    visual_pass = all(g_map.get(k, {}).get("passed", False) for k in (6, 7, 16))
+    tech_pass = all(g_map.get(k, {}).get("passed", False) for k in (4, 5, 8, 9, 10, 11, 12))
+    policy_pass = g_map.get(14, {}).get("passed", False) and (passed_n == total_n)
+
+    issues = [str(x) for x in (ai_review.get("issues") or []) if str(x).strip()]
+    failed_names = [f"Gate {g['id']}: {g['name']} ({g['detail']})" for g in gates if not g.get("passed")]
+
+    reviewers = [
+        {
+            "role": "Editorial & Fact Reviewer",
+            "verdict": "PASS" if editorial_pass else "FLAGGED",
+            "summary": str(ai_review.get("editorialNotes") or f"Word count {wc}, title length {len(article.get('title', ''))}, factual consistency checked against source.").strip(),
+            "notes": [f for f in failed_names if any(f.startswith(f"Gate {k}:") for k in (1, 2, 3, 13, 15))],
+        },
+        {
+            "role": "Visual & Branding Reviewer",
+            "verdict": "PASS" if visual_pass else "FLAGGED",
+            "summary": str(ai_review.get("visualNotes") or f"Cover {cw}x{ch} PNG ({ckb} KB) inspected for clipping, overlap, and VibeEuro branding.").strip(),
+            "notes": [f for f in failed_names if any(f.startswith(f"Gate {k}:") for k in (6, 7, 16))],
+        },
+        {
+            "role": "Technical & SEO Reviewer",
+            "verdict": "PASS" if tech_pass else "FLAGGED",
+            "summary": f"Meta {meta_len}/150 chars, slug '{article.get('customPermalink', '')}', category '{article.get('primaryCategory', '')}', HTML & link checks completed.",
+            "notes": [f for f in failed_names if any(f.startswith(f"Gate {k}:") for k in (4, 5, 8, 9, 10, 11, 12))],
+        },
+        {
+            "role": "Chief Compliance & AdSense Policy Auditor",
+            "verdict": final_verdict,
+            "summary": f"Passed {passed_n}/{total_n} verification gates after {retries_used}/2 targeted retries. {'Approved for live publication.' if final_verdict == 'APPROVED_LIVE' else 'Held safely as Draft for review.'}",
+            "notes": issues[:6] if not policy_pass else ["All AdSense safety and compliance checks passed."],
+        },
+    ]
+
+    report_obj = {
+        "reportId": base_name,
+        "postTitle": article.get("title", ""),
+        "slug": article.get("customPermalink", ""),
+        "category": article.get("primaryCategory", ""),
+        "createdAtPkt": pkt_str,
+        "finalVerdict": final_verdict,
+        "retriesUsed": retries_used,
+        "wordCount": wc,
+        "metaLength": meta_len,
+        "coverDimensions": f"{cw}x{ch}",
+        "coverSizeKb": ckb,
+        "liveUrl": live_url,
+        "apiKeySlotUsed": key_slot_used,
+        "gates": gates,
+        "reviewers": reviewers,
+    }
+    try:
+        with open(json_path, "w", encoding="utf-8") as fj:
+            json.dump(report_obj, fj, indent=2, ensure_ascii=False)
+        md_lines = [
+            f"# VibeEuro Office Audit Report — {article.get('title', '')}",
+            "",
+            f"- **Report ID:** `{base_name}`",
+            f"- **Date (PKT):** {pkt_str}",
+            f"- **Category:** {article.get('primaryCategory', '')}",
+            f"- **Final Verdict:** **{final_verdict}**",
+            f"- **Gates Passed:** {passed_n}/{total_n} (Retries used: {retries_used}/2)",
+            f"- **Words:** {wc} | **Meta:** {meta_len}/150 chars | **Cover:** {cw}x{ch} ({ckb} KB) | **Key Slot:** Key {key_slot_used}",
+            f"- **Post URL:** {live_url or 'Draft'}",
+            "",
+            "## Signed Reviewer Summaries",
+        ]
+        for rev in reviewers:
+            md_lines.append(f"### {rev['role']} — `{rev['verdict']}`")
+            md_lines.append(rev["summary"])
+            for n in rev.get("notes") or []:
+                md_lines.append(f"- {n}")
+            md_lines.append("")
+        md_lines.append("## 16 Verification Gates")
+        for g in gates:
+            mark = "PASS" if g.get("passed") else "FAIL"
+            kind = "0-Token" if g.get("zeroToken") else "AI/Vision"
+            md_lines.append(f"- [{mark}] Gate {g['id']} ({kind}) — {g['name']}: {g.get('detail', '')}")
+        with open(md_path, "w", encoding="utf-8") as fm:
+            fm.write("\n".join(md_lines) + "\n")
+        print("Saved Office Audit Reports:", json_path, md_path)
+    except Exception as re_err:
+        print("Warn: failed to save audit report:", re_err, file=sys.stderr)
+    return report_obj
+
+
+
+SPAM_COMMENT_URL_RE = re.compile(r"https?://[^\s<>\"']+", re.IGNORECASE)
+SPAM_SHORTENERS = ("bit.ly/", "tinyurl.com/", "t.co/", "goo.gl/", "cutt.ly/", "rb.gy/", "is.gd/", "shorturl.at/")
+SPAM_KEYWORDS = (
+    "free crypto",
+    "bitcoin giveaway",
+    "telegram group",
+    "whatsapp me",
+    "earn money fast",
+    "passive income",
+    "click here to claim",
+    "verify your account",
+    "casino online",
+    "slot gacor",
+    "viagra",
+    "cheap meds",
+    "loan without",
+    "double your money",
+    "forex signal",
+    "airdrop claim",
+    "hack instagram",
+    "sugar daddy",
+)
+
+
+def classify_spam_comment(raw_html_text):
+    plain = html.unescape(re.sub(r"<[^>]+>", " ", str(raw_html_text or "")))
+    plain_low = re.sub(r"\s+", " ", plain).strip().lower()
+    if not plain_low:
+        return False, ""
+    urls = SPAM_COMMENT_URL_RE.findall(str(raw_html_text or "") + " " + plain)
+    if len(urls) >= 3:
+        return True, f"excessive links ({len(urls)})"
+    for u in urls:
+        ul = u.lower()
+        if any(sh in ul for sh in SPAM_SHORTENERS):
+            return True, f"suspicious shortener ({u[:32]})"
+    for kw in SPAM_KEYWORDS:
+        if kw in plain_low:
+            return True, f"spam keyword ({kw})"
+    return False, ""
+
+
+def scan_and_filter_spam_comments(blog_id, access_token, max_comments=30):
+    summary = {"scanned": 0, "markedSpam": 0, "errors": 0}
+    if not (blog_id and access_token):
+        return summary
+    headers = {"Authorization": f"Bearer {access_token}"}
+    try:
+        list_url = (
+            f"https://www.googleapis.com/blogger/v3/blogs/{blog_id}/comments"
+            f"?status=live&maxResults={max_comments}&fetchBodies=true"
+        )
+        res = json.loads(http_req(list_url, headers=headers, timeout=20))
+        items = res.get("items") or []
+    except Exception as le:
+        print("Info: comment spam check skipped:", str(le)[:120])
+        return summary
+
+    for cm in items:
+        cid = str(cm.get("id") or "").strip()
+        pid = str((cm.get("post") or {}).get("id") or "").strip()
+        body = str(cm.get("content") or "")
+        summary["scanned"] += 1
+        is_spam, reason = classify_spam_comment(body)
+        if not is_spam or not (cid and pid):
+            continue
+        try:
+            spam_url = f"https://www.googleapis.com/blogger/v3/blogs/{blog_id}/posts/{pid}/comments/{cid}/spam"
+            http_req(spam_url, data={}, headers=headers, method="POST", timeout=15)
+            summary["markedSpam"] += 1
+            print(f"Marked spam comment {cid} on post {pid}: {reason}")
+        except Exception as se:
+            summary["errors"] += 1
+            print(f"Warn: failed marking comment {cid} as spam:", str(se)[:100], file=sys.stderr)
+    if summary["scanned"] or summary["markedSpam"]:
+        print(f"Comment filter summary: scanned={summary['scanned']}, markedSpam={summary['markedSpam']}, errors={summary['errors']}")
+    return summary
+
+
+
+def post_blogger_live(blog_id, access_token, article, final_html, force_draft=False):
     cat = article.get("primaryCategory") or STANDARD_CATEGORIES[0]
     title = (article.get("title") or "Untitled Post").strip()
-    search_desc = (article.get("searchDescription") or "").strip()[:155]
+    search_desc = trim_search_desc_150(article.get("searchDescription") or "")
     now_pkt_iso = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5))).strftime("%Y-%m-%dT%H:%M:%S+05:00")
     payload = {
         "kind": "blogger#post",
@@ -1384,7 +2020,7 @@ def post_blogger_live(blog_id, access_token, article, final_html):
     }
     if search_desc:
         payload["customMetaData"] = search_desc
-    draft_flag = "true" if PUBLISH_AS_DRAFT else "false"
+    draft_flag = "true" if (PUBLISH_AS_DRAFT or force_draft) else "false"
     url = f"https://www.googleapis.com/blogger/v3/blogs/{blog_id}/posts/?isDraft={draft_flag}"
     headers = {"Authorization": f"Bearer {access_token}"}
     try:
@@ -1451,6 +2087,25 @@ def parse_utc_iso(raw):
         return None
 
 
+def compute_fixed_pkt_slot(now_utc, interval_h=4, anchor_dt=None):
+    pkt_tz = datetime.timezone(datetime.timedelta(hours=5))
+    now_pkt = now_utc.astimezone(pkt_tz)
+    step_sec = max(1, int(interval_h or 4)) * 3600
+    if not anchor_dt:
+        anchor_pkt = now_pkt.replace(hour=12, minute=0, second=0, microsecond=0)
+        anchor_dt = anchor_pkt.astimezone(datetime.timezone.utc)
+    # Find the current slot (most recent fixed slot <= now_utc) and the next fixed slot (> now_utc).
+    # Even if GitHub Actions runs late (e.g. 08:57 AM PKT), current slot is 08:00 AM and next slot stays strictly 12:00 PM PKT.
+    current_slot = anchor_dt
+    while current_slot > now_utc:
+        current_slot -= datetime.timedelta(seconds=step_sec)
+    while (current_slot + datetime.timedelta(seconds=step_sec)) <= now_utc:
+        current_slot += datetime.timedelta(seconds=step_sec)
+    next_slot = current_slot + datetime.timedelta(seconds=step_sec)
+    dedupe_slot_id = current_slot.astimezone(pkt_tz).strftime("%Y-%m-%d_%H%M_PKT")
+    return anchor_dt, current_slot, next_slot, dedupe_slot_id
+
+
 def main():
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     now_pkt = now_utc.astimezone(datetime.timezone(datetime.timedelta(hours=5)))
@@ -1460,14 +2115,23 @@ def main():
     state = load_state()
     sched = load_schedule()
     event_name = os.environ.get("GITHUB_EVENT_NAME", "").strip().lower()
+    interval_h = max(1, int(sched.get("intervalHours", 4) or 4))
+    anchor_dt, current_slot_dt, next_slot_dt, dedupe_slot_id = compute_fixed_pkt_slot(
+        now_utc,
+        interval_h=interval_h,
+        anchor_dt=parse_utc_iso(sched.get("anchorStartTimeUTC", "")),
+    )
 
-    if event_name == "schedule" and sched:
+    if event_name == "schedule":
         if not sched.get("scheduleEnabled", True):
             print("Schedule paused in .vibeeuro_schedule.json — skipping cron run.")
             return
-        next_dt = parse_utc_iso(sched.get("nextPostTimeUTC", ""))
-        if next_dt and (now_utc + datetime.timedelta(minutes=5)) < next_dt:
-            print(f"Not due yet (nextPostTimeUTC={sched.get('nextPostTimeUTC')}) — skipping cron run.")
+        if sched.get("lastCompletedSlotId") == dedupe_slot_id:
+            print(f"Slot {dedupe_slot_id} already published — skipping duplicate cron run.")
+            return
+        # Ensure we are inside the valid fixed slot window (skip accidental early triggers >5 min before slot)
+        if (now_utc + datetime.timedelta(minutes=5)) < current_slot_dt:
+            print(f"Before slot {dedupe_slot_id} — skipping early cron run.")
             return
 
     try:
@@ -1483,26 +2147,179 @@ def main():
         recent_categories = [h.get("category", "") for h in state.get("posts", [])[-5:] if h.get("category")]
         start_idx = int(state.get("nextKeyIndex", 0) or 0) % len(GEMINI_KEYS)
 
-        article, key_slot_used = generate_adsense_article(
+        site_cfg, models_cfg, lessons_cfg = load_ecosystem_configs()
+        cfg_cats = site_cfg.get("categories")
+        if isinstance(cfg_cats, list) and cfg_cats:
+            allowed_categories = list(dict.fromkeys(list(allowed_categories) + [str(c).strip() for c in cfg_cats if str(c).strip()]))
+
+        article, source_cand, source_text, key_slot_used = generate_adsense_article(
             recent_titles,
             allowed_categories,
             recent_links,
             start_key_index=start_idx,
             recent_categories=recent_categories,
+            site_cfg=site_cfg,
+            models_cfg=models_cfg,
+            lessons_cfg=lessons_cfg,
         )
         article["title"] = clean_headline_fillers(article.get("title", ""))
-        featured_img_url = (article.get("featuredImageUrl") or article.get("imageUrl") or os.environ.get("FEATURED_IMAGE_URL", "")).strip()
-        if not featured_img_url:
-            featured_img_url = generate_and_upload_editorial_card(article, article.get("customPermalink") or article.get("title", ""))
-        final_html = assemble_live_html(article.get("htmlContent", ""), article, recent_links, featured_img_url=featured_img_url)
-        posted = post_blogger_live(blog_id, access_token, article, final_html)
-        if not PUBLISH_AS_DRAFT:
+        article["visibleContent"]["title"] = article["title"]
+
+        def _build_cover_and_html(cur_article, existing_url="", existing_meta=None):
+            c_url = existing_url
+            c_meta = existing_meta or {"width": 0, "height": 0, "size_kb": 0, "png_bytes": None}
+            if not c_url:
+                c_url, c_meta = generate_and_upload_editorial_card(cur_article, cur_article.get("customPermalink") or cur_article.get("title", ""))
+            html_out = assemble_live_html(cur_article.get("htmlContent", ""), cur_article, recent_links, featured_img_url=c_url)
+            schema_obj = build_json_ld_schema(cur_article, live_img_url=c_url)
+            cur_article["hiddenSettings"]["jsonLdSchema"] = schema_obj
+            html_out += f'\n<script type="application/ld+json">{json.dumps(schema_obj, ensure_ascii=False)}</script>'
+            return c_url, c_meta, html_out
+
+        env_img_url = (article.get("featuredImageUrl") or article.get("imageUrl") or os.environ.get("FEATURED_IMAGE_URL", "")).strip()
+        featured_img_url, cover_meta, final_html = _build_cover_and_html(article, existing_url=env_img_url)
+        if featured_img_url and not env_img_url:
+            time.sleep(1.8)
+
+        max_retries = max(0, min(2, int(site_cfg.get("maxRetries", 2) or 2)))
+        retries_used = 0
+        all_gates = []
+        ai_review = {}
+        needs_search = len((source_text or "").strip()) < 350
+        cur_key_idx = key_slot_used % len(GEMINI_KEYS)
+
+        for attempt_idx in range(max_retries + 1):
+            code_gates = run_12_code_gates(article, final_html, featured_img_url, cover_meta, allowed_categories, recent_titles, site_cfg)
+            ai_prompt = build_combined_ai_vision_prompt(
+                article,
+                source_cand,
+                source_text,
+                allowed_categories,
+                has_cover_image=bool(cover_meta.get("png_bytes")),
+            )
+            try:
+                ai_review, ai_slot = call_gemini_grounded(
+                    ai_prompt,
+                    start_key_index=cur_key_idx,
+                    use_google_search=needs_search,
+                    inline_image_bytes=cover_meta.get("png_bytes"),
+                    inline_image_mime="image/png",
+                    models_cfg=models_cfg,
+                    model_key="visionModels",
+                )
+                key_slot_used = ai_slot
+                cur_key_idx = ai_slot % len(GEMINI_KEYS)
+            except Exception as ai_err:
+                print("Warn: combined AI/Vision check failed:", ai_err, file=sys.stderr)
+                ai_review = {
+                    "factualOk": False,
+                    "toneAdsenseOk": False,
+                    "depthOriginalityOk": False,
+                    "visualGateOk": False,
+                    "verdict": "ABORT",
+                    "issues": [f"Combined AI/Vision call error: {str(ai_err)[:120]}"],
+                }
+
+            # Apply safe inline revisions returned by the consolidated reviewer
+            if (ai_review.get("correctedTitle") or "").strip():
+                article["title"] = clean_headline_fillers(ai_review["correctedTitle"].strip())
+                article["visibleContent"]["title"] = article["title"]
+            if (ai_review.get("correctedSearchDescription") or "").strip():
+                article["searchDescription"] = trim_search_desc_150(ai_review["correctedSearchDescription"].strip())
+                article["hiddenSettings"]["searchDescription"] = article["searchDescription"]
+            if (ai_review.get("correctedCategory") or "").strip():
+                article["primaryCategory"] = infer_topic_first_category(
+                    article.get("title", ""),
+                    article.get("searchDescription", ""),
+                    ai_review["correctedCategory"].strip(),
+                    allowed_categories,
+                )
+                article["labels"] = [article["primaryCategory"]]
+                article["visibleContent"]["category"] = article["primaryCategory"]
+                article["hiddenSettings"]["labels"] = [article["primaryCategory"]]
+            if (ai_review.get("correctedHtml") or "").strip():
+                article["htmlContent"] = ai_review["correctedHtml"].strip()
+
+            ai_gates = [
+                {"id": 13, "name": "Factual Consistency (AI)", "zeroToken": False, "passed": bool(ai_review.get("factualOk")), "detail": "; ".join(str(x) for x in (ai_review.get("issues") or [])[:2]) or ("Verified" if ai_review.get("factualOk") else "Flagged")},
+                {"id": 14, "name": "Tone & AdSense Policy (AI)", "zeroToken": False, "passed": bool(ai_review.get("toneAdsenseOk")), "detail": "Compliant" if ai_review.get("toneAdsenseOk") else "Review tone/policy"},
+                {"id": 15, "name": "Depth & Originality (AI)", "zeroToken": False, "passed": bool(ai_review.get("depthOriginalityOk")), "detail": "Substantial" if ai_review.get("depthOriginalityOk") else "Needs deeper context"},
+                {"id": 16, "name": "Cover Vision Check (AI)", "zeroToken": False, "passed": bool(ai_review.get("visualGateOk")), "detail": str(ai_review.get("visualNotes") or ("Passed" if ai_review.get("visualGateOk") else "Visual issue"))[:120]},
+            ]
+            all_gates = code_gates + ai_gates
+            failed_gates = [g for g in all_gates if not g.get("passed")]
+            if not failed_gates:
+                break
+
+            # Save concise failure lesson for future runs
+            lesson_hint = (ai_review.get("lessonHint") or "").strip()
+            if not lesson_hint:
+                top_f = failed_gates[0]
+                lesson_hint = f"Avoid Gate {top_f['id']} ({top_f['name']}): {top_f.get('detail', '')}"
+            record_lesson_learned(lessons_cfg, lesson_hint)
+
+            if attempt_idx >= max_retries:
+                break
+
+            retries_used += 1
+            print(f"Targeted retry {retries_used}/{max_retries} for failed gates:", [g["id"] for g in failed_gates])
+            need_cover_regen = any(g["id"] in (6, 7, 16) for g in failed_gates) and not env_img_url
+            retry_prompt = build_targeted_retry_prompt(article, failed_gates, source_text, site_cfg)
+            try:
+                patch_raw, r_slot = call_gemini_grounded(
+                    retry_prompt,
+                    start_key_index=cur_key_idx,
+                    use_google_search=False,
+                    models_cfg=models_cfg,
+                    model_key="textModels",
+                )
+                key_slot_used = r_slot
+                cur_key_idx = r_slot % len(GEMINI_KEYS)
+                merged = dict(article)
+                for k in ("title", "searchDescription", "customPermalink", "imageAltText", "htmlContent", "visibleContent", "hiddenSettings"):
+                    if patch_raw.get(k):
+                        merged[k] = patch_raw[k]
+                article = normalize_15_part_article(merged, article.get("sourceUrl", ""), article.get("sourcePublisher", ""))
+                article["title"] = clean_headline_fillers(article.get("title", ""))
+                article["visibleContent"]["title"] = article["title"]
+            except Exception as re_err:
+                print("Warn: targeted retry failed:", re_err, file=sys.stderr)
+            featured_img_url, cover_meta, final_html = _build_cover_and_html(
+                article,
+                existing_url="" if need_cover_regen else featured_img_url,
+                existing_meta=None if need_cover_regen else cover_meta,
+            )
+            if need_cover_regen and featured_img_url:
+                time.sleep(1.8)
+
+        all_passed = all(g.get("passed") for g in all_gates) and str(ai_review.get("verdict") or "").upper() != "ABORT"
+        hold_as_draft = (not all_passed) or PUBLISH_AS_DRAFT
+        final_verdict = "APPROVED_LIVE" if all_passed and not PUBLISH_AS_DRAFT else "HELD_AS_DRAFT"
+
+        posted = post_blogger_live(blog_id, access_token, article, final_html, force_draft=hold_as_draft)
+        if not hold_as_draft:
             ping_websub_and_gsc(access_token)
+        try:
+            scan_and_filter_spam_comments(blog_id, access_token)
+        except Exception as sp_err:
+            print("Warn: spam comment scan skipped:", sp_err, file=sys.stderr)
 
         pub_iso = posted.get("published") or run_iso
         live_url = posted.get("url", "")
         post_title = article.get("title", "")
         post_cat = article.get("primaryCategory", "")
+
+        write_office_audit_report(
+            article=article,
+            gates=all_gates,
+            ai_review=ai_review,
+            cover_meta=cover_meta,
+            retries_used=retries_used,
+            final_verdict=final_verdict,
+            live_url=live_url,
+            key_slot_used=key_slot_used,
+            now_pkt=now_pkt,
+        )
 
         state["nextKeyIndex"] = key_slot_used % len(GEMINI_KEYS)
         state.setdefault("posts", []).append({
@@ -1512,13 +2329,15 @@ def main():
             "url": live_url,
             "publishedIso": pub_iso,
             "createdAt": pub_iso,
-            "status": "Draft" if PUBLISH_AS_DRAFT else "Published",
+            "status": "Draft" if hold_as_draft else "Published",
             "apiKeySlotUsed": key_slot_used,
+            "auditVerdict": final_verdict,
         })
+        passed_n = sum(1 for g in all_gates if g.get("passed"))
         state.setdefault("runs", []).append({
             "runAtIso": pub_iso,
             "ok": True,
-            "summary": f"Published '{post_title[:60]}' ({post_cat}) via Key {key_slot_used}",
+            "summary": f"{final_verdict} ({passed_n}/{len(all_gates)} gates): '{post_title[:52]}' ({post_cat}) via Key {key_slot_used}",
             "apiKeySlotUsed": key_slot_used,
             "eventId": event_id,
         })
@@ -1533,23 +2352,15 @@ def main():
             live_url=live_url,
         )
         save_state(state)
-        # Only scheduled cron runs advance the fixed 12:00 PM PKT 4-hour schedule; manual workflow_dispatch test posts leave the schedule untouched
+        # Only scheduled cron runs advance the fixed PKT slot grid (00:00, 04:00, 08:00, 12:00, 16:00, 20:00 PKT).
+        # Even if a scheduled run fires late (e.g. 08:57 AM), nextPostTimeUTC stays locked to 12:00 PM PKT.
+        # Manual workflow_dispatch runs NEVER touch the schedule or dedupe_slot_id.
         if event_name == "schedule" or not sched.get("nextPostTimeUTC"):
             try:
-                interval_h = max(1, int(sched.get("intervalHours", 4) or 4))
-                pkt_tz = datetime.timezone(datetime.timedelta(hours=5))
-                anchor_dt = parse_utc_iso(sched.get("anchorStartTimeUTC", ""))
-                if not anchor_dt:
-                    anchor_pkt = now_pkt.replace(hour=12, minute=0, second=0, microsecond=0)
-                    anchor_dt = anchor_pkt.astimezone(datetime.timezone.utc)
-                step_sec = interval_h * 3600
-                next_dt = anchor_dt
-                while next_dt > now_utc:
-                    next_dt -= datetime.timedelta(seconds=step_sec)
-                while next_dt <= now_utc:
-                    next_dt += datetime.timedelta(seconds=step_sec)
                 sched["anchorStartTimeUTC"] = anchor_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
-                sched["nextPostTimeUTC"] = next_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+                sched["nextPostTimeUTC"] = next_slot_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+                if event_name == "schedule":
+                    sched["lastCompletedSlotId"] = dedupe_slot_id
                 sched["lastScheduledRunUTC"] = run_iso
                 sched["intervalHours"] = interval_h
                 sched["updatedAtUTC"] = run_iso
