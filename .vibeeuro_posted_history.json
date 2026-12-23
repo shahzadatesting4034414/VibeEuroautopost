@@ -979,6 +979,16 @@
       "createdAt": "2026-12-23T16:39:21+05:00",
       "status": "Published",
       "apiKeySlotUsed": 1
+    },
+    {
+      "postId": "1431134498253195420",
+      "title": "Testing the Best SAD Therapy Lamps in the UK to Beat Winter Gloom",
+      "category": "Health & Wellness",
+      "url": "https://vibeeuro.blogspot.com/2026/12/testing-best-sad-therapy-lamps-in-uk-to.html",
+      "publishedIso": "2026-12-23T20:43:02+05:00",
+      "createdAt": "2026-12-23T20:43:02+05:00",
+      "status": "Published",
+      "apiKeySlotUsed": 1
     }
   ],
   "runs": [
@@ -1184,6 +1194,13 @@
       "summary": "Published 'Nigel Farage Accused by Albanian Prime Minister Edi Rama of ' (World & Europe) via Key 1",
       "apiKeySlotUsed": 1,
       "eventId": "gh-202612231139"
+    },
+    {
+      "runAtIso": "2026-12-23T20:43:02+05:00",
+      "ok": true,
+      "summary": "Published 'Testing the Best SAD Therapy Lamps in the UK to Beat Winter ' (Health & Wellness) via Key 1",
+      "apiKeySlotUsed": 1,
+      "eventId": "gh-202612231542"
     }
   ],
   "deliveredEventIds": [
@@ -1215,6 +1232,7 @@
     "gh-202612222330",
     "gh-202612230344",
     "gh-202612230759",
-    "gh-202612231139"
+    "gh-202612231139",
+    "gh-202612231542"
   ]
 }
