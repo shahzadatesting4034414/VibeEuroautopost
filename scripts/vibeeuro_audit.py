@@ -41,7 +41,7 @@ ACRONYMS = {
 
 
 def http_json(url, method="GET", headers=None, data=None, form=False, timeout=25):
-    hdrs = {"User-Agent": "VibeEuroAudit/6.2"}
+    hdrs = {"User-Agent": "VibeEuroAudit/6.3"}
     if headers:
         hdrs.update(headers)
     body = None
@@ -84,7 +84,7 @@ def is_url_live(url):
         return False
     for m in ("HEAD", "GET"):
         try:
-            req = urllib.request.Request(u, method=m, headers={"User-Agent": "VibeEuroAudit/6.2"})
+            req = urllib.request.Request(u, method=m, headers={"User-Agent": "VibeEuroAudit/6.3"})
             with urllib.request.urlopen(req, timeout=5) as resp:
                 return 200 <= getattr(resp, "status", 200) < 400
         except urllib.error.HTTPError as he:
@@ -271,6 +271,64 @@ def main():
             new_html = re.sub(r"\n{3,}", "\n\n", new_html).strip()
             html_changed = True
             notes.append("html-cleaned")
+
+        # Remove duplicate in-post ve-byline bar (theme already displays date/author)
+        if re.search(r'<div\b[^>]*class=["\'][^"\']*\bve-byline\b[^"\']*["\'][^>]*>[\s\S]*?</div>', new_html, flags=re.IGNORECASE):
+            issues_found += 1
+            new_html = re.sub(r'<div\b[^>]*class=["\'][^"\']*\bve-byline\b[^"\']*["\'][^>]*>[\s\S]*?</div>\s*', "", new_html, flags=re.IGNORECASE)
+            html_changed = True
+            notes.append("byline-removed")
+
+        # Fix prose acronym casing (Bbc->BBC etc.) & awkward source phrasing strictly in text nodes
+        parts = re.split(r"(<[^>]+>)", new_html)
+        prose_rules = [
+            (re.compile(r"\bPrimary Publisher in English\s*:", re.IGNORECASE), "Reported by:"),
+            (re.compile(r"\bBbc\b"), "BBC"),
+            (re.compile(r"\bCnn\b"), "CNN"),
+            (re.compile(r"\bNbc\b"), "NBC"),
+            (re.compile(r"\bCbs\b"), "CBS"),
+            (re.compile(r"\bNpr\b"), "NPR"),
+            (re.compile(r"\bCnbc\b"), "CNBC"),
+            (re.compile(r"\bAfp\b"), "AFP"),
+            (re.compile(r"\bNato\b"), "NATO"),
+            (re.compile(r"\bEcb\b"), "ECB"),
+            (re.compile(r"\bImf\b"), "IMF"),
+            (re.compile(r"\bNasa\b"), "NASA"),
+            (re.compile(r"\bEu\b"), "EU"),
+            (re.compile(r"\bUk\b"), "UK"),
+            (re.compile(r"\b([Tt]he|[Ii]n|[Aa]cross|[Ff]rom|[Oo]f|[Tt]o)\s+Us\b"), r"\1 US"),
+            (re.compile(r"\b([Tt]he|[Ii]n|[Aa]t)\s+Un\b"), r"\1 UN"),
+        ]
+        for pi in range(0, len(parts), 2):
+            if not parts[pi]:
+                continue
+            for pat, rep in prose_rules:
+                parts[pi] = pat.sub(rep, parts[pi])
+        cased_html = "".join(parts)
+        if cased_html != new_html:
+            issues_found += 1
+            new_html = cased_html
+            html_changed = True
+            notes.append("acronyms-fixed")
+
+        # Relocate bottom-placed featured image (>50% into post body) cleanly near the top
+        img_blk = re.search(r'<(?:div|figure)\b[^>]*>\s*<img\b[^>]*>\s*(?:<figcaption[\s\S]*?</figcaption>\s*)?</(?:div|figure)>|<img\b[^>]*>', new_html, flags=re.IGNORECASE)
+        if img_blk and len(new_html) >= 900 and img_blk.start() > len(new_html) * 0.5:
+            blk = img_blk.group(0).strip()
+            rem = (new_html[:img_blk.start()] + new_html[img_blk.end():]).strip()
+            qs_m = re.search(r'<div\b[^>]*class=["\'][^"\']*quick-summary[^"\']*["\'][^>]*>[\s\S]*?</div>', rem, flags=re.IGNORECASE)
+            h2_m = re.search(r"<h2\b", rem, flags=re.IGNORECASE)
+            if qs_m:
+                ins = qs_m.end()
+                new_html = f"{rem[:ins]}\n{blk}\n{rem[ins:]}"
+            elif h2_m:
+                ins = h2_m.start()
+                new_html = f"{rem[:ins]}\n{blk}\n{rem[ins:]}"
+            else:
+                new_html = f"{blk}\n{rem}"
+            issues_found += 1
+            html_changed = True
+            notes.append("img-moved-top")
 
         if html_changed:
             patch["content"] = new_html
