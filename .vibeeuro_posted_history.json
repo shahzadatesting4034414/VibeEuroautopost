@@ -999,6 +999,17 @@
       "createdAt": "2026-12-24T00:42:25+05:00",
       "status": "Published",
       "apiKeySlotUsed": 1
+    },
+    {
+      "postId": "1243325182192360517",
+      "title": "Severe US Weather Disrupts Travel Before Christmas",
+      "category": "Science",
+      "url": "https://vibeeuro.blogspot.com/",
+      "publishedIso": "2026-12-24T04:31:22+05:00",
+      "createdAt": "2026-12-24T04:31:22+05:00",
+      "status": "Draft",
+      "apiKeySlotUsed": 1,
+      "auditVerdict": "HELD_AS_DRAFT"
     }
   ],
   "runs": [
@@ -1218,6 +1229,13 @@
       "summary": "Published 'China Considers Rare Earth Ban Following US Chip Curbs' (Tech & AI) via Key 1",
       "apiKeySlotUsed": 1,
       "eventId": "gh-202612231942"
+    },
+    {
+      "runAtIso": "2026-12-24T04:31:22+05:00",
+      "ok": true,
+      "summary": "HELD_AS_DRAFT (14/16 gates): 'Severe US Weather Disrupts Travel Before Christmas' (Science) via Key 1",
+      "apiKeySlotUsed": 1,
+      "eventId": "gh-202612232330"
     }
   ],
   "deliveredEventIds": [
@@ -1251,6 +1269,7 @@
     "gh-202612230759",
     "gh-202612231139",
     "gh-202612231542",
-    "gh-202612231942"
+    "gh-202612231942",
+    "gh-202612232330"
   ]
 }
