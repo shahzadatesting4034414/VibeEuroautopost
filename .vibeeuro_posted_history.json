@@ -989,6 +989,16 @@
       "createdAt": "2026-12-23T20:43:02+05:00",
       "status": "Published",
       "apiKeySlotUsed": 1
+    },
+    {
+      "postId": "2999827531306201224",
+      "title": "China Considers Rare Earth Ban Following US Chip Curbs",
+      "category": "Tech & AI",
+      "url": "https://vibeeuro.blogspot.com/2026/12/china-considers-rare-earth-ban.html",
+      "publishedIso": "2026-12-24T00:42:25+05:00",
+      "createdAt": "2026-12-24T00:42:25+05:00",
+      "status": "Published",
+      "apiKeySlotUsed": 1
     }
   ],
   "runs": [
@@ -1201,6 +1211,13 @@
       "summary": "Published 'Testing the Best SAD Therapy Lamps in the UK to Beat Winter ' (Health & Wellness) via Key 1",
       "apiKeySlotUsed": 1,
       "eventId": "gh-202612231542"
+    },
+    {
+      "runAtIso": "2026-12-24T00:42:25+05:00",
+      "ok": true,
+      "summary": "Published 'China Considers Rare Earth Ban Following US Chip Curbs' (Tech & AI) via Key 1",
+      "apiKeySlotUsed": 1,
+      "eventId": "gh-202612231942"
     }
   ],
   "deliveredEventIds": [
@@ -1233,6 +1250,7 @@
     "gh-202612230344",
     "gh-202612230759",
     "gh-202612231139",
-    "gh-202612231542"
+    "gh-202612231542",
+    "gh-202612231942"
   ]
 }
