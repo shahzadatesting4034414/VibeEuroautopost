@@ -350,7 +350,9 @@ def extract_source_text(url):
             cand_desc = html.unescape(m.group(1)).strip()
             if "google news" not in cand_desc.lower():
                 meta_desc = cand_desc
-        cleaned = re.sub(r"<(script|style|noscript|nav|header|footer)[^>]*>[\s\S]*?</\1>", " ", raw_html, flags=re.IGNORECASE)
+        scope_m = re.search(r"<(article|main)\b[^>]*>([\s\S]*?)</\1>", raw_html, flags=re.IGNORECASE)
+        target_html = scope_m.group(2) if scope_m and len(scope_m.group(2)) > 400 else raw_html
+        cleaned = re.sub(r"<(script|style|noscript|nav|header|footer|aside|form|svg)[^>]*>[\s\S]*?</\1>", " ", target_html, flags=re.IGNORECASE)
         paragraphs = []
         for pm in re.finditer(r"<p\b[^>]*>([\s\S]*?)</p>", cleaned, flags=re.IGNORECASE):
             txt = html.unescape(re.sub(r"<[^>]+>", " ", pm.group(1)))
@@ -434,7 +436,8 @@ def fetch_live_trends_all(recent_titles, recent_categories=None):
                 cat_penalty = 20.0 if cand_cat.lower() in recent_cats_low else 0.0
                 if recent_cats_low and cand_cat.lower() == recent_cats_low[-1]:
                     cat_penalty += 15.0
-                rank_score = max(0.0, age_hours) + (10.0 if is_gnews else 0.0) + cat_penalty
+                hv_boost = -2.5 if re.search(r"\b(breaking|summit|treaty|sanctions|election|gdp|inflation|ecb|nato|ai|nvidia|openai|vaccine|breakthrough|nasa|esa|storm|hurricane|earthquake|crisis|ban|lawsuit|deal|agreement|record|launch|interest rate|ceasefire|tariff|shutdown|outage)\b", low_t) else 0.0
+                rank_score = max(0.0, age_hours + (10.0 if is_gnews else 0.0) + cat_penalty + hv_boost)
                 scored.append((rank_score, {
                     "title": t,
                     "url": link,
@@ -587,8 +590,8 @@ Categories: {allowed_categories}
 Title: {article.get("title", "")} | Category: {article.get("primaryCategory", "")}
 HTML: {article.get("htmlContent", "")[:3600]}
 
-Audit strictly against source text{' and Google Search grounding' if needs_search else ''}: (a) dates match today, (b) all people/orgs/policies/events real, (c) zero fabricated claims/treaties/quotes/stats/tables.
-Verdicts: "PASS" (leave correctedHtml ""), "REVISED" (fix minor issue in correctedHtml, no img/h1/script/code fences/mrow>), "ABORT" (unverified/outdated/hallucinated).
+Audit strictly against source text{' and Google Search grounding' if needs_search else ''}: (a) dates match today, (b) all people/orgs/policies/events real, (c) zero fabricated claims/treaties/quotes/stats/tables, (d) copy-edit grammar, punctuation, journalistic tone, and uppercase acronyms (BBC, CNN, AP, AFP, DW, NATO, ECB, IMF, EU, UK, US, UN — never "Bbc" or "Primary Publisher in English").
+Verdicts: "PASS" (leave correctedHtml ""), "REVISED" (fix minor factual or grammar/casing issue in correctedHtml, no img/h1/script/code fences/mrow>), "ABORT" (unverified/outdated/hallucinated).
 Return ONLY raw JSON: {{"verdict":"PASS|REVISED|ABORT","issues":[],"correctedTitle":"","correctedCategory":"","correctedHtml":""}}'''
     return call_gemini_grounded(audit_prompt, start_key_index=start_key_index, use_google_search=needs_search)
 
@@ -647,7 +650,7 @@ MANDATORY EDITORIAL & FORMATTING RULES:
    - Lead paragraph (2-3 crisp sentences with specific names, location & {src_publisher})
    - Quick Summary box: <div class="quick-summary" style="background:#F0FDF4;border-left:4px solid #0D7A5F;padding:14px 16px;border-radius:8px;margin:16px 0;"><strong>Quick Summary:</strong> [2-sentence crisp summary]</div>
    - 3 to 4 logical <h2> subheadings (3 to 5 words max each). Start each <h2> with ONE clean non-face object emoji matching the topic (e.g., 🛰️, 🛡️, 🤝, 📈, 💻, 🌍, 🏥, 🔬, ⚖️, ⚡, ⚽, 🎬 — NO cartoon faces).
-   - <h2>📋 Key Facts</h2> with 4-5 bullet points (Event Date, Primary Publisher in English, Core Issue, Geographic Focus, specific figures)
+   - <h2>📋 Key Facts</h2> with 4-5 bullet points (Event Date, Reported by with proper uppercase acronyms like BBC/CNN/AP/NATO/US/UK/EU, Core Issue, Geographic Focus, specific figures)
    - <h2>📌 Frequently Asked Questions</h2> with 3 relevant <h3> questions and direct <p> answers
    - Do NOT write generic "via original news report".
 7. keyHighlights: return 3 to 4 short REAL factual highlights extracted STRICTLY from the source text: [{{"title":"2-4 words","detail":"5-11 words"}}]. NEVER drop quantity multipliers (keep "hundreds of thousands", "millions", "billion", "percent" intact!). NEVER return image prompts, captions, "Key Fact 1", or "Verified News Report". searchDescription MUST be 140-155 chars.
@@ -809,7 +812,7 @@ def strip_non_latin(text):
 
 DANGLING_HIGHLIGHT_WORDS = {
     "of", "in", "at", "to", "for", "across", "near", "over", "under", "about", "more", "than",
-    "nearly", "up", "and", "or", "with", "by", "from", "the", "a", "an",
+    "nearly", "up", "and", "or", "with", "by", "from", "the", "a", "an", "as", "after", "not", "per",
     "hundreds", "thousands", "millions", "billions", "dozens", "tens",
 }
 
@@ -856,19 +859,65 @@ def trim_words_clean(raw, max_words=5, max_chars=38):
 
 
 def insert_image_after_second_h2(body_html, figure_html):
+    # Places the primary editorial card near the top (after Highlights / Quick Summary / before 1st H2)
+    # so readers and Google Discover immediately see the visual instead of buried at 70% depth.
     if not figure_html:
         return body_html
-    h2s = list(re.finditer(r"<h2\b[^>]*>[\s\S]*?</h2>", body_html, flags=re.IGNORECASE))
-    if len(h2s) >= 2:
-        sec_end = h2s[1].end()
-        tail = body_html[sec_end:]
-        m_end = re.search(r"</(?:p|ul|ol|blockquote|div)>", tail, flags=re.IGNORECASE)
-        ins = sec_end + m_end.end() if (m_end and m_end.end() < 1200) else sec_end
+    anim_m = re.search(r'<div\b[^>]*class=["\'][^"\']*ve-anim-wrap[^"\']*["\'][^>]*>[\s\S]*?</div>\s*</div>', body_html, flags=re.IGNORECASE)
+    if anim_m and anim_m.end() < 2600:
+        ins = anim_m.end()
         return f"{body_html[:ins]}\n{figure_html}\n{body_html[ins:]}"
-    if len(h2s) == 1:
-        ins = h2s[0].end()
+    qs_m = re.search(r'<div\b[^>]*class=["\'][^"\']*quick-summary[^"\']*["\'][^>]*>[\s\S]*?</div>', body_html, flags=re.IGNORECASE)
+    if qs_m:
+        ins = qs_m.end()
         return f"{body_html[:ins]}\n{figure_html}\n{body_html[ins:]}"
-    return f"{body_html}\n{figure_html}"
+    h2_m = re.search(r"<h2\b", body_html, flags=re.IGNORECASE)
+    if h2_m:
+        ins = h2_m.start()
+        return f"{body_html[:ins]}\n{figure_html}\n{body_html[ins:]}"
+    p_m = re.search(r"</p>", body_html, flags=re.IGNORECASE)
+    if p_m:
+        ins = p_m.end()
+        return f"{body_html[:ins]}\n{figure_html}\n{body_html[ins:]}"
+    return f"{figure_html}\n{body_html}"
+
+
+def fix_prose_acronyms(raw_html):
+    # Pure-code (0-token) text-node-only regex fixer: never modifies tag names, attributes, or URLs.
+    if not raw_html:
+        return ""
+    rules = [
+        (re.compile(r"\bPrimary Publisher in English\s*:", re.IGNORECASE), "Reported by:"),
+        (re.compile(r"\bBbc\b"), "BBC"),
+        (re.compile(r"\bCnn\b"), "CNN"),
+        (re.compile(r"\bNbc\b"), "NBC"),
+        (re.compile(r"\bCbs\b"), "CBS"),
+        (re.compile(r"\bNpr\b"), "NPR"),
+        (re.compile(r"\bCnbc\b"), "CNBC"),
+        (re.compile(r"\bAfp\b"), "AFP"),
+        (re.compile(r"\bNato\b"), "NATO"),
+        (re.compile(r"\bEcb\b"), "ECB"),
+        (re.compile(r"\bImf\b"), "IMF"),
+        (re.compile(r"\bNasa\b"), "NASA"),
+        (re.compile(r"\bEsa\b"), "ESA"),
+        (re.compile(r"\bCern\b"), "CERN"),
+        (re.compile(r"\bFda\b"), "FDA"),
+        (re.compile(r"\bU\.s\."), "U.S."),
+        (re.compile(r"\bU\.k\."), "U.K."),
+        (re.compile(r"\bEu\b"), "EU"),
+        (re.compile(r"\bUk\b"), "UK"),
+        (re.compile(r"\b([Tt]he|[Ii]n|[Aa]cross|[Ff]rom|[Oo]f|[Tt]o)\s+Us\b"), r"\1 US"),
+        (re.compile(r"\b([Tt]he|[Ii]n|[Aa]t)\s+Un\b"), r"\1 UN"),
+    ]
+    parts = re.split(r"(<[^>]+>)", raw_html)
+    for i in range(0, len(parts), 2):
+        txt = parts[i]
+        if not txt:
+            continue
+        for pat, rep in rules:
+            txt = pat.sub(rep, txt)
+        parts[i] = txt
+    return "".join(parts)
 
 
 BANNED_HIGHLIGHT_PHRASES = (
@@ -1032,7 +1081,7 @@ def _is_live_url(url):
         return False
     for method in ("HEAD", "GET"):
         try:
-            req = urllib.request.Request(u, method=method, headers={"User-Agent": "VibeEuroAutoPost/6.1"})
+            req = urllib.request.Request(u, method=method, headers={"User-Agent": "VibeEuroAutoPost/6.3"})
             with urllib.request.urlopen(req, timeout=4) as resp:
                 return 200 <= getattr(resp, "status", 200) < 400
         except urllib.error.HTTPError as he:
@@ -1122,54 +1171,96 @@ def generate_and_upload_editorial_card(article, post_slug):
 
         # Outer border & right accent panel
         draw.rounded_rectangle([28, 28, w - 28, h - 28], radius=24, outline=accent, width=3)
-        draw.rounded_rectangle([820, 96, w - 64, h - 106], radius=20, fill=(10, 44, 36), outline=(52, 130, 108), width=2)
-        draw.ellipse([915, 195, 1045, 325], outline=accent, width=4)
-        draw.ellipse([955, 235, 1005, 285], fill=accent)
+        panel_l, panel_t, panel_r, panel_b = 826, 92, w - 62, h - 102
+        panel_cx = (panel_l + panel_r) // 2
+        draw.rounded_rectangle([panel_l, panel_t, panel_r, panel_b], radius=22, fill=(10, 44, 36), outline=(52, 130, 108), width=2)
+        # Crisp geometric category emblem (replaces flat dot)
+        emb_cy = 236
+        draw.ellipse([panel_cx - 66, emb_cy - 66, panel_cx + 66, emb_cy + 66], fill=(14, 56, 46), outline=accent, width=3)
+        draw.ellipse([panel_cx - 46, emb_cy - 46, panel_cx + 46, emb_cy + 46], outline=(186, 230, 215), width=2)
+        diamond = [(panel_cx, emb_cy - 28), (panel_cx + 28, emb_cy), (panel_cx, emb_cy + 28), (panel_cx - 28, emb_cy)]
+        draw.polygon(diamond, fill=accent)
+        draw.ellipse([panel_cx - 10, emb_cy - 10, panel_cx + 10, emb_cy + 10], fill=(7, 30, 25))
+        # Subtle pulse bars under emblem
+        draw.rounded_rectangle([panel_cx - 56, emb_cy + 86, panel_cx + 56, emb_cy + 92], radius=3, fill=(38, 102, 86))
+        draw.rounded_rectangle([panel_cx - 32, emb_cy + 86, panel_cx + 32, emb_cy + 92], radius=3, fill=accent)
 
-        f_badge = _load_pil_font(22, bold=True)
-        f_title = _load_pil_font(44, bold=True)
-        f_sub = _load_pil_font(22, bold=False)
-        f_card_t = _load_pil_font(22, bold=True)
-        f_card_s = _load_pil_font(18, bold=False)
+        f_badge = _load_pil_font(21, bold=True)
+        f_title = _load_pil_font(42, bold=True)
+        f_sub = _load_pil_font(20, bold=False)
+        f_card_t = _load_pil_font(21, bold=True)
+        f_card_s = _load_pil_font(16, bold=False)
         f_foot = _load_pil_font(21, bold=True)
+        f_time_d = _load_pil_font(22, bold=True)
+        f_time_t = _load_pil_font(19, bold=True)
+
+        def _fit_text(txt, font_obj, max_w):
+            clean_t = str(txt or "").strip()
+            if draw.textlength(clean_t, font=font_obj) <= max_w:
+                return clean_t
+            while len(clean_t) > 4 and draw.textlength(clean_t + "...", font=font_obj) > max_w:
+                clean_t = clean_t[:-1].rstrip(" .,:;-")
+            return clean_t + "..."
+
+        def _draw_centered(txt, cy, font_obj, color, max_w):
+            safe = _fit_text(txt, font_obj, max_w)
+            tw = draw.textlength(safe, font=font_obj)
+            draw.text((panel_cx - tw / 2.0, cy), safe, fill=color, font=font_obj)
 
         # Category pill
-        pill_txt = f"{cat}  •  LIVE REPORT"
-        pill_w = min(680, max(240, len(pill_txt) * 14 + 44))
-        draw.rounded_rectangle([64, 68, 64 + pill_w, 112], radius=22, fill=accent)
-        draw.text((88, 78), pill_txt, fill=(6, 30, 24), font=f_badge)
+        pill_txt = _fit_text(f"{cat}  •  LIVE REPORT", f_badge, 650)
+        pill_w = min(690, max(240, int(draw.textlength(pill_txt, font=f_badge)) + 48))
+        draw.rounded_rectangle([64, 62, 64 + pill_w, 104], radius=21, fill=accent)
+        draw.text((88, 71), pill_txt, fill=(6, 30, 24), font=f_badge)
 
-        # Wrapped title (max 3 lines)
-        lines = textwrap.wrap(title, width=28)[:3]
-        ty = 136
+        # Wrapped title (max 3 lines, strictly clamped inside left column width 724px)
+        lines = textwrap.wrap(title, width=29)[:3]
+        ty = 124
         for line in lines:
-            draw.text((64, ty), line, fill=(248, 250, 252), font=f_title)
-            ty += 54
+            draw.text((64, ty), _fit_text(line, f_title, 728), fill=(248, 250, 252), font=f_title)
+            ty += 50
 
-        # Up to 3 real highlight cards only (zero fake placeholders)
+        # Up to 3 real highlight cards with 2-line wrapped subtitles so ideas never cut off mid-thought
         real_pts = extract_real_highlights(article, article.get("htmlContent") or "", max_items=3)
-        by = max(325, ty + 22)
+        by = max(296, ty + 18)
+        card_max_w = 640
         for st_esc, ss_esc in real_pts:
-            st = trim_words_clean(html.unescape(st_esc), 4, 30)
-            ss = trim_words_clean(html.unescape(ss_esc), 5, 38) if ss_esc else ""
-            draw.rounded_rectangle([64, by, 780, by + 68], radius=14, fill=(13, 46, 39), outline=(48, 118, 99), width=2)
-            draw.ellipse([82, by + 16, 118, by + 52], outline=accent, width=3)
-            if ss:
-                draw.text((134, by + 12), st, fill=(255, 255, 255), font=f_card_t)
-                draw.text((134, by + 39), ss, fill=(186, 230, 215), font=f_card_s)
+            if by + 84 > h - 92:
+                break
+            st = _fit_text(trim_words_clean(html.unescape(st_esc), 6, 44), f_card_t, card_max_w)
+            ss_raw = trim_words_clean(html.unescape(ss_esc), 11, 78) if ss_esc else ""
+            ss_lines = textwrap.wrap(ss_raw, width=48)[:2] if ss_raw else []
+            box_h = 84 if len(ss_lines) >= 2 else 72
+            draw.rounded_rectangle([64, by, 796, by + box_h], radius=14, fill=(13, 46, 39), outline=(48, 118, 99), width=2)
+            ic_cy = by + box_h // 2
+            draw.ellipse([82, ic_cy - 17, 116, ic_cy + 17], fill=(18, 62, 52), outline=accent, width=2)
+            draw.ellipse([94, ic_cy - 5, 104, ic_cy + 5], fill=accent)
+            if not ss_lines:
+                draw.text((132, ic_cy - 12), st, fill=(255, 255, 255), font=f_card_t)
+            elif len(ss_lines) == 1:
+                draw.text((132, by + 13), st, fill=(255, 255, 255), font=f_card_t)
+                draw.text((132, by + 40), _fit_text(ss_lines[0], f_card_s, card_max_w), fill=(186, 230, 215), font=f_card_s)
             else:
-                draw.text((134, by + 22), st, fill=(255, 255, 255), font=f_card_t)
-            by += 80
+                draw.text((132, by + 9), st, fill=(255, 255, 255), font=f_card_t)
+                draw.text((132, by + 35), _fit_text(ss_lines[0], f_card_s, card_max_w), fill=(186, 230, 215), font=f_card_s)
+                draw.text((132, by + 56), _fit_text(ss_lines[1], f_card_s, card_max_w), fill=(186, 230, 215), font=f_card_s)
+            by += box_h + 12
 
-        # Timestamp & brand footer
-        now_pkt_lbl = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5))).strftime("%b %d, %Y • %I:%M %p PKT")
-        draw.text((855, 385), now_pkt_lbl, fill=accent, font=f_card_t)
-        draw.text((855, 425), "VibeEuro Newsroom", fill=(226, 232, 240), font=f_sub)
-        draw.text((855, 458), "Latest Update", fill=(167, 243, 208), font=f_card_s)
+        # Right panel: 2-line centered timestamp & brand label (never overflows right border)
+        now_pkt_dt = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5)))
+        date_line = now_pkt_dt.strftime("%b %d, %Y")
+        time_line = now_pkt_dt.strftime("%I:%M %p PKT")
+        panel_inner_w = (panel_r - panel_l) - 36
+        _draw_centered(date_line, 360, f_time_d, accent, panel_inner_w)
+        _draw_centered(time_line, 392, f_time_t, (248, 250, 252), panel_inner_w)
+        _draw_centered("VibeEuro Newsroom", 442, f_sub, (226, 232, 240), panel_inner_w)
+        _draw_centered("Verified Report", 472, f_card_s, (167, 243, 208), panel_inner_w)
 
         draw.line([(64, h - 78), (w - 64, h - 78)], fill=(38, 102, 86), width=2)
         draw.text((64, h - 62), "VibeEuro", fill=accent, font=f_foot)
-        draw.text((w - 310, h - 62), "vibeeuro.blogspot.com", fill=(186, 230, 215), font=f_sub)
+        dom_txt = "vibeeuro.blogspot.com"
+        dom_w = draw.textlength(dom_txt, font=f_sub)
+        draw.text((w - 64 - dom_w, h - 60), dom_txt, fill=(186, 230, 215), font=f_sub)
 
         buf = io.BytesIO()
         img.save(buf, format="PNG", optimize=True)
@@ -1182,7 +1273,7 @@ def generate_and_upload_editorial_card(article, post_slug):
         headers = {
             "Authorization": f"Bearer {GITHUB_TOKEN}",
             "Accept": "application/vnd.github+json",
-            "User-Agent": "VibeEuroAutoPost/6.1",
+            "User-Agent": "VibeEuroAutoPost/6.3",
         }
         payload = {
             "message": f"chore(media): add editorial card {safe_slug}",
@@ -1245,21 +1336,17 @@ def assemble_live_html(raw_html, article, recent_links, featured_img_url=""):
         else:
             body = f"{body}\n{links_html}"
 
-    # Single primary image placed strictly AFTER the 2nd <h2> section (never near TOC or Quick Summary)
+    # Single primary image placed cleanly near the top (after Highlights / Quick Summary / before 1st H2)
     if featured_img_url and featured_img_url.startswith("http"):
         esc_img = html.escape(featured_img_url)
         esc_alt = html.escape(strip_non_latin("Editorial summary card for " + (article.get("title") or "VibeEuro News")).strip())
-        hero_fig = f'<div style="margin: 24px 0; text-align: center;"><img src="{esc_img}" alt="{esc_alt}" width="1200" height="675" style="width:100%;max-width:1200px;height:auto;border-radius:12px;display:block;margin:0 auto;" /></div>'
+        hero_fig = f'<div style="margin: 20px 0; text-align: center;"><img src="{esc_img}" alt="{esc_alt}" width="1200" height="675" style="width:100%;max-width:1200px;height:auto;border-radius:12px;display:block;margin:0 auto;" /></div>'
         body = insert_image_after_second_h2(body, hero_fig)
 
-    # Visible exact published date & clock time (PKT) bar so every post clearly displays time regardless of Blogger theme
-    now_pkt_display = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5))).strftime("%B %d, %Y • %I:%M %p PKT")
-    esc_cat = html.escape(strip_non_latin(article.get("primaryCategory") or "World & Europe"))
-    byline_bar = f'<div class="ve-byline" style="font-size:12.5px;color:#475569;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid #E2E8F0;font-weight:600;">Published: {now_pkt_display} &nbsp;|&nbsp; {esc_cat} &nbsp;|&nbsp; VibeEuro</div>'
-
+    body = fix_prose_acronyms(body)
     final_html = (
         '<div dir="ltr" style="font-family:\'Plus Jakarta Sans\',system-ui,-apple-system,sans-serif;line-height:1.7;text-align:left;color:#111827;max-width:860px;margin:0 auto;">'
-        f"\n{byline_bar}\n{body}\n</div>"
+        f"\n{body}\n</div>"
     )
     return sanitize_stray_markup(final_html)
 
