@@ -41,7 +41,7 @@ ACRONYMS = {
 
 
 def http_json(url, method="GET", headers=None, data=None, form=False, timeout=25):
-    hdrs = {"User-Agent": "VibeEuroAudit/6.3"}
+    hdrs = {"User-Agent": "VibeEuroAudit/6.6"}
     if headers:
         hdrs.update(headers)
     body = None
@@ -84,7 +84,7 @@ def is_url_live(url):
         return False
     for m in ("HEAD", "GET"):
         try:
-            req = urllib.request.Request(u, method=m, headers={"User-Agent": "VibeEuroAudit/6.3"})
+            req = urllib.request.Request(u, method=m, headers={"User-Agent": "VibeEuroAudit/6.6"})
             with urllib.request.urlopen(req, timeout=5) as resp:
                 return 200 <= getattr(resp, "status", 200) < 400
         except urllib.error.HTTPError as he:
@@ -132,9 +132,9 @@ def build_meta_description(title, content):
                 break
         raw = " ".join(paras).strip() or (title or "").strip()
     clean = re.sub(r"\s+", " ", raw).strip()
-    if len(clean) <= 155:
+    if len(clean) <= 150:
         return clean
-    cut = clean[:152]
+    cut = clean[:147]
     sp = cut.rfind(" ")
     return (cut[:sp] if sp > 80 else cut).rstrip(".,;:") + "..."
 
