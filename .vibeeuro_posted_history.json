@@ -1054,6 +1054,18 @@
       "status": "Published",
       "apiKeySlotUsed": 2,
       "auditVerdict": "APPROVED_LIVE"
+    },
+    {
+      "postId": "4422179523595792371",
+      "title": "Doctors Fear AI Medical Advice Failure",
+      "category": "Health & Wellness",
+      "url": "https://vibeeuro.blogspot.com/",
+      "publishedIso": "2026-12-25T00:25:45+05:00",
+      "createdAt": "2026-12-25T00:25:45+05:00",
+      "status": "Draft",
+      "apiKeySlotUsed": 2,
+      "auditVerdict": "HELD_AS_DRAFT",
+      "customMetaDataSaved": false
     }
   ],
   "runs": [
@@ -1308,6 +1320,15 @@
       "summary": "APPROVED_LIVE (16/16 gates): 'Nasa Shares Image of Christmas Tree Star Cluster on ' (Science) via Key 2",
       "apiKeySlotUsed": 2,
       "eventId": "gh-202612241542"
+    },
+    {
+      "runAtIso": "2026-12-25T00:25:45+05:00",
+      "ok": false,
+      "summary": "HELD_AS_DRAFT (15/16 gates; failed [2]): 'Doctors Fear AI Medical Advice Failure' via Key 2",
+      "apiKeySlotUsed": 2,
+      "eventId": "gh-202612241925",
+      "auditVerdict": "HELD_AS_DRAFT",
+      "customMetaDataSaved": false
     }
   ],
   "deliveredEventIds": [
@@ -1346,6 +1367,7 @@
     "gh-202612240344",
     "gh-202612240800",
     "gh-202612241141",
-    "gh-202612241542"
+    "gh-202612241542",
+    "gh-202612241925"
   ]
 }

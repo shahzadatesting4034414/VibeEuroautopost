@@ -1,0 +1,163 @@
+{
+  "reportId": "audit-2026-12-25-doctors-fear-ai-medical-advice-failure",
+  "postTitle": "Doctors Fear AI Medical Advice Failure",
+  "slug": "doctors-fear-ai-medical-advice-failure",
+  "category": "Health & Wellness",
+  "createdAtPkt": "Dec 25, 2026 • 12:25 AM PKT",
+  "finalVerdict": "HELD_AS_DRAFT",
+  "customMetaDataSaved": false,
+  "customMetaDataNote": "Blogger returned empty customMetaData after PATCH retry (enable Search Description in Blogger Settings).",
+  "retriesUsed": 2,
+  "wordCount": 705,
+  "metaLength": 150,
+  "coverDimensions": "1200x630",
+  "coverSizeKb": 59,
+  "liveUrl": "https://vibeeuro.blogspot.com/",
+  "apiKeySlotUsed": 2,
+  "gates": [
+    {
+      "id": 1,
+      "name": "Word Count (750-1500)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "759 words"
+    },
+    {
+      "id": 2,
+      "name": "Title Length (45-68)",
+      "zeroToken": true,
+      "passed": false,
+      "detail": "38 chars"
+    },
+    {
+      "id": 3,
+      "name": "Short Paragraphs (<=4 lines)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "0 oversized paragraph(s)"
+    },
+    {
+      "id": 4,
+      "name": "Clean HTML & H2/H3 Structure",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "H2=True, div=21/21, img=1, hEmoji=0, bad=False"
+    },
+    {
+      "id": 5,
+      "name": "Internal Links HTTP 200",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "0 checked, 0 broken"
+    },
+    {
+      "id": 6,
+      "name": "Cover Spec (1200x630, <=250KB)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "1200x630, 59KB"
+    },
+    {
+      "id": 7,
+      "name": "Live Cover URL HTTP 200",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "id": 8,
+      "name": "Category Whitelist Match",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Health & Wellness"
+    },
+    {
+      "id": 9,
+      "name": "Meta Description (135-150)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "150 chars"
+    },
+    {
+      "id": 10,
+      "name": "Clean Slug & Alt Text",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "slug='doctors-fear-ai-medical-advice-failu', alt=94c"
+    },
+    {
+      "id": 11,
+      "name": "Duplicate Ledger Check",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Unique"
+    },
+    {
+      "id": 12,
+      "name": "Anti-Error & Script Leak Check",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Clean"
+    },
+    {
+      "id": 13,
+      "name": "Factual Consistency (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Verified"
+    },
+    {
+      "id": 14,
+      "name": "Tone & AdSense Policy (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Compliant"
+    },
+    {
+      "id": 15,
+      "name": "Depth & Originality (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Substantial"
+    },
+    {
+      "id": 16,
+      "name": "Cover Vision Check (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "The VibeEuro cover image features clean typography, clear high-contrast elements, zero text clipping or overlapping, and"
+    }
+  ],
+  "reviewers": [
+    {
+      "role": "Editorial & Fact Reviewer",
+      "verdict": "FLAGGED",
+      "summary": "All facts, statistics (96% initial safety, 83% collapse rate), names (Aakash Reddy), and organizations (Weill Cornell Medical College, OpenAI, Anthropic, Google) are strictly aligned with the source text. Tone is journalistic and neutral.",
+      "notes": [
+        "Gate 2: Title Length (45-68) (38 chars)"
+      ]
+    },
+    {
+      "role": "Visual & Branding Reviewer",
+      "verdict": "PASS",
+      "summary": "The VibeEuro cover image features clean typography, clear high-contrast elements, zero text clipping or overlapping, and properly displays the VibeEuro brand and live report metadata.",
+      "notes": []
+    },
+    {
+      "role": "Technical & SEO Reviewer",
+      "verdict": "FLAGGED",
+      "summary": "Meta 150/150 chars (NOT saved), slug 'doctors-fear-ai-medical-advice-failure', category 'Health & Wellness', HTML & link checks completed.",
+      "notes": [
+        "Blogger customMetaData NOT saved: Blogger returned empty customMetaData after PATCH retry (enable Search Description in Blogger Settings)."
+      ]
+    },
+    {
+      "role": "Chief Compliance & AdSense Policy Auditor",
+      "verdict": "HELD_AS_DRAFT",
+      "summary": "Passed 15/16 verification gates after 2/2 targeted retries. Held safely as Draft for review — not reported as OK.",
+      "notes": [
+        "Search Description missing on Blogger: Blogger returned empty customMetaData after PATCH retry (enable Search Description in Blogger Settings)."
+      ]
+    }
+  ]
+}
