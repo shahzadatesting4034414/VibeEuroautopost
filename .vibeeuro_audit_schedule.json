@@ -1,5 +1,5 @@
 {
-  "enabled": true,
-  "intervalHours": 6,
-  "updatedAtMs": 1798140182854
+  "enabled": false,
+  "intervalHours": 12,
+  "updatedAtMs": 1798140335429
 }
