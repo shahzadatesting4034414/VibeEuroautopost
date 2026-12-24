@@ -41,7 +41,7 @@ ACRONYMS = {
 
 
 def http_json(url, method="GET", headers=None, data=None, form=False, timeout=25):
-    hdrs = {"User-Agent": "VibeEuroAudit/6.8"}
+    hdrs = {"User-Agent": "VibeEuroAudit/6.9"}
     if headers:
         hdrs.update(headers)
     body = None
@@ -84,7 +84,7 @@ def is_url_live(url):
         return False
     for m in ("HEAD", "GET"):
         try:
-            req = urllib.request.Request(u, method=m, headers={"User-Agent": "VibeEuroAudit/6.8"})
+            req = urllib.request.Request(u, method=m, headers={"User-Agent": "VibeEuroAudit/6.9"})
             with urllib.request.urlopen(req, timeout=5) as resp:
                 return 200 <= getattr(resp, "status", 200) < 400
         except urllib.error.HTTPError as he:
@@ -137,6 +137,19 @@ def build_meta_description(title, content):
     cut = clean[:147]
     sp = cut.rfind(" ")
     return (cut[:sp] if sp > 80 else cut).rstrip(".,;:") + "..."
+
+
+def extract_json_ld_description(content):
+    for m in re.finditer(r'<script\b[^>]*type=["\']application/ld\+json["\'][^>]*>([\s\S]*?)</script>', content or "", flags=re.IGNORECASE):
+        try:
+            obj = json.loads(m.group(1).strip())
+            if isinstance(obj, dict):
+                desc = str(obj.get("description") or "").strip()
+                if desc:
+                    return desc
+        except Exception:
+            pass
+    return ""
 
 
 def fetch_all_live_posts(blog_id, token):
@@ -226,8 +239,9 @@ def main():
             patch["labels"] = [inferred]
             notes.append(f"label->{inferred}")
 
-        # 2. Empty/short customMetaData
-        if len(meta) < 60:
+        # 2. Empty/short customMetaData (skip false alarm if embedded SEO JSON-LD description >= 60 chars)
+        json_ld_desc = extract_json_ld_description(content)
+        if len(meta) < 60 and len(json_ld_desc) < 60:
             gen_meta = build_meta_description(title, content)
             if len(gen_meta) >= 40:
                 issues_found += 1
