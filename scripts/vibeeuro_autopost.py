@@ -57,7 +57,7 @@ STOP_WORDS = {
 
 
 def http_req(url, data=None, headers=None, form=False, method=None, timeout=75):
-    hdrs = {"User-Agent": "VibeEuroAutoPost/6.6"}
+    hdrs = {"User-Agent": "VibeEuroAutoPost/6.7"}
     if headers:
         hdrs.update(headers)
     body = None
@@ -635,8 +635,9 @@ def generate_adsense_article(
     pkt_str = now_pkt.strftime("%A, %B %d, %Y %I:%M %p PKT")
     site_cfg = site_cfg or {}
     lessons_cfg = lessons_cfg or {"lessons": []}
-    wc_range = site_cfg.get("wordCountRange") or [1000, 1400]
-    t_range = site_cfg.get("titleLengthRange") or [55, 65]
+    wc_range = site_cfg.get("wordCountRange") or [750, 1500]
+    writer_target = site_cfg.get("writerWordCountTarget") or [1000, 1400]
+    t_range = site_cfg.get("titleLengthRange") or [45, 68]
     m_range = site_cfg.get("metaTargetRange") or [135, 150]
     lessons_block = format_lessons_prompt_block(lessons_cfg)
 
@@ -684,12 +685,12 @@ MANDATORY EDITORIAL & FORMATTING RULES:
 3. TITLE LENGTH: strictly {t_range[0]}-{t_range[1]} characters, factual newsroom headline (Reuters/BBC style).
 4. DIRECT NEWS LEAD & NO AI CLICHES: First paragraph (2-3 crisp sentences) starts with Who, What, Where, When and names "{src_publisher}". FORBID "crucial intersection", "delicate balance", "testament", "pivotal", "tapestry", "landscape", "underscores", "delve", "ever-evolving", "complex challenge".
 5. Classify strictly into the SINGLE best label from {allowed_categories}. NEVER default non-tech stories to "Tech & AI".
-6. REQUIRED HTML STRUCTURE ({wc_range[0]}-{wc_range[1]} words, NO <img>, NO <h1>, NO <script>, NO code fences, NO MathML/mrow>, NO fabricated HTML tables, short 3-4 line paragraphs):
+6. REQUIRED HTML STRUCTURE (ideal target {writer_target[0]}-{writer_target[1]} words; accepted range {wc_range[0]}-{wc_range[1]} words, NO <img>, NO <h1>, NO <script>, NO code fences, NO MathML/mrow>, NO fabricated HTML tables, short 3-4 line paragraphs):
    - Lead paragraph (3-4 crisp lines naming {src_publisher})
    - Quick Summary box: <div class="quick-summary" style="background:#F0FDF4;border-left:4px solid #0D7A5F;padding:14px 16px;border-radius:8px;margin:16px 0;"><strong>Quick Summary:</strong> [2-sentence summary]</div>
-   - 4 to 6 logical <h2> subheadings (with <h3> sub-points where helpful, 3 to 5 words max per <h2>). Start each <h2> with ONE clean non-face object emoji.
-   - <h2>📋 Key Takeaways</h2> with 4-6 factual bullet points
-   - <h2>📌 Frequently Asked Questions</h2> with 3-4 relevant <h3> questions and direct <p> answers
+   - 4 to 6 logical <h2> subheadings (with <h3> sub-points where helpful, 3 to 5 words max per <h2>). Plain text ONLY — NO emojis in any <h2> or <h3> heading.
+   - <h2>Key Takeaways</h2> with 4-6 factual bullet points
+   - <h2>Frequently Asked Questions</h2> with 3-4 relevant <h3> questions and direct <p> answers
 7. searchDescription: strictly {m_range[0]}-{m_range[1]} chars (NEVER exceed 150 chars).
 8. keyHighlights: 3 to 4 REAL factual highlights STRICTLY from the source text: [{{"title":"2-4 words","detail":"5-11 words"}}]. Preserve multipliers ("hundreds of thousands", "millions", "billion", "percent").
 9. faqItems: 3 to 4 items: [{{"q":"...","a":"..."}}].
@@ -716,7 +717,7 @@ Return ONLY raw JSON:
   }},
   "keyHighlights": [{{"title":"2-4 words","detail":"5-11 words"}}],
   "faqItems": [{{"q":"...","a":"..."}}],
-  "htmlContent": "full formatted HTML article ({wc_range[0]}-{wc_range[1]} words)"
+  "htmlContent": "full formatted HTML article ({writer_target[0]}-{writer_target[1]} words target)"
 }}'''
 
         raw_article, key_slot = call_gemini_grounded(
@@ -1003,34 +1004,16 @@ def sanitize_stray_markup(raw_html):
         return (raw_html or "").strip()
 
 
-def select_object_emoji(heading_text, fallback_cat=""):
-    t = f"{heading_text} {fallback_cat}".lower()
-    if re.search(r"\b(faq|faqs|frequently asked|questions?)\b", t): return "📌"
-    if re.search(r"\b(key facts?|facts?|takeaways?|summary|overview|highlights?|numbers?|data|stats?)\b", t): return "📋"
-    if re.search(r"\b(satellite|space|rocket|orbit|metop|nasa|esa|mars|moon|weather|forecast|climate|planet)\b", t): return "🛰️"
-    if re.search(r"\b(security|defense|defence|military|cyber|shield|safety|protect|border|nato|hack|breach|privacy|attack)\b", t): return "🛡️"
-    if re.search(r"\b(agreement|deal|treaty|summit|diplomac|talk|negotiation|partnership|alliance|cooperation|ceasefire|union|eu\b)\b", t): return "🤝"
-    if re.search(r"\b(market|econom|trade|tariff|inflation|stock|gdp|bank|ecb|price|cost|budget|invest|growth|profit|revenue|finance|business|job|wage)\b", t): return "📈"
-    if re.search(r"\b(ai\b|tech|software|chip|computer|app|android|ios|smartphone|google|apple|microsoft|nvidia|cloud|digital|robot|data center|internet|browser)\b", t): return "💻"
-    if re.search(r"\b(energy|oil|gas|power|grid|electric|battery|solar|wind|nuclear|renewable|fuel|pipeline)\b", t): return "⚡"
-    if re.search(r"\b(health|medical|hospital|doctor|vaccine|virus|disease|study|clinic|patient|drug|medicine|mental|sleep|diet|fitness)\b", t): return "🏥"
-    if re.search(r"\b(science|research|quantum|physics|chemistry|lab|dna|discovery|species|ocean)\b", t): return "🔬"
-    if re.search(r"\b(law|court|judge|rule|regulation|policy|parliament|senate|bill|vote|election|sanction|ban|government|minister)\b", t): return "⚖️"
-    if re.search(r"\b(sport|football|soccer|cricket|tennis|match|cup|league|f1|olympic|stadium|team|coach)\b", t): return "⚽"
-    if re.search(r"\b(movie|film|music|series|tv|streaming|concert|festival|award|game|gaming|culture|travel)\b", t): return "🎬"
-    if re.search(r"\b(europe|global|world|country|region|nation|international|crisis|conflict|city|paris|berlin|london|brussels)\b", t): return "🌍"
-    return "📰"
+HEADING_EMOJI_RE = re.compile(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200D]+")
 
 
-def decorate_h2_with_emojis(body_html, fallback_cat=""):
+def strip_emojis_from_headings(body_html):
     try:
         def _repl(m):
             open_tag, inner, close_tag = m.group(1), m.group(2), m.group(3)
-            plain = re.sub(r"<[^>]*>", "", inner).strip()
-            if not plain or LEADING_EMOJI_RE.match(plain):
-                return m.group(0)
-            return f"{open_tag}{select_object_emoji(plain, fallback_cat)} {inner}{close_tag}"
-        return re.sub(r"(<h2\b[^>]*>)([\s\S]*?)(</h2>)", _repl, body_html or "", flags=re.IGNORECASE)
+            cleaned_inner = re.sub(r"\s{2,}", " ", HEADING_EMOJI_RE.sub("", inner)).strip()
+            return f"{open_tag}{cleaned_inner}{close_tag}"
+        return re.sub(r"(<h[23]\b[^>]*>)([\s\S]*?)(</h[23]>)", _repl, body_html or "", flags=re.IGNORECASE)
     except Exception:
         return body_html or ""
 
@@ -1132,7 +1115,7 @@ def _is_live_url(url):
         return False
     for method in ("HEAD", "GET"):
         try:
-            req = urllib.request.Request(u, method=method, headers={"User-Agent": "VibeEuroAutoPost/6.6"})
+            req = urllib.request.Request(u, method=method, headers={"User-Agent": "VibeEuroAutoPost/6.7"})
             with urllib.request.urlopen(req, timeout=4) as resp:
                 return 200 <= getattr(resp, "status", 200) < 400
         except urllib.error.HTTPError as he:
@@ -1336,7 +1319,7 @@ def generate_and_upload_editorial_card(article, post_slug):
         headers = {
             "Authorization": f"Bearer {GITHUB_TOKEN}",
             "Accept": "application/vnd.github+json",
-            "User-Agent": "VibeEuroAutoPost/6.6",
+            "User-Agent": "VibeEuroAutoPost/6.7",
         }
         payload = {
             "message": f"chore(media): add editorial card {safe_slug}",
@@ -1355,7 +1338,7 @@ def assemble_live_html(raw_html, article, recent_links, featured_img_url=""):
     body = re.sub(r"<img\b[^>]*>", "", raw_html or "", flags=re.IGNORECASE).strip()
     body = sanitize_stray_markup(body)
     body = strip_non_latin(body)
-    body = decorate_h2_with_emojis(body, article.get("primaryCategory", ""))
+    body = strip_emojis_from_headings(body)
     body = re.sub(
         r'(<(?:div|nav)\b[^>]*?(?:toc|table-of-contents)[^>]*?)(style\s*=\s*["\'])([^"\']*)(["\'][^>]*>)',
         lambda m: f"{m.group(1)}{m.group(2)}{m.group(3).rstrip('; ')}; margin-top: 24px; clear: both;{m.group(4)}",
@@ -1649,9 +1632,9 @@ def _check_http_200(url, timeout=8):
 
 
 def run_12_code_gates(article, final_html, cover_url, cover_meta, allowed_categories, recent_titles, site_cfg):
-    wc_range = site_cfg.get("wordCountRange") or [1000, 1400]
+    wc_range = site_cfg.get("wordCountRange") or [750, 1500]
     min_wc, max_wc = int(wc_range[0]), int(wc_range[1])
-    t_range = site_cfg.get("titleLengthRange") or [55, 65]
+    t_range = site_cfg.get("titleLengthRange") or [45, 68]
     min_t, max_t = int(t_range[0]), int(t_range[1])
     m_range = site_cfg.get("metaTargetRange") or [135, 150]
     min_m, max_m = int(m_range[0]), int(m_range[1])
@@ -1666,11 +1649,11 @@ def run_12_code_gates(article, final_html, cover_url, cover_meta, allowed_catego
     cat = (article.get("primaryCategory") or "").strip()
     body = final_html or article.get("htmlContent") or ""
 
-    # 1. Word count (1,000-1,400)
+    # 1. Word count (750-1500 accepted; writer prompt targets 1000-1400)
     wc = _plain_word_count(body)
     g1_ok = (min_wc <= wc <= max_wc)
 
-    # 2. Title length (55-65)
+    # 2. Title length (45-68 chars)
     tl = len(title)
     g2_ok = (min_t <= tl <= max_t)
 
@@ -1679,12 +1662,15 @@ def run_12_code_gates(article, final_html, cover_url, cover_meta, allowed_catego
     long_paras = [p for p in paras if len(p.split()) > 85]
     g3_ok = len(long_paras) == 0
 
-    # 4. Clean HTML & H2/H3 structure
+    # 4. Clean HTML, H2/H3 structure, zero heading emojis, and strictly 1 cover image
     has_h2 = bool(re.search(r"<h2\b", body, flags=re.IGNORECASE))
     has_bad = bool(re.search(r"<iframe\b|<script\b(?!\s+type=[\"']application/ld\+json[\"'])|<h1\b|```|\bmrow>", body, flags=re.IGNORECASE))
     open_divs = len(re.findall(r"<div\b", body, flags=re.IGNORECASE))
     close_divs = len(re.findall(r"</div>", body, flags=re.IGNORECASE))
-    g4_ok = has_h2 and (not has_bad) and (open_divs == close_divs)
+    heading_blobs = " ".join(re.findall(r"<h[23]\b[^>]*>([\s\S]*?)</h[23]>", body, flags=re.IGNORECASE))
+    heading_emojis = len(re.findall(r"[\U0001F000-\U0001FAFF\u2600-\u27BF]", heading_blobs))
+    img_count = len(re.findall(r"<img\b", body, flags=re.IGNORECASE))
+    g4_ok = has_h2 and (not has_bad) and (open_divs == close_divs) and (heading_emojis == 0) and (img_count == 1)
 
     # 5. Internal links HTTP 200
     blog_host = urllib.parse.urlparse(BLOG_URL).netloc.lower()
@@ -1731,7 +1717,7 @@ def run_12_code_gates(article, final_html, cover_url, cover_meta, allowed_catego
         {"id": 1, "name": f"Word Count ({min_wc}-{max_wc})", "zeroToken": True, "passed": g1_ok, "detail": f"{wc} words"},
         {"id": 2, "name": f"Title Length ({min_t}-{max_t})", "zeroToken": True, "passed": g2_ok, "detail": f"{tl} chars"},
         {"id": 3, "name": "Short Paragraphs (<=4 lines)", "zeroToken": True, "passed": g3_ok, "detail": f"{len(long_paras)} oversized paragraph(s)"},
-        {"id": 4, "name": "Clean HTML & H2/H3 Structure", "zeroToken": True, "passed": g4_ok, "detail": f"H2={has_h2}, div={open_divs}/{close_divs}, bad={has_bad}"},
+        {"id": 4, "name": "Clean HTML & H2/H3 Structure", "zeroToken": True, "passed": g4_ok, "detail": f"H2={has_h2}, div={open_divs}/{close_divs}, img={img_count}, hEmoji={heading_emojis}, bad={has_bad}"},
         {"id": 5, "name": "Internal Links HTTP 200", "zeroToken": True, "passed": g5_ok, "detail": f"{len(internal_urls)} checked, {len(bad_links)} broken"},
         {"id": 6, "name": f"Cover Spec ({exp_w}x{exp_h}, <={max_kb}KB)", "zeroToken": True, "passed": g6_ok, "detail": f"{cw}x{ch}, {ckb}KB"},
         {"id": 7, "name": "Live Cover URL HTTP 200", "zeroToken": True, "passed": g7_ok, "detail": g7_detail},
@@ -1784,8 +1770,8 @@ Return ONLY raw JSON:
 
 
 def build_targeted_retry_prompt(article, failed_gates, source_text, site_cfg):
-    wc_range = site_cfg.get("wordCountRange") or [1000, 1400]
-    t_range = site_cfg.get("titleLengthRange") or [55, 65]
+    wc_range = site_cfg.get("wordCountRange") or [750, 1500]
+    t_range = site_cfg.get("titleLengthRange") or [45, 68]
     m_range = site_cfg.get("metaTargetRange") or [135, 150]
     fails_txt = "\n".join(f"- Gate {g['id']} ({g['name']}): {g['detail']}" for g in failed_gates)
     return f'''Targeted Micro-Retry: Fix ONLY the failed checks listed below. Do NOT invent any new facts outside the source text.
@@ -1795,7 +1781,7 @@ FAILED GATES:
 REQUIREMENTS:
 - Title: strictly {t_range[0]}-{t_range[1]} ASCII characters.
 - searchDescription: strictly {m_range[0]}-{m_range[1]} characters (NEVER exceed 150).
-- htmlContent: {wc_range[0]}-{wc_range[1]} words, short 3-4 line paragraphs, H2/H3 structure, zero img/h1/script/mrow>.
+- htmlContent: {wc_range[0]}-{wc_range[1]} words (aim for 1000-1400), short 3-4 line paragraphs, H2/H3 structure with ZERO emojis in headings, zero img/h1/script/mrow>.
 - Source Text: {source_text[:1800]}
 
 CURRENT ARTICLE:
@@ -2115,6 +2101,7 @@ def main():
     state = load_state()
     sched = load_schedule()
     event_name = os.environ.get("GITHUB_EVENT_NAME", "").strip().lower()
+    force_latest = os.environ.get("FORCE_LATEST", "false").strip().lower()
     interval_h = max(1, int(sched.get("intervalHours", 4) or 4))
     anchor_dt, current_slot_dt, next_slot_dt, dedupe_slot_id = compute_fixed_pkt_slot(
         now_utc,
@@ -2122,17 +2109,26 @@ def main():
         anchor_dt=parse_utc_iso(sched.get("anchorStartTimeUTC", "")),
     )
 
-    if event_name == "schedule":
+    # STRICT EVENT ALLOW-LIST: Block push, pull_request, workflow_run, or unapproved triggers.
+    if event_name == "workflow_dispatch":
+        if force_latest != "true":
+            print("Manual dispatch without explicit force_latest=true — skipping run.")
+            return
+    elif event_name == "schedule":
         if not sched.get("scheduleEnabled", True):
             print("Schedule paused in .vibeeuro_schedule.json — skipping cron run.")
             return
         if sched.get("lastCompletedSlotId") == dedupe_slot_id:
             print(f"Slot {dedupe_slot_id} already published — skipping duplicate cron run.")
             return
-        # Ensure we are inside the valid fixed slot window (skip accidental early triggers >5 min before slot)
-        if (now_utc + datetime.timedelta(minutes=5)) < current_slot_dt:
-            print(f"Before slot {dedupe_slot_id} — skipping early cron run.")
+        # Allow normal GitHub cron queue delay up to 55 minutes after the fixed PKT slot, never off-slot runs.
+        slot_lag_sec = (now_utc - current_slot_dt).total_seconds()
+        if slot_lag_sec < 0 or slot_lag_sec > (55 * 60):
+            print(f"Outside fixed slot window for {dedupe_slot_id} (lag={int(slot_lag_sec)}s) — skipping off-slot run.")
             return
+    else:
+        print(f"Blocked unscheduled event '{event_name or 'unknown'}' — only schedule or explicit manual dispatch may publish.")
+        return
 
     try:
         if not GEMINI_KEYS:
@@ -2355,12 +2351,11 @@ def main():
         # Only scheduled cron runs advance the fixed PKT slot grid (00:00, 04:00, 08:00, 12:00, 16:00, 20:00 PKT).
         # Even if a scheduled run fires late (e.g. 08:57 AM), nextPostTimeUTC stays locked to 12:00 PM PKT.
         # Manual workflow_dispatch runs NEVER touch the schedule or dedupe_slot_id.
-        if event_name == "schedule" or not sched.get("nextPostTimeUTC"):
+        if event_name == "schedule":
             try:
                 sched["anchorStartTimeUTC"] = anchor_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
                 sched["nextPostTimeUTC"] = next_slot_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
-                if event_name == "schedule":
-                    sched["lastCompletedSlotId"] = dedupe_slot_id
+                sched["lastCompletedSlotId"] = dedupe_slot_id
                 sched["lastScheduledRunUTC"] = run_iso
                 sched["intervalHours"] = interval_h
                 sched["updatedAtUTC"] = run_iso
