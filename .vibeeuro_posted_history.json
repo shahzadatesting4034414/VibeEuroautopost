@@ -1010,6 +1010,17 @@
       "status": "Draft",
       "apiKeySlotUsed": 1,
       "auditVerdict": "HELD_AS_DRAFT"
+    },
+    {
+      "postId": "7502400572876904961",
+      "title": "South Korea Court Confirms $700M Divorce Settlement",
+      "category": "Business & Economy",
+      "url": "https://vibeeuro.blogspot.com/",
+      "publishedIso": "2026-12-24T08:45:20+05:00",
+      "createdAt": "2026-12-24T08:45:20+05:00",
+      "status": "Draft",
+      "apiKeySlotUsed": 1,
+      "auditVerdict": "HELD_AS_DRAFT"
     }
   ],
   "runs": [
@@ -1236,6 +1247,13 @@
       "summary": "HELD_AS_DRAFT (14/16 gates): 'Severe US Weather Disrupts Travel Before Christmas' (Science) via Key 1",
       "apiKeySlotUsed": 1,
       "eventId": "gh-202612232330"
+    },
+    {
+      "runAtIso": "2026-12-24T08:45:20+05:00",
+      "ok": true,
+      "summary": "HELD_AS_DRAFT (15/16 gates): 'South Korea Court Confirms $700M Divorce Settlement' (Business & Economy) via Key 1",
+      "apiKeySlotUsed": 1,
+      "eventId": "gh-202612240344"
     }
   ],
   "deliveredEventIds": [
@@ -1270,6 +1288,7 @@
     "gh-202612231139",
     "gh-202612231542",
     "gh-202612231942",
-    "gh-202612232330"
+    "gh-202612232330",
+    "gh-202612240344"
   ]
 }

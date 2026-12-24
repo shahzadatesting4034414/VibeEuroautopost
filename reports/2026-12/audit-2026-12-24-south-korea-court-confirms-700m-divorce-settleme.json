@@ -1,0 +1,157 @@
+{
+  "reportId": "audit-2026-12-24-south-korea-court-confirms-700m-divorce-settleme",
+  "postTitle": "South Korea Court Confirms $700M Divorce Settlement",
+  "slug": "south-korea-court-confirms-700m-divorce-settlement",
+  "category": "Business & Economy",
+  "createdAtPkt": "Dec 24, 2026 • 08:44 AM PKT",
+  "finalVerdict": "HELD_AS_DRAFT",
+  "retriesUsed": 2,
+  "wordCount": 1057,
+  "metaLength": 142,
+  "coverDimensions": "1200x630",
+  "coverSizeKb": 65,
+  "liveUrl": "https://vibeeuro.blogspot.com/",
+  "apiKeySlotUsed": 1,
+  "gates": [
+    {
+      "id": 1,
+      "name": "Word Count (1000-1400)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "1104 words"
+    },
+    {
+      "id": 2,
+      "name": "Title Length (55-65)",
+      "zeroToken": true,
+      "passed": false,
+      "detail": "51 chars"
+    },
+    {
+      "id": 3,
+      "name": "Short Paragraphs (<=4 lines)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "0 oversized paragraph(s)"
+    },
+    {
+      "id": 4,
+      "name": "Clean HTML & H2/H3 Structure",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "H2=True, div=21/21, bad=False"
+    },
+    {
+      "id": 5,
+      "name": "Internal Links HTTP 200",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "0 checked, 0 broken"
+    },
+    {
+      "id": 6,
+      "name": "Cover Spec (1200x630, <=250KB)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "1200x630, 65KB"
+    },
+    {
+      "id": 7,
+      "name": "Live Cover URL HTTP 200",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "id": 8,
+      "name": "Category Whitelist Match",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Business & Economy"
+    },
+    {
+      "id": 9,
+      "name": "Meta Description (135-150)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "142 chars"
+    },
+    {
+      "id": 10,
+      "name": "Clean Slug & Alt Text",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "slug='south-korea-court-confirms-700m-divo', alt=76c"
+    },
+    {
+      "id": 11,
+      "name": "Duplicate Ledger Check",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Unique"
+    },
+    {
+      "id": 12,
+      "name": "Anti-Error & Script Leak Check",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Clean"
+    },
+    {
+      "id": 13,
+      "name": "Factual Consistency (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Verified"
+    },
+    {
+      "id": 14,
+      "name": "Tone & AdSense Policy (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Compliant"
+    },
+    {
+      "id": 15,
+      "name": "Depth & Originality (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Substantial"
+    },
+    {
+      "id": 16,
+      "name": "Cover Vision Check (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Cover image is clear, correctly branded, legible, and free of text clipping or overlap."
+    }
+  ],
+  "reviewers": [
+    {
+      "role": "Editorial & Fact Reviewer",
+      "verdict": "FLAGGED",
+      "summary": "All facts, figures, and names align strictly with the source text and BBC reporting standards.",
+      "notes": [
+        "Gate 2: Title Length (55-65) (51 chars)"
+      ]
+    },
+    {
+      "role": "Visual & Branding Reviewer",
+      "verdict": "PASS",
+      "summary": "Cover image is clear, correctly branded, legible, and free of text clipping or overlap.",
+      "notes": []
+    },
+    {
+      "role": "Technical & SEO Reviewer",
+      "verdict": "PASS",
+      "summary": "Meta 142/150 chars, slug 'south-korea-court-confirms-700m-divorce-settlement', category 'Business & Economy', HTML & link checks completed.",
+      "notes": []
+    },
+    {
+      "role": "Chief Compliance & AdSense Policy Auditor",
+      "verdict": "HELD_AS_DRAFT",
+      "summary": "Passed 15/16 verification gates after 2/2 targeted retries. Held safely as Draft for review.",
+      "notes": []
+    }
+  ]
+}
