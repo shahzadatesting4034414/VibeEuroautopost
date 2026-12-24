@@ -1032,6 +1032,17 @@
       "status": "Published",
       "apiKeySlotUsed": 1,
       "auditVerdict": "APPROVED_LIVE"
+    },
+    {
+      "postId": "5000993673775467672",
+      "title": "Zelenskyy Urges Two-Week Christmas Ceasefire With Russia",
+      "category": "World & Europe",
+      "url": "https://vibeeuro.blogspot.com/2026/12/zelenskyy-urges-two-week-christmas.html",
+      "publishedIso": "2026-12-24T16:42:48+05:00",
+      "createdAt": "2026-12-24T16:42:48+05:00",
+      "status": "Published",
+      "apiKeySlotUsed": 1,
+      "auditVerdict": "APPROVED_LIVE"
     }
   ],
   "runs": [
@@ -1272,6 +1283,13 @@
       "summary": "APPROVED_LIVE (16/16 gates): 'UK Second Job Numbers Hit Record High Amid Living Pr' (World & Europe) via Key 1",
       "apiKeySlotUsed": 1,
       "eventId": "gh-202612240800"
+    },
+    {
+      "runAtIso": "2026-12-24T16:42:48+05:00",
+      "ok": true,
+      "summary": "APPROVED_LIVE (16/16 gates): 'Zelenskyy Urges Two-Week Christmas Ceasefire With Ru' (World & Europe) via Key 1",
+      "apiKeySlotUsed": 1,
+      "eventId": "gh-202612241141"
     }
   ],
   "deliveredEventIds": [
@@ -1308,6 +1326,7 @@
     "gh-202612231942",
     "gh-202612232330",
     "gh-202612240344",
-    "gh-202612240800"
+    "gh-202612240800",
+    "gh-202612241141"
   ]
 }
