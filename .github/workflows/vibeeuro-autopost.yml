@@ -1,5 +1,7 @@
 name: VibeEuro 4h Global Trending AutoPost
 
+# STRICT TRIGGERS: schedule (fixed 4h PKT slots) and explicit manual workflow_dispatch ONLY.
+# NEVER add push, pull_request, workflow_run, or repository_dispatch triggers.
 on:
   schedule:
     - cron: '0 3,7,11,15,19,23 * * *'
@@ -9,6 +11,10 @@ on:
         description: 'Publish real-time global trending post now'
         required: false
         default: 'false'
+
+concurrency:
+  group: vibeeuro-autopost-lock
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -30,6 +36,7 @@ jobs:
 
       - name: Run 3-Key Global Trending AutoPost
         env:
+          FORCE_LATEST: "${{ github.event.inputs.force_latest || 'false' }}"
           BLOG_URL: "${{ vars.BLOG_URL || 'https://vibeeuro.blogspot.com' }}"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_KEY_1: ${{ secrets.GEMINI_KEY_1 }}
