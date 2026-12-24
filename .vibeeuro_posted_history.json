@@ -1021,6 +1021,17 @@
       "status": "Draft",
       "apiKeySlotUsed": 1,
       "auditVerdict": "HELD_AS_DRAFT"
+    },
+    {
+      "postId": "3901835774959480370",
+      "title": "UK Second Job Numbers Hit Record High Amid Living Pressures",
+      "category": "World & Europe",
+      "url": "https://vibeeuro.blogspot.com/2026/12/uk-second-job-numbers-hit-record-high.html",
+      "publishedIso": "2026-12-24T13:00:48+05:00",
+      "createdAt": "2026-12-24T13:00:48+05:00",
+      "status": "Published",
+      "apiKeySlotUsed": 1,
+      "auditVerdict": "APPROVED_LIVE"
     }
   ],
   "runs": [
@@ -1254,6 +1265,13 @@
       "summary": "HELD_AS_DRAFT (15/16 gates): 'South Korea Court Confirms $700M Divorce Settlement' (Business & Economy) via Key 1",
       "apiKeySlotUsed": 1,
       "eventId": "gh-202612240344"
+    },
+    {
+      "runAtIso": "2026-12-24T13:00:48+05:00",
+      "ok": true,
+      "summary": "APPROVED_LIVE (16/16 gates): 'UK Second Job Numbers Hit Record High Amid Living Pr' (World & Europe) via Key 1",
+      "apiKeySlotUsed": 1,
+      "eventId": "gh-202612240800"
     }
   ],
   "deliveredEventIds": [
@@ -1289,6 +1307,7 @@
     "gh-202612231542",
     "gh-202612231942",
     "gh-202612232330",
-    "gh-202612240344"
+    "gh-202612240344",
+    "gh-202612240800"
   ]
 }
