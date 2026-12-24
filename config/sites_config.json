@@ -29,8 +29,9 @@
         "Guides",
         "Mobile Apps"
       ],
-      "wordCountRange": [1000, 1400],
-      "titleLengthRange": [55, 65],
+      "wordCountRange": [750, 1500],
+      "writerWordCountTarget": [1000, 1400],
+      "titleLengthRange": [45, 68],
       "metaTargetRange": [135, 150],
       "metaMaxChars": 150,
       "maxParagraphLines": 4,
