@@ -1,5 +1,5 @@
 {
-  "nextKeyIndex": 1,
+  "nextKeyIndex": 0,
   "posts": [
     {
       "postId": "532256838940753639",
@@ -1043,6 +1043,17 @@
       "status": "Published",
       "apiKeySlotUsed": 1,
       "auditVerdict": "APPROVED_LIVE"
+    },
+    {
+      "postId": "5873415626930776784",
+      "title": "Nasa Shares Image of Christmas Tree Star Cluster on Holiday",
+      "category": "Science",
+      "url": "https://vibeeuro.blogspot.com/2026/12/nasa-shares-image-of-christmas-tree.html",
+      "publishedIso": "2026-12-24T20:44:39+05:00",
+      "createdAt": "2026-12-24T20:44:39+05:00",
+      "status": "Published",
+      "apiKeySlotUsed": 2,
+      "auditVerdict": "APPROVED_LIVE"
     }
   ],
   "runs": [
@@ -1290,6 +1301,13 @@
       "summary": "APPROVED_LIVE (16/16 gates): 'Zelenskyy Urges Two-Week Christmas Ceasefire With Ru' (World & Europe) via Key 1",
       "apiKeySlotUsed": 1,
       "eventId": "gh-202612241141"
+    },
+    {
+      "runAtIso": "2026-12-24T20:44:39+05:00",
+      "ok": true,
+      "summary": "APPROVED_LIVE (16/16 gates): 'Nasa Shares Image of Christmas Tree Star Cluster on ' (Science) via Key 2",
+      "apiKeySlotUsed": 2,
+      "eventId": "gh-202612241542"
     }
   ],
   "deliveredEventIds": [
@@ -1327,6 +1345,7 @@
     "gh-202612232330",
     "gh-202612240344",
     "gh-202612240800",
-    "gh-202612241141"
+    "gh-202612241141",
+    "gh-202612241542"
   ]
 }
