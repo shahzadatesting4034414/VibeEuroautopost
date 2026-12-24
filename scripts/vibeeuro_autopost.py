@@ -57,7 +57,7 @@ STOP_WORDS = {
 
 
 def http_req(url, data=None, headers=None, form=False, method=None, timeout=75):
-    hdrs = {"User-Agent": "VibeEuroAutoPost/6.7"}
+    hdrs = {"User-Agent": "VibeEuroAutoPost/6.8"}
     if headers:
         hdrs.update(headers)
     body = None
@@ -934,41 +934,63 @@ def insert_image_after_second_h2(body_html, figure_html):
     return f"{figure_html}\n{body_html}"
 
 
+PROSE_ACRONYM_RULES = [
+    (re.compile(r"\bPrimary Publisher in English\s*:", re.IGNORECASE), "Reported by:"),
+    (re.compile(r"\bBbc\b"), "BBC"),
+    (re.compile(r"\bCnn\b"), "CNN"),
+    (re.compile(r"\bNbc\b"), "NBC"),
+    (re.compile(r"\bCbs\b"), "CBS"),
+    (re.compile(r"\bNpr\b"), "NPR"),
+    (re.compile(r"\bCnbc\b"), "CNBC"),
+    (re.compile(r"\bAfp\b"), "AFP"),
+    (re.compile(r"\bNato\b"), "NATO"),
+    (re.compile(r"\bEcb\b"), "ECB"),
+    (re.compile(r"\bImf\b"), "IMF"),
+    (re.compile(r"\bNasa\b"), "NASA"),
+    (re.compile(r"\bEsa\b"), "ESA"),
+    (re.compile(r"\bCern\b"), "CERN"),
+    (re.compile(r"\bFda\b"), "FDA"),
+    (re.compile(r"\bU\.s\."), "U.S."),
+    (re.compile(r"\bU\.k\."), "U.K."),
+    (re.compile(r"\bEu\b"), "EU"),
+    (re.compile(r"\bUk\b"), "UK"),
+    (re.compile(r"\b([Tt]he|[Ii]n|[Aa]cross|[Ff]rom|[Oo]f|[Tt]o)\s+Us\b"), r"\1 US"),
+    (re.compile(r"\b([Tt]he|[Ii]n|[Aa]t)\s+Un\b"), r"\1 UN"),
+]
+
+
+def fix_text_acronyms(raw_text):
+    txt = str(raw_text or "")
+    if not txt:
+        return ""
+    for pat, rep in PROSE_ACRONYM_RULES:
+        txt = pat.sub(rep, txt)
+    return txt
+
+
+def _normalize_json_ld_acronyms(obj):
+    if isinstance(obj, str):
+        # Never mutate URLs or @context values
+        if obj.startswith("http://") or obj.startswith("https://"):
+            return obj
+        return fix_text_acronyms(obj)
+    if isinstance(obj, list):
+        return [_normalize_json_ld_acronyms(x) for x in obj]
+    if isinstance(obj, dict):
+        return {k: (v if k in ("@context", "@type", "url", "image", "datePublished", "dateModified") else _normalize_json_ld_acronyms(v)) for k, v in obj.items()}
+    return obj
+
+
 def fix_prose_acronyms(raw_html):
     # Pure-code (0-token) text-node-only regex fixer: never modifies tag names, attributes, or URLs.
     if not raw_html:
         return ""
-    rules = [
-        (re.compile(r"\bPrimary Publisher in English\s*:", re.IGNORECASE), "Reported by:"),
-        (re.compile(r"\bBbc\b"), "BBC"),
-        (re.compile(r"\bCnn\b"), "CNN"),
-        (re.compile(r"\bNbc\b"), "NBC"),
-        (re.compile(r"\bCbs\b"), "CBS"),
-        (re.compile(r"\bNpr\b"), "NPR"),
-        (re.compile(r"\bCnbc\b"), "CNBC"),
-        (re.compile(r"\bAfp\b"), "AFP"),
-        (re.compile(r"\bNato\b"), "NATO"),
-        (re.compile(r"\bEcb\b"), "ECB"),
-        (re.compile(r"\bImf\b"), "IMF"),
-        (re.compile(r"\bNasa\b"), "NASA"),
-        (re.compile(r"\bEsa\b"), "ESA"),
-        (re.compile(r"\bCern\b"), "CERN"),
-        (re.compile(r"\bFda\b"), "FDA"),
-        (re.compile(r"\bU\.s\."), "U.S."),
-        (re.compile(r"\bU\.k\."), "U.K."),
-        (re.compile(r"\bEu\b"), "EU"),
-        (re.compile(r"\bUk\b"), "UK"),
-        (re.compile(r"\b([Tt]he|[Ii]n|[Aa]cross|[Ff]rom|[Oo]f|[Tt]o)\s+Us\b"), r"\1 US"),
-        (re.compile(r"\b([Tt]he|[Ii]n|[Aa]t)\s+Un\b"), r"\1 UN"),
-    ]
     parts = re.split(r"(<[^>]+>)", raw_html)
     for i in range(0, len(parts), 2):
         txt = parts[i]
         if not txt:
             continue
-        for pat, rep in rules:
-            txt = pat.sub(rep, txt)
-        parts[i] = txt
+        parts[i] = fix_text_acronyms(txt)
     return "".join(parts)
 
 
@@ -1115,7 +1137,7 @@ def _is_live_url(url):
         return False
     for method in ("HEAD", "GET"):
         try:
-            req = urllib.request.Request(u, method=method, headers={"User-Agent": "VibeEuroAutoPost/6.7"})
+            req = urllib.request.Request(u, method=method, headers={"User-Agent": "VibeEuroAutoPost/6.8"})
             with urllib.request.urlopen(req, timeout=4) as resp:
                 return 200 <= getattr(resp, "status", 200) < 400
         except urllib.error.HTTPError as he:
@@ -1319,7 +1341,7 @@ def generate_and_upload_editorial_card(article, post_slug):
         headers = {
             "Authorization": f"Bearer {GITHUB_TOKEN}",
             "Accept": "application/vnd.github+json",
-            "User-Agent": "VibeEuroAutoPost/6.7",
+            "User-Agent": "VibeEuroAutoPost/6.8",
         }
         payload = {
             "message": f"chore(media): add editorial card {safe_slug}",
@@ -1385,7 +1407,7 @@ def assemble_live_html(raw_html, article, recent_links, featured_img_url=""):
     # Single primary image placed cleanly near the top (after Highlights / Quick Summary / before 1st H2)
     if featured_img_url and featured_img_url.startswith("http"):
         esc_img = html.escape(featured_img_url)
-        esc_alt = html.escape(strip_non_latin("Editorial summary card for " + (article.get("title") or "VibeEuro News")).strip())
+        esc_alt = html.escape(fix_text_acronyms(strip_non_latin("Editorial summary card for " + (article.get("title") or "VibeEuro News")).strip()))
         hero_fig = f'<div style="margin: 20px 0; text-align: center;"><img src="{esc_img}" alt="{esc_alt}" width="1200" height="630" style="width:100%;max-width:1200px;height:auto;border-radius:12px;display:block;margin:0 auto;" /></div>'
         body = insert_image_after_second_h2(body, hero_fig)
 
@@ -1804,6 +1826,8 @@ def write_office_audit_report(
     key_slot_used,
     now_pkt,
     reports_dir="reports",
+    meta_saved_ok=True,
+    meta_note="",
 ):
     safe_slug = re.sub(r"[^a-z0-9-]+", "-", (article.get("customPermalink") or "vibeeuro-post").lower()).strip("-")[:48] or "vibeeuro-post"
     month_dir = now_pkt.strftime("%Y-%m")
@@ -1826,11 +1850,20 @@ def write_office_audit_report(
     g_map = {int(g["id"]): g for g in gates}
     editorial_pass = all(g_map.get(k, {}).get("passed", False) for k in (1, 2, 3, 13, 15))
     visual_pass = all(g_map.get(k, {}).get("passed", False) for k in (6, 7, 16))
-    tech_pass = all(g_map.get(k, {}).get("passed", False) for k in (4, 5, 8, 9, 10, 11, 12))
-    policy_pass = g_map.get(14, {}).get("passed", False) and (passed_n == total_n)
+    tech_pass = all(g_map.get(k, {}).get("passed", False) for k in (4, 5, 8, 9, 10, 11, 12)) and bool(meta_saved_ok)
+    policy_pass = g_map.get(14, {}).get("passed", False) and (passed_n == total_n) and bool(meta_saved_ok)
 
     issues = [str(x) for x in (ai_review.get("issues") or []) if str(x).strip()]
     failed_names = [f"Gate {g['id']}: {g['name']} ({g['detail']})" for g in gates if not g.get("passed")]
+    tech_notes = [f for f in failed_names if any(f.startswith(f"Gate {k}:") for k in (4, 5, 8, 9, 10, 11, 12))]
+    if not meta_saved_ok:
+        tech_notes.append(f"Blogger customMetaData NOT saved: {meta_note or 'Enable Search Description in Blogger Settings.'}")
+        issues.append(f"Search Description missing on Blogger: {meta_note or 'check Blogger Settings'}")
+
+    verdict_summary = {
+        "APPROVED_LIVE": "Approved for live publication with all 16 gates and Search Description verified.",
+        "LIVE_META_MISSING": "Published live, but Blogger rejected or dropped Search Description (customMetaData).",
+    }.get(final_verdict, "Held safely as Draft for review — not reported as OK.")
 
     reviewers = [
         {
@@ -1848,14 +1881,14 @@ def write_office_audit_report(
         {
             "role": "Technical & SEO Reviewer",
             "verdict": "PASS" if tech_pass else "FLAGGED",
-            "summary": f"Meta {meta_len}/150 chars, slug '{article.get('customPermalink', '')}', category '{article.get('primaryCategory', '')}', HTML & link checks completed.",
-            "notes": [f for f in failed_names if any(f.startswith(f"Gate {k}:") for k in (4, 5, 8, 9, 10, 11, 12))],
+            "summary": f"Meta {meta_len}/150 chars ({'saved' if meta_saved_ok else 'NOT saved'}), slug '{article.get('customPermalink', '')}', category '{article.get('primaryCategory', '')}', HTML & link checks completed.",
+            "notes": tech_notes,
         },
         {
             "role": "Chief Compliance & AdSense Policy Auditor",
             "verdict": final_verdict,
-            "summary": f"Passed {passed_n}/{total_n} verification gates after {retries_used}/2 targeted retries. {'Approved for live publication.' if final_verdict == 'APPROVED_LIVE' else 'Held safely as Draft for review.'}",
-            "notes": issues[:6] if not policy_pass else ["All AdSense safety and compliance checks passed."],
+            "summary": f"Passed {passed_n}/{total_n} verification gates after {retries_used}/2 targeted retries. {verdict_summary}",
+            "notes": issues[:6] if not policy_pass else ["All AdSense safety, metadata, and compliance checks passed."],
         },
     ]
 
@@ -1866,6 +1899,8 @@ def write_office_audit_report(
         "category": article.get("primaryCategory", ""),
         "createdAtPkt": pkt_str,
         "finalVerdict": final_verdict,
+        "customMetaDataSaved": bool(meta_saved_ok),
+        "customMetaDataNote": str(meta_note or ""),
         "retriesUsed": retries_used,
         "wordCount": wc,
         "metaLength": meta_len,
@@ -1887,6 +1922,7 @@ def write_office_audit_report(
             f"- **Category:** {article.get('primaryCategory', '')}",
             f"- **Final Verdict:** **{final_verdict}**",
             f"- **Gates Passed:** {passed_n}/{total_n} (Retries used: {retries_used}/2)",
+            f"- **Search Description Saved:** {'YES' if meta_saved_ok else 'NO'} {f'({meta_note})' if meta_note else ''}",
             f"- **Words:** {wc} | **Meta:** {meta_len}/150 chars | **Cover:** {cw}x{ch} ({ckb} KB) | **Key Slot:** Key {key_slot_used}",
             f"- **Post URL:** {live_url or 'Draft'}",
             "",
@@ -1994,8 +2030,8 @@ def scan_and_filter_spam_comments(blog_id, access_token, max_comments=30):
 
 def post_blogger_live(blog_id, access_token, article, final_html, force_draft=False):
     cat = article.get("primaryCategory") or STANDARD_CATEGORIES[0]
-    title = (article.get("title") or "Untitled Post").strip()
-    search_desc = trim_search_desc_150(article.get("searchDescription") or "")
+    title = fix_text_acronyms((article.get("title") or "Untitled Post").strip())
+    search_desc = trim_search_desc_150(fix_text_acronyms(article.get("searchDescription") or ""))
     now_pkt_iso = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5))).strftime("%Y-%m-%dT%H:%M:%S+05:00")
     payload = {
         "kind": "blogger#post",
@@ -2004,18 +2040,44 @@ def post_blogger_live(blog_id, access_token, article, final_html, force_draft=Fa
         "labels": [cat],
         "published": now_pkt_iso,
     }
-    if search_desc:
+    wants_meta = bool(search_desc)
+    if wants_meta:
         payload["customMetaData"] = search_desc
     draft_flag = "true" if (PUBLISH_AS_DRAFT or force_draft) else "false"
     url = f"https://www.googleapis.com/blogger/v3/blogs/{blog_id}/posts/?isDraft={draft_flag}"
     headers = {"Authorization": f"Bearer {access_token}"}
+    stripped_on_post = False
     try:
-        return json.loads(http_req(url, data=payload, headers=headers))
+        posted = json.loads(http_req(url, data=payload, headers=headers))
     except RuntimeError as e:
         if "HTTP 400" in str(e) and "customMetaData" in payload:
             payload.pop("customMetaData", None)
-            return json.loads(http_req(url, data=payload, headers=headers))
-        raise
+            stripped_on_post = True
+            posted = json.loads(http_req(url, data=payload, headers=headers))
+        else:
+            raise
+
+    if not wants_meta:
+        return posted, False, "Search Description was empty before posting."
+
+    returned_meta = str(posted.get("customMetaData") or "").strip()
+    if returned_meta and not stripped_on_post:
+        return posted, True, f"Saved ({len(returned_meta)} chars)"
+
+    # Retry ONCE via PATCH to persist customMetaData if Blogger stripped/dropped it on POST.
+    post_id = str(posted.get("id") or "").strip()
+    if post_id:
+        patch_url = f"https://www.googleapis.com/blogger/v3/blogs/{blog_id}/posts/{post_id}"
+        try:
+            patched = json.loads(http_req(patch_url, data={"customMetaData": search_desc}, headers=headers, method="PATCH"))
+            ret_after = str(patched.get("customMetaData") or "").strip()
+            if ret_after:
+                posted["customMetaData"] = ret_after
+                return posted, True, f"Saved via PATCH retry ({len(ret_after)} chars)"
+            return posted, False, "Blogger returned empty customMetaData after PATCH retry (enable Search Description in Blogger Settings)."
+        except Exception as pe:
+            return posted, False, f"Blogger rejected customMetaData PATCH ({str(pe)[:110]}). Enable Search Description in Blogger Settings."
+    return posted, False, "Post ID missing; could not verify customMetaData."
 
 
 def ping_websub_and_gsc(access_token):
@@ -2158,16 +2220,25 @@ def main():
             models_cfg=models_cfg,
             lessons_cfg=lessons_cfg,
         )
-        article["title"] = clean_headline_fillers(article.get("title", ""))
-        article["visibleContent"]["title"] = article["title"]
+        def _normalize_article_text(cur_article):
+            cur_article["title"] = fix_text_acronyms(clean_headline_fillers(cur_article.get("title", "")))
+            cur_article["searchDescription"] = trim_search_desc_150(fix_text_acronyms(cur_article.get("searchDescription", "")))
+            cur_article["imageAltText"] = fix_text_acronyms(cur_article.get("imageAltText", ""))
+            cur_article.setdefault("visibleContent", {})["title"] = cur_article["title"]
+            cur_article.setdefault("hiddenSettings", {})["searchDescription"] = cur_article["searchDescription"]
+            cur_article["hiddenSettings"]["imageAltText"] = cur_article["imageAltText"]
+            return cur_article
+
+        _normalize_article_text(article)
 
         def _build_cover_and_html(cur_article, existing_url="", existing_meta=None):
+            _normalize_article_text(cur_article)
             c_url = existing_url
             c_meta = existing_meta or {"width": 0, "height": 0, "size_kb": 0, "png_bytes": None}
             if not c_url:
                 c_url, c_meta = generate_and_upload_editorial_card(cur_article, cur_article.get("customPermalink") or cur_article.get("title", ""))
             html_out = assemble_live_html(cur_article.get("htmlContent", ""), cur_article, recent_links, featured_img_url=c_url)
-            schema_obj = build_json_ld_schema(cur_article, live_img_url=c_url)
+            schema_obj = _normalize_json_ld_acronyms(build_json_ld_schema(cur_article, live_img_url=c_url))
             cur_article["hiddenSettings"]["jsonLdSchema"] = schema_obj
             html_out += f'\n<script type="application/ld+json">{json.dumps(schema_obj, ensure_ascii=False)}</script>'
             return c_url, c_meta, html_out
@@ -2288,11 +2359,23 @@ def main():
             if need_cover_regen and featured_img_url:
                 time.sleep(1.8)
 
+        featured_img_url, cover_meta, final_html = _build_cover_and_html(
+            article,
+            existing_url=featured_img_url,
+            existing_meta=cover_meta,
+        )
         all_passed = all(g.get("passed") for g in all_gates) and str(ai_review.get("verdict") or "").upper() != "ABORT"
         hold_as_draft = (not all_passed) or PUBLISH_AS_DRAFT
-        final_verdict = "APPROVED_LIVE" if all_passed and not PUBLISH_AS_DRAFT else "HELD_AS_DRAFT"
 
-        posted = post_blogger_live(blog_id, access_token, article, final_html, force_draft=hold_as_draft)
+        posted, meta_saved_ok, meta_note = post_blogger_live(blog_id, access_token, article, final_html, force_draft=hold_as_draft)
+        if hold_as_draft:
+            final_verdict = "HELD_AS_DRAFT"
+        elif not meta_saved_ok:
+            final_verdict = "LIVE_META_MISSING"
+        else:
+            final_verdict = "APPROVED_LIVE"
+
+        run_ok = (not hold_as_draft) and all_passed and meta_saved_ok
         if not hold_as_draft:
             ping_websub_and_gsc(access_token)
         try:
@@ -2315,6 +2398,8 @@ def main():
             live_url=live_url,
             key_slot_used=key_slot_used,
             now_pkt=now_pkt,
+            meta_saved_ok=meta_saved_ok,
+            meta_note=meta_note,
         )
 
         state["nextKeyIndex"] = key_slot_used % len(GEMINI_KEYS)
@@ -2328,24 +2413,36 @@ def main():
             "status": "Draft" if hold_as_draft else "Published",
             "apiKeySlotUsed": key_slot_used,
             "auditVerdict": final_verdict,
+            "customMetaDataSaved": meta_saved_ok,
         })
         passed_n = sum(1 for g in all_gates if g.get("passed"))
+        failed_ids = [int(g["id"]) for g in all_gates if not g.get("passed")]
+        if run_ok:
+            run_summary = f"APPROVED_LIVE ({passed_n}/{len(all_gates)} gates, meta saved): '{post_title[:48]}' ({post_cat}) via Key {key_slot_used}"
+        elif hold_as_draft:
+            run_summary = f"HELD_AS_DRAFT ({passed_n}/{len(all_gates)} gates; failed {failed_ids[:5]}): '{post_title[:42]}' via Key {key_slot_used}"
+        else:
+            run_summary = f"LIVE_META_MISSING ({passed_n}/{len(all_gates)} gates; {meta_note[:60]}): '{post_title[:36]}' via Key {key_slot_used}"
+
         state.setdefault("runs", []).append({
             "runAtIso": pub_iso,
-            "ok": True,
-            "summary": f"{final_verdict} ({passed_n}/{len(all_gates)} gates): '{post_title[:52]}' ({post_cat}) via Key {key_slot_used}",
+            "ok": run_ok,
+            "summary": run_summary,
             "apiKeySlotUsed": key_slot_used,
             "eventId": event_id,
+            "auditVerdict": final_verdict,
+            "customMetaDataSaved": meta_saved_ok,
         })
         dispatch_notifications(
             state,
             event_id=event_id,
-            is_success=True,
+            is_success=run_ok,
             title=post_title,
             category=post_cat,
             key_slot=key_slot_used,
             publish_time=display_pkt,
             live_url=live_url,
+            error_detail="" if run_ok else run_summary,
         )
         save_state(state)
         # Only scheduled cron runs advance the fixed PKT slot grid (00:00, 04:00, 08:00, 12:00, 16:00, 20:00 PKT).
