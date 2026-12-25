@@ -1078,6 +1078,18 @@
       "apiKeySlotUsed": 2,
       "auditVerdict": "LIVE_META_MISSING",
       "customMetaDataSaved": false
+    },
+    {
+      "postId": "2033773360505005390",
+      "title": "Dominik Diamond Reviews 2026 Video Games For The Guardian",
+      "category": "Tech & AI",
+      "url": "https://vibeeuro.blogspot.com/2026/12/dominik-diamond-reviews-2026-video.html",
+      "publishedIso": "2026-12-25T16:36:50+05:00",
+      "createdAt": "2026-12-25T16:36:50+05:00",
+      "status": "Published",
+      "apiKeySlotUsed": 2,
+      "auditVerdict": "LIVE_META_MISSING",
+      "customMetaDataSaved": false
     }
   ],
   "runs": [
@@ -1350,6 +1362,15 @@
       "eventId": "gh-202612250431",
       "auditVerdict": "LIVE_META_MISSING",
       "customMetaDataSaved": false
+    },
+    {
+      "runAtIso": "2026-12-25T16:36:50+05:00",
+      "ok": false,
+      "summary": "LIVE_META_MISSING (16/16 gates; Both Blogger customMetaData and embedded JSON-LD description): 'Dominik Diamond Reviews 2026 Video G' via Key 2",
+      "apiKeySlotUsed": 2,
+      "eventId": "gh-202612251136",
+      "auditVerdict": "LIVE_META_MISSING",
+      "customMetaDataSaved": false
     }
   ],
   "deliveredEventIds": [
@@ -1390,6 +1411,7 @@
     "gh-202612241141",
     "gh-202612241542",
     "gh-202612241925",
-    "gh-202612250431"
+    "gh-202612250431",
+    "gh-202612251136"
   ]
 }
