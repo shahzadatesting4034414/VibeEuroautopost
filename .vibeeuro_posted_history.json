@@ -1114,6 +1114,18 @@
       "apiKeySlotUsed": 2,
       "auditVerdict": "LIVE_META_MISSING",
       "customMetaDataSaved": false
+    },
+    {
+      "postId": "6771716842807598575",
+      "title": "Russia Launches Missile Strike on Kyiv After Truce Expires",
+      "category": "World & Europe",
+      "url": "https://vibeeuro.blogspot.com/2026/12/russia-launches-missile-strike-on-kyiv.html",
+      "publishedIso": "2026-12-26T04:30:51+05:00",
+      "createdAt": "2026-12-26T04:30:51+05:00",
+      "status": "Published",
+      "apiKeySlotUsed": 2,
+      "auditVerdict": "LIVE_META_MISSING",
+      "customMetaDataSaved": false
     }
   ],
   "runs": [
@@ -1413,6 +1425,15 @@
       "eventId": "gh-202612251938",
       "auditVerdict": "LIVE_META_MISSING",
       "customMetaDataSaved": false
+    },
+    {
+      "runAtIso": "2026-12-26T04:30:51+05:00",
+      "ok": false,
+      "summary": "LIVE_META_MISSING (16/16 gates; Both Blogger customMetaData and embedded JSON-LD description): 'Russia Launches Missile Strike on Ky' via Key 2",
+      "apiKeySlotUsed": 2,
+      "eventId": "gh-202612252330",
+      "auditVerdict": "LIVE_META_MISSING",
+      "customMetaDataSaved": false
     }
   ],
   "deliveredEventIds": [
@@ -1456,6 +1477,7 @@
     "gh-202612250431",
     "gh-202612251136",
     "gh-202612251537",
-    "gh-202612251938"
+    "gh-202612251938",
+    "gh-202612252330"
   ]
 }

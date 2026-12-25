@@ -1,0 +1,161 @@
+{
+  "reportId": "audit-2026-12-26-russia-launches-missile-attack-on-kyiv-after-tru",
+  "postTitle": "Russia Launches Missile Strike on Kyiv After Truce Expires",
+  "slug": "russia-launches-missile-attack-on-kyiv-after-truce-expir",
+  "category": "World & Europe",
+  "createdAtPkt": "Dec 26, 2026 • 04:30 AM PKT",
+  "finalVerdict": "LIVE_META_MISSING",
+  "customMetaDataSaved": false,
+  "customMetaDataNote": "Both Blogger customMetaData and embedded JSON-LD description are missing/short (0 chars).",
+  "retriesUsed": 1,
+  "wordCount": 921,
+  "metaLength": 143,
+  "coverDimensions": "1200x630",
+  "coverSizeKb": 62,
+  "liveUrl": "https://vibeeuro.blogspot.com/2026/12/russia-launches-missile-strike-on-kyiv.html",
+  "apiKeySlotUsed": 2,
+  "gates": [
+    {
+      "id": 1,
+      "name": "Word Count (750-1500)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "921 words"
+    },
+    {
+      "id": 2,
+      "name": "Title Length (45-68)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "58 chars"
+    },
+    {
+      "id": 3,
+      "name": "Short Paragraphs (<=4 lines)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "0 oversized paragraph(s)"
+    },
+    {
+      "id": 4,
+      "name": "Clean HTML & H2/H3 Structure",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "H2=True, div=28/28, img=1, hEmoji=0, bad=False"
+    },
+    {
+      "id": 5,
+      "name": "Internal Links HTTP 200",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "3 checked, 0 broken"
+    },
+    {
+      "id": 6,
+      "name": "Cover Spec (1200x630, <=250KB)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "1200x630, 62KB"
+    },
+    {
+      "id": 7,
+      "name": "Live Cover URL HTTP 200",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "id": 8,
+      "name": "Category Whitelist Match",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "World & Europe"
+    },
+    {
+      "id": 9,
+      "name": "Meta Description (135-150)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "143 chars"
+    },
+    {
+      "id": 10,
+      "name": "Clean Slug & Alt Text",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "slug='russia-launches-missile-attack-on-ky', alt=87c"
+    },
+    {
+      "id": 11,
+      "name": "Duplicate Ledger Check",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Unique"
+    },
+    {
+      "id": 12,
+      "name": "Anti-Error & Script Leak Check",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Clean"
+    },
+    {
+      "id": 13,
+      "name": "Factual Consistency (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Verified"
+    },
+    {
+      "id": 14,
+      "name": "Tone & AdSense Policy (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Compliant"
+    },
+    {
+      "id": 15,
+      "name": "Depth & Originality (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Substantial"
+    },
+    {
+      "id": 16,
+      "name": "Cover Vision Check (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "The provided 1200x630 cover image is clear, legible, and properly branded. All text elements are within safe zones with "
+    }
+  ],
+  "reviewers": [
+    {
+      "role": "Editorial & Fact Reviewer",
+      "verdict": "PASS",
+      "summary": "Word count 921, title length 58, factual consistency checked against source.",
+      "notes": []
+    },
+    {
+      "role": "Visual & Branding Reviewer",
+      "verdict": "PASS",
+      "summary": "The provided 1200x630 cover image is clear, legible, and properly branded. All text elements are within safe zones with sufficient contrast and no clipping.",
+      "notes": []
+    },
+    {
+      "role": "Technical & SEO Reviewer",
+      "verdict": "FLAGGED",
+      "summary": "Meta 143/150 chars (Both Blogger customMetaData and embedded JSON-LD description are missing/short (0 chars).), slug 'russia-launches-missile-attack-on-kyiv-after-truce-expir', category 'World & Europe', HTML & link checks completed.",
+      "notes": [
+        "Blogger customMetaData NOT saved: Both Blogger customMetaData and embedded JSON-LD description are missing/short (0 chars)."
+      ]
+    },
+    {
+      "role": "Chief Compliance & AdSense Policy Auditor",
+      "verdict": "LIVE_META_MISSING",
+      "summary": "Passed 16/16 verification gates after 1/2 targeted retries. Published live, but both Blogger Search Description and embedded JSON-LD description were missing.",
+      "notes": [
+        "Search Description missing on Blogger: Both Blogger customMetaData and embedded JSON-LD description are missing/short (0 chars)."
+      ]
+    }
+  ]
+}
