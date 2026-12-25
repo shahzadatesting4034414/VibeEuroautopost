@@ -2,7 +2,6 @@
   "schemaVersion": 1,
   "maxLessons": 15,
   "lessons": [
-    "Avoid Gate 1 (Word Count (1000-1400)): 686 words",
     "Avoid Gate 1 (Word Count (1000-1400)): 683 words",
     "Avoid Gate 1 (Word Count (1000-1400)): 802 words",
     "Avoid Gate 1 (Word Count (1000-1400)): 967 words",
@@ -15,6 +14,8 @@
     "Avoid Gate 1 (Word Count (1000-1400)): 756 words",
     "Ensure headline character length fits within the container layout to prevent clipping.",
     "Avoid Gate 1 (Word Count (750-1500)): 715 words",
-    "Avoid Gate 2 (Title Length (45-68)): 38 chars"
+    "Avoid Gate 2 (Title Length (45-68)): 38 chars",
+    "Always ensure headline text fits entirely inside the designated bounding box on cover images to prevent awkward clipping.",
+    "Always verify that multi-line display headlines fit fully within image layout containers without truncation or ellipsis."
   ]
 }

@@ -1066,6 +1066,18 @@
       "apiKeySlotUsed": 2,
       "auditVerdict": "HELD_AS_DRAFT",
       "customMetaDataSaved": false
+    },
+    {
+      "postId": "5068257719483143840",
+      "title": "Zelenskyy and European Leaders Urge Two-Week Ceasefire Extension",
+      "category": "World & Europe",
+      "url": "https://vibeeuro.blogspot.com/2026/12/zelenskyy-and-european-leaders-urge-two.html",
+      "publishedIso": "2026-12-25T09:32:32+05:00",
+      "createdAt": "2026-12-25T09:32:32+05:00",
+      "status": "Published",
+      "apiKeySlotUsed": 2,
+      "auditVerdict": "LIVE_META_MISSING",
+      "customMetaDataSaved": false
     }
   ],
   "runs": [
@@ -1329,6 +1341,15 @@
       "eventId": "gh-202612241925",
       "auditVerdict": "HELD_AS_DRAFT",
       "customMetaDataSaved": false
+    },
+    {
+      "runAtIso": "2026-12-25T09:32:32+05:00",
+      "ok": false,
+      "summary": "LIVE_META_MISSING (16/16 gates; Both Blogger customMetaData and embedded JSON-LD description): 'Zelenskyy and European Leaders Urge ' via Key 2",
+      "apiKeySlotUsed": 2,
+      "eventId": "gh-202612250431",
+      "auditVerdict": "LIVE_META_MISSING",
+      "customMetaDataSaved": false
     }
   ],
   "deliveredEventIds": [
@@ -1368,6 +1389,7 @@
     "gh-202612240800",
     "gh-202612241141",
     "gh-202612241542",
-    "gh-202612241925"
+    "gh-202612241925",
+    "gh-202612250431"
   ]
 }
