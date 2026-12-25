@@ -1102,6 +1102,18 @@
       "apiKeySlotUsed": 2,
       "auditVerdict": "HELD_AS_DRAFT",
       "customMetaDataSaved": false
+    },
+    {
+      "postId": "3282015374582202042",
+      "title": "Lewis Cope Crowned Strictly Come Dancing Christmas Champion",
+      "category": "Entertainment",
+      "url": "https://vibeeuro.blogspot.com/2026/12/lewis-cope-crowned-strictly-come.html",
+      "publishedIso": "2026-12-26T00:39:21+05:00",
+      "createdAt": "2026-12-26T00:39:21+05:00",
+      "status": "Published",
+      "apiKeySlotUsed": 2,
+      "auditVerdict": "LIVE_META_MISSING",
+      "customMetaDataSaved": false
     }
   ],
   "runs": [
@@ -1392,6 +1404,15 @@
       "eventId": "gh-202612251537",
       "auditVerdict": "HELD_AS_DRAFT",
       "customMetaDataSaved": false
+    },
+    {
+      "runAtIso": "2026-12-26T00:39:21+05:00",
+      "ok": false,
+      "summary": "LIVE_META_MISSING (16/16 gates; Both Blogger customMetaData and embedded JSON-LD description): 'Lewis Cope Crowned Strictly Come Dan' via Key 2",
+      "apiKeySlotUsed": 2,
+      "eventId": "gh-202612251938",
+      "auditVerdict": "LIVE_META_MISSING",
+      "customMetaDataSaved": false
     }
   ],
   "deliveredEventIds": [
@@ -1434,6 +1455,7 @@
     "gh-202612241925",
     "gh-202612250431",
     "gh-202612251136",
-    "gh-202612251537"
+    "gh-202612251537",
+    "gh-202612251938"
   ]
 }
