@@ -1090,6 +1090,18 @@
       "apiKeySlotUsed": 2,
       "auditVerdict": "LIVE_META_MISSING",
       "customMetaDataSaved": false
+    },
+    {
+      "postId": "169578492706998032",
+      "title": "NASA Prepares Starliner Return and Moon Missions in 2027",
+      "category": "Science",
+      "url": "https://vibeeuro.blogspot.com/",
+      "publishedIso": "2026-12-25T20:38:16+05:00",
+      "createdAt": "2026-12-25T20:38:16+05:00",
+      "status": "Draft",
+      "apiKeySlotUsed": 2,
+      "auditVerdict": "HELD_AS_DRAFT",
+      "customMetaDataSaved": false
     }
   ],
   "runs": [
@@ -1371,6 +1383,15 @@
       "eventId": "gh-202612251136",
       "auditVerdict": "LIVE_META_MISSING",
       "customMetaDataSaved": false
+    },
+    {
+      "runAtIso": "2026-12-25T20:38:16+05:00",
+      "ok": false,
+      "summary": "HELD_AS_DRAFT (15/16 gates; failed [1]): 'NASA Prepares Starliner Return and Moon Mi' via Key 2",
+      "apiKeySlotUsed": 2,
+      "eventId": "gh-202612251537",
+      "auditVerdict": "HELD_AS_DRAFT",
+      "customMetaDataSaved": false
     }
   ],
   "deliveredEventIds": [
@@ -1412,6 +1433,7 @@
     "gh-202612241542",
     "gh-202612241925",
     "gh-202612250431",
-    "gh-202612251136"
+    "gh-202612251136",
+    "gh-202612251537"
   ]
 }

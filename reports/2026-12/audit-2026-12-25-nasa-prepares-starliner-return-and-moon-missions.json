@@ -1,0 +1,163 @@
+{
+  "reportId": "audit-2026-12-25-nasa-prepares-starliner-return-and-moon-missions",
+  "postTitle": "NASA Prepares Starliner Return and Moon Missions in 2027",
+  "slug": "nasa-prepares-starliner-return-and-moon-missions-in-2027",
+  "category": "Science",
+  "createdAtPkt": "Dec 25, 2026 • 08:37 PM PKT",
+  "finalVerdict": "HELD_AS_DRAFT",
+  "customMetaDataSaved": false,
+  "customMetaDataNote": "Both Blogger customMetaData and embedded JSON-LD description are missing/short (0 chars).",
+  "retriesUsed": 2,
+  "wordCount": 701,
+  "metaLength": 147,
+  "coverDimensions": "1200x630",
+  "coverSizeKb": 60,
+  "liveUrl": "https://vibeeuro.blogspot.com/",
+  "apiKeySlotUsed": 2,
+  "gates": [
+    {
+      "id": 1,
+      "name": "Word Count (750-1500)",
+      "zeroToken": true,
+      "passed": false,
+      "detail": "701 words"
+    },
+    {
+      "id": 2,
+      "name": "Title Length (45-68)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "56 chars"
+    },
+    {
+      "id": 3,
+      "name": "Short Paragraphs (<=4 lines)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "0 oversized paragraph(s)"
+    },
+    {
+      "id": 4,
+      "name": "Clean HTML & H2/H3 Structure",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "H2=True, div=23/23, img=1, hEmoji=0, bad=False"
+    },
+    {
+      "id": 5,
+      "name": "Internal Links HTTP 200",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "2 checked, 0 broken"
+    },
+    {
+      "id": 6,
+      "name": "Cover Spec (1200x630, <=250KB)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "1200x630, 60KB"
+    },
+    {
+      "id": 7,
+      "name": "Live Cover URL HTTP 200",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "id": 8,
+      "name": "Category Whitelist Match",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Science"
+    },
+    {
+      "id": 9,
+      "name": "Meta Description (135-150)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "147 chars"
+    },
+    {
+      "id": 10,
+      "name": "Clean Slug & Alt Text",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "slug='nasa-prepares-starliner-return-and-m', alt=68c"
+    },
+    {
+      "id": 11,
+      "name": "Duplicate Ledger Check",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Unique"
+    },
+    {
+      "id": 12,
+      "name": "Anti-Error & Script Leak Check",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Clean"
+    },
+    {
+      "id": 13,
+      "name": "Factual Consistency (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Verified"
+    },
+    {
+      "id": 14,
+      "name": "Tone & AdSense Policy (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Compliant"
+    },
+    {
+      "id": 15,
+      "name": "Depth & Originality (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Substantial"
+    },
+    {
+      "id": 16,
+      "name": "Cover Vision Check (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "The attached 1200x630 cover image is correctly rendered with high legibility, clean layout, no overlapping elements, and"
+    }
+  ],
+  "reviewers": [
+    {
+      "role": "Editorial & Fact Reviewer",
+      "verdict": "FLAGGED",
+      "summary": "All facts, dates, names, and organizations are fully verified against the source text. Tone strictly follows Reuters/BBC newsroom standards with no AI fluff. Image inspection confirms crisp typography, perfect contrast, zero text clipping, and visible VibeEuro branding.",
+      "notes": [
+        "Gate 1: Word Count (750-1500) (701 words)"
+      ]
+    },
+    {
+      "role": "Visual & Branding Reviewer",
+      "verdict": "PASS",
+      "summary": "The attached 1200x630 cover image is correctly rendered with high legibility, clean layout, no overlapping elements, and proper VibeEuro watermarks.",
+      "notes": []
+    },
+    {
+      "role": "Technical & SEO Reviewer",
+      "verdict": "FLAGGED",
+      "summary": "Meta 147/150 chars (Both Blogger customMetaData and embedded JSON-LD description are missing/short (0 chars).), slug 'nasa-prepares-starliner-return-and-moon-missions-in-2027', category 'Science', HTML & link checks completed.",
+      "notes": [
+        "Blogger customMetaData NOT saved: Both Blogger customMetaData and embedded JSON-LD description are missing/short (0 chars)."
+      ]
+    },
+    {
+      "role": "Chief Compliance & AdSense Policy Auditor",
+      "verdict": "HELD_AS_DRAFT",
+      "summary": "Passed 15/16 verification gates after 2/2 targeted retries. Held safely as Draft for review — not reported as OK.",
+      "notes": [
+        "Search Description missing on Blogger: Both Blogger customMetaData and embedded JSON-LD description are missing/short (0 chars)."
+      ]
+    }
+  ]
+}
