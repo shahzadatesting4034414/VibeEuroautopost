@@ -1,11 +1,11 @@
 {
   "scheduleEnabled": true,
   "intervalHours": 4,
-  "startMode": "now",
+  "startMode": "custom",
   "customStartTimePkt": "12:00",
-  "anchorStartTimeUTC": "2026-12-19T21:34:30Z",
-  "nextPostTimeUTC": "2026-12-24T17:34:30Z",
-  "updatedAtUTC": "2026-12-24T15:42:32Z",
-  "lastScheduledRunUTC": "2026-12-24T15:42:32Z",
-  "lastCompletedSlotId": "2026-12-24_1834_PKT"
+  "anchorStartTimeUTC": "2026-12-25T07:00:00Z",
+  "nextPostTimeUTC": "2026-12-25T07:00:00Z",
+  "updatedAtUTC": "2026-12-25T04:29:36Z",
+  "lastCompletedSlotId": "2026-12-24_1834_PKT",
+  "lastScheduledRunUTC": "2026-12-24T15:42:32Z"
 }
