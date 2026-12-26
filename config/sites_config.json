@@ -22,12 +22,10 @@
         "World & Europe",
         "Business & Economy",
         "Tech & AI",
-        "Entertainment",
-        "Sports",
         "Science",
         "Health & Wellness",
-        "Guides",
-        "Mobile Apps"
+        "Entertainment",
+        "Sports"
       ],
       "wordCountRange": [750, 1500],
       "writerWordCountTarget": [1000, 1400],
