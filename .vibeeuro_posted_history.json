@@ -1162,6 +1162,18 @@
       "apiKeySlotUsed": 2,
       "auditVerdict": "HELD_AS_DRAFT",
       "customMetaDataSaved": false
+    },
+    {
+      "postId": "3599670929788247519",
+      "title": "US Holiday Travel Disrupted by Severe Winter Storm",
+      "category": "Science",
+      "url": "https://vibeeuro.blogspot.com/2026/12/us-holiday-travel-disrupted-by-severe.html",
+      "publishedIso": "2026-12-26T20:28:40+05:00",
+      "createdAt": "2026-12-26T20:28:40+05:00",
+      "status": "Published",
+      "apiKeySlotUsed": 2,
+      "auditVerdict": "LIVE_META_MISSING",
+      "customMetaDataSaved": false
     }
   ],
   "runs": [
@@ -1497,6 +1509,15 @@
       "eventId": "gh-202612261127",
       "auditVerdict": "HELD_AS_DRAFT",
       "customMetaDataSaved": false
+    },
+    {
+      "runAtIso": "2026-12-26T20:28:40+05:00",
+      "ok": false,
+      "summary": "LIVE_META_MISSING (16/16 gates; Both Blogger customMetaData and embedded JSON-LD description): 'US Holiday Travel Disrupted by Sever' via Key 2",
+      "apiKeySlotUsed": 2,
+      "eventId": "gh-202612261528",
+      "auditVerdict": "LIVE_META_MISSING",
+      "customMetaDataSaved": false
     }
   ],
   "deliveredEventIds": [
@@ -1544,6 +1565,7 @@
     "gh-202612252330",
     "gh-202612260339",
     "gh-202612260749",
-    "gh-202612261127"
+    "gh-202612261127",
+    "gh-202612261528"
   ]
 }

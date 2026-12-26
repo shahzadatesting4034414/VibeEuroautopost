@@ -4,8 +4,8 @@
   "startMode": "custom",
   "customStartTimePkt": "12:00",
   "anchorStartTimeUTC": "2026-12-25T07:00:00Z",
-  "nextPostTimeUTC": "2026-12-26T15:00:00Z",
-  "updatedAtUTC": "2026-12-26T11:27:15Z",
-  "lastCompletedSlotId": "2026-12-26_1600_PKT",
-  "lastScheduledRunUTC": "2026-12-26T11:27:15Z"
+  "nextPostTimeUTC": "2026-12-26T19:00:00Z",
+  "updatedAtUTC": "2026-12-26T15:28:17Z",
+  "lastCompletedSlotId": "2026-12-26_2000_PKT",
+  "lastScheduledRunUTC": "2026-12-26T15:28:17Z"
 }
