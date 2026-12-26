@@ -2,9 +2,6 @@
   "schemaVersion": 1,
   "maxLessons": 15,
   "lessons": [
-    "Avoid Gate 2 (Title Length (45-68)): 38 chars",
-    "Always ensure headline text fits entirely inside the designated bounding box on cover images to prevent awkward clipping.",
-    "Always verify that multi-line display headlines fit fully within image layout containers without truncation or ellipsis.",
     "Maintain strict adherence to source text facts and high-contrast typography standards for cover images.",
     "Avoid Gate 1 (Word Count (750-1500)): 569 words",
     "Avoid Gate 1 (Word Count (750-1500)): 701 words",
@@ -16,6 +13,9 @@
     "Avoid Gate 1 (Word Count (750-1500)): 624 words",
     "Ensure cover image card layouts dynamically scale long headline titles or shorten the display text to prevent horizontal clipping.",
     "Always ensure text containers in cover images have sufficient padding and font scaling to prevent title truncation.",
-    "Always ensure long headlines wrap cleanly or use scaled font sizes to prevent truncation inside image generation templates."
+    "Always ensure long headlines wrap cleanly or use scaled font sizes to prevent truncation inside image generation templates.",
+    "Avoid Gate 1 (Word Count (750-1500)): 528 words",
+    "Avoid Gate 1 (Word Count (750-1500)): 622 words",
+    "Avoid Gate 1 (Word Count (750-1500)): 739 words"
   ]
 }

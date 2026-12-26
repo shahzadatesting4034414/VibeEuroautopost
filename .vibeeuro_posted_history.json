@@ -1186,6 +1186,18 @@
       "apiKeySlotUsed": 2,
       "auditVerdict": "LIVE_META_MISSING",
       "customMetaDataSaved": false
+    },
+    {
+      "postId": "2795824406780589073",
+      "title": "Contentious Hull equaliser earns draw with Liverpool",
+      "category": "Sports",
+      "url": "https://vibeeuro.blogspot.com/",
+      "publishedIso": "2026-12-27T04:26:36+05:00",
+      "createdAt": "2026-12-27T04:26:36+05:00",
+      "status": "Draft",
+      "apiKeySlotUsed": 2,
+      "auditVerdict": "HELD_AS_DRAFT",
+      "customMetaDataSaved": true
     }
   ],
   "runs": [
@@ -1539,6 +1551,15 @@
       "eventId": "gh-202612261930",
       "auditVerdict": "LIVE_META_MISSING",
       "customMetaDataSaved": false
+    },
+    {
+      "runAtIso": "2026-12-27T04:26:36+05:00",
+      "ok": false,
+      "summary": "HELD_AS_DRAFT (15/16 gates; failed [1]): 'Contentious Hull equaliser earns draw with' via Key 2",
+      "apiKeySlotUsed": 2,
+      "eventId": "gh-202612262326",
+      "auditVerdict": "HELD_AS_DRAFT",
+      "customMetaDataSaved": true
     }
   ],
   "deliveredEventIds": [
@@ -1588,6 +1609,7 @@
     "gh-202612260749",
     "gh-202612261127",
     "gh-202612261528",
-    "gh-202612261930"
+    "gh-202612261930",
+    "gh-202612262326"
   ]
 }
