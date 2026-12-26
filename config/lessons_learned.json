@@ -2,7 +2,6 @@
   "schemaVersion": 1,
   "maxLessons": 15,
   "lessons": [
-    "Avoid Gate 1 (Word Count (1000-1400)): 818 words",
     "Avoid Gate 1 (Word Count (1000-1400)): 756 words",
     "Ensure headline character length fits within the container layout to prevent clipping.",
     "Avoid Gate 1 (Word Count (750-1500)): 715 words",
@@ -16,6 +15,7 @@
     "Avoid Gate 1 (Word Count (750-1500)): 714 words",
     "Avoid Gate 1 (Word Count (750-1500)): 673 words",
     "Avoid Gate 1 (Word Count (750-1500)): 668 words",
-    "Avoid Gate 1 (Word Count (750-1500)): 703 words"
+    "Avoid Gate 1 (Word Count (750-1500)): 703 words",
+    "Avoid Gate 1 (Word Count (750-1500)): 624 words"
   ]
 }

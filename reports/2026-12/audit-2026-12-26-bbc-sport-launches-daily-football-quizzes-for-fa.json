@@ -1,0 +1,161 @@
+{
+  "reportId": "audit-2026-12-26-bbc-sport-launches-daily-football-quizzes-for-fa",
+  "postTitle": "BBC Sport Launches Daily Football Quizzes For Fans",
+  "slug": "bbc-sport-launches-daily-football-quizzes-for-fans",
+  "category": "Health & Wellness",
+  "createdAtPkt": "Dec 26, 2026 • 12:49 PM PKT",
+  "finalVerdict": "LIVE_META_MISSING",
+  "customMetaDataSaved": false,
+  "customMetaDataNote": "Both Blogger customMetaData and embedded JSON-LD description are missing/short (0 chars).",
+  "retriesUsed": 1,
+  "wordCount": 810,
+  "metaLength": 139,
+  "coverDimensions": "1200x630",
+  "coverSizeKb": 60,
+  "liveUrl": "https://vibeeuro.blogspot.com/2026/12/bbc-sport-launches-daily-football.html",
+  "apiKeySlotUsed": 2,
+  "gates": [
+    {
+      "id": 1,
+      "name": "Word Count (750-1500)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "810 words"
+    },
+    {
+      "id": 2,
+      "name": "Title Length (45-68)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "50 chars"
+    },
+    {
+      "id": 3,
+      "name": "Short Paragraphs (<=4 lines)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "0 oversized paragraph(s)"
+    },
+    {
+      "id": 4,
+      "name": "Clean HTML & H2/H3 Structure",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "H2=True, div=26/26, img=1, hEmoji=0, bad=False"
+    },
+    {
+      "id": 5,
+      "name": "Internal Links HTTP 200",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "2 checked, 0 broken"
+    },
+    {
+      "id": 6,
+      "name": "Cover Spec (1200x630, <=250KB)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "1200x630, 60KB"
+    },
+    {
+      "id": 7,
+      "name": "Live Cover URL HTTP 200",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "id": 8,
+      "name": "Category Whitelist Match",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Health & Wellness"
+    },
+    {
+      "id": 9,
+      "name": "Meta Description (135-150)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "139 chars"
+    },
+    {
+      "id": 10,
+      "name": "Clean Slug & Alt Text",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "slug='bbc-sport-launches-daily-football-qu', alt=83c"
+    },
+    {
+      "id": 11,
+      "name": "Duplicate Ledger Check",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Unique"
+    },
+    {
+      "id": 12,
+      "name": "Anti-Error & Script Leak Check",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Clean"
+    },
+    {
+      "id": 13,
+      "name": "Factual Consistency (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Verified"
+    },
+    {
+      "id": 14,
+      "name": "Tone & AdSense Policy (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Compliant"
+    },
+    {
+      "id": 15,
+      "name": "Depth & Originality (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Substantial"
+    },
+    {
+      "id": 16,
+      "name": "Cover Vision Check (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Passed"
+    }
+  ],
+  "reviewers": [
+    {
+      "role": "Editorial & Fact Reviewer",
+      "verdict": "PASS",
+      "summary": "Word count 810, title length 50, factual consistency checked against source.",
+      "notes": []
+    },
+    {
+      "role": "Visual & Branding Reviewer",
+      "verdict": "PASS",
+      "summary": "Cover 1200x630 PNG (60 KB) inspected for clipping, overlap, and VibeEuro branding.",
+      "notes": []
+    },
+    {
+      "role": "Technical & SEO Reviewer",
+      "verdict": "FLAGGED",
+      "summary": "Meta 139/150 chars (Both Blogger customMetaData and embedded JSON-LD description are missing/short (0 chars).), slug 'bbc-sport-launches-daily-football-quizzes-for-fans', category 'Health & Wellness', HTML & link checks completed.",
+      "notes": [
+        "Blogger customMetaData NOT saved: Both Blogger customMetaData and embedded JSON-LD description are missing/short (0 chars)."
+      ]
+    },
+    {
+      "role": "Chief Compliance & AdSense Policy Auditor",
+      "verdict": "LIVE_META_MISSING",
+      "summary": "Passed 16/16 verification gates after 1/2 targeted retries. Published live, but both Blogger Search Description and embedded JSON-LD description were missing.",
+      "notes": [
+        "Search Description missing on Blogger: Both Blogger customMetaData and embedded JSON-LD description are missing/short (0 chars)."
+      ]
+    }
+  ]
+}

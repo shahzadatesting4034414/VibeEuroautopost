@@ -1138,6 +1138,18 @@
       "apiKeySlotUsed": 2,
       "auditVerdict": "HELD_AS_DRAFT",
       "customMetaDataSaved": false
+    },
+    {
+      "postId": "3720489712868854867",
+      "title": "BBC Sport Launches Daily Football Quizzes For Fans",
+      "category": "Health & Wellness",
+      "url": "https://vibeeuro.blogspot.com/2026/12/bbc-sport-launches-daily-football.html",
+      "publishedIso": "2026-12-26T12:49:41+05:00",
+      "createdAt": "2026-12-26T12:49:41+05:00",
+      "status": "Published",
+      "apiKeySlotUsed": 2,
+      "auditVerdict": "LIVE_META_MISSING",
+      "customMetaDataSaved": false
     }
   ],
   "runs": [
@@ -1455,6 +1467,15 @@
       "eventId": "gh-202612260339",
       "auditVerdict": "HELD_AS_DRAFT",
       "customMetaDataSaved": false
+    },
+    {
+      "runAtIso": "2026-12-26T12:49:41+05:00",
+      "ok": false,
+      "summary": "LIVE_META_MISSING (16/16 gates; Both Blogger customMetaData and embedded JSON-LD description): 'BBC Sport Launches Daily Football Qu' via Key 2",
+      "apiKeySlotUsed": 2,
+      "eventId": "gh-202612260749",
+      "auditVerdict": "LIVE_META_MISSING",
+      "customMetaDataSaved": false
     }
   ],
   "deliveredEventIds": [
@@ -1500,6 +1521,7 @@
     "gh-202612251537",
     "gh-202612251938",
     "gh-202612252330",
-    "gh-202612260339"
+    "gh-202612260339",
+    "gh-202612260749"
   ]
 }
