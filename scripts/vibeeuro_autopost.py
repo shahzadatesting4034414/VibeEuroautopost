@@ -30,7 +30,7 @@ SMTP_PASS = os.environ.get("SMTP_PASS", "").strip()
 APPS_SCRIPT_WEBHOOK_URL = os.environ.get("APPS_SCRIPT_WEBHOOK_URL", "").strip()
 PUBLISH_AS_DRAFT = False
 HISTORY_FILE = ".vibeeuro_posted_history.json"
-STANDARD_CATEGORIES = ["World & Europe", "Business & Economy", "Tech & AI", "Entertainment", "Sports", "Science", "Health & Wellness", "Guides", "Mobile Apps"]
+STANDARD_CATEGORIES = ["World & Europe", "Business & Economy", "Tech & AI", "Science", "Health & Wellness", "Entertainment", "Sports"]
 STRICT_FACTUAL_SYSTEM_INSTRUCTION = "STRICT FACTUAL & JOURNALISTIC ACCURACY RULE: Write ONLY about the verified live news event using concrete facts from the provided source text and live Google Search grounding results. Extract and include exact names of countries, cities, regions, people, organizations, companies, dates, and specific figures/percentages/amounts. NEVER generalize (e.g., write Sweden's Kiruna region, not northern regions). Write in crisp, direct Reuters/BBC news style with ZERO repetition across paragraphs or sections. Start immediately with the core news hook (Who, What, Where, When) — NEVER open with On this day, In today's world, or As the world. Strictly FORBID AI clichés: crucial intersection, delicate balance, testament, pivotal, tapestry, landscape, underscores, delve, ever-evolving, complex challenge, central challenge. Keep EVERY H2 heading short (3 to 5 words max). NEVER invent facts, quotes, treaty names, statistics, dates, or fabricated HTML comparison tables—use clear factual bullet points when exact comparisons are absent."
 
 def collect_gemini_keys():
@@ -57,7 +57,7 @@ STOP_WORDS = {
 
 
 def http_req(url, data=None, headers=None, form=False, method=None, timeout=75):
-    hdrs = {"User-Agent": "VibeEuroAutoPost/7.0"}
+    hdrs = {"User-Agent": "VibeEuroAutoPost/7.1"}
     if headers:
         hdrs.update(headers)
     body = None
@@ -192,7 +192,7 @@ def clean_headline_fillers(title):
 def infer_topic_first_category(title, summary, ai_suggested, allowed):
     txt = f"{title} {summary}".lower()
     if re.search(r"\b(mobile app|mobile apps|android app|ios app|play store|app store|whatsapp|telegram|tiktok|instagram|apk|smartphone app|iphone app)\b", txt):
-        return next((c for c in allowed if c.lower() == "mobile apps"), "Mobile Apps")
+        return next((c for c in allowed if "tech" in c.lower() and "ai" in c.lower()), "Tech & AI")
     if re.search(r"\b(health|medical|doctor|hospital|disease|vaccine|virus|outbreak|nutrition|diet|fitness|workout|sleep|mental health|therapy|skincare|skin|hair|remedy|unani|herbal|vitamin|symptom|fda|who|wellness|diabetes|blood pressure|cancer|clinical trial|public health|surgery|medicine|patient|patients|clinic|pharmacist|drug|drugs|obesity|flu|measles|epidemic)\b", txt):
         return next((c for c in allowed if "health" in c.lower()), "Health & Wellness")
     if re.search(r"\b(nasa|esa|cern|space|planet|asteroid|galaxy|eclipse|telescope|quantum|physics|chemistry|biology|climate|emission|emissions|fossil|archaeology|genome|dna|fusion|rocket|mars|moon mission|scientific study|researchers|scientists|weather|forecast|forecasting|meteorology|meteorological|satellite|satellites|metop|eumetsat|copernicus|atmosphere|atmospheric|ocean|solar|glacier|wildfire|species|biodiversity|laboratory|discovery)\b", txt):
@@ -211,8 +211,6 @@ def infer_topic_first_category(title, summary, ai_suggested, allowed):
         return next((c for c in allowed if c.lower() == "entertainment"), "Entertainment")
     if re.search(r"\b(europe|european|eu|brussels|parliament|senate|commission|president|prime minister|election|summit|treaty|united nations|nato|embassy|sanctions|ceasefire|earthquake|hurricane|flood|storm|border|minister|government|policy|ukraine|russia|france|germany|uk|britain|italy|spain|poland|energy grid|power grid|nuclear|pipeline|renewable|breaking news)\b", txt):
         return next((c for c in allowed if "world" in c.lower()), "World & Europe")
-    if re.search(r"\b(how to|step-by-step|tutorial|checklist|beginner guide|troubleshooting|walkthrough)\b", txt):
-        return next((c for c in allowed if c.lower() == "guides"), "Guides")
     clean_ai = (ai_suggested or "").strip()
     if clean_ai and clean_ai.lower() != "tech & ai":
         for c in allowed:
@@ -682,17 +680,17 @@ Existing Live Blog Posts (use ONLY these real URLs if linking naturally):
 {STRICT_FACTUAL_SYSTEM_INSTRUCTION}
 {lessons_block}
 MANDATORY EDITORIAL & FORMATTING RULES:
-1. ENGLISH-ONLY SOURCE ATTRIBUTION: Transliterate non-English publisher names into English and keep acronyms uppercase ("BBC", "CNN", "AP", "AFP", "DW", "NATO", "ECB", "IMF", "EU", "UK", "US", "UN"). NEVER output Korean, Arabic, Chinese, Japanese, or Cyrillic characters anywhere. Credit "{src_publisher}" in the opening lead; do NOT write your own "Source: Originally reported by..." footer paragraph.
+1. ENGLISH-ONLY SOURCE ATTRIBUTION & TITLE-BODY MATCH: Transliterate non-English words and publisher names into proper English and keep acronyms uppercase ("BBC", "CNN", "AP", "AFP", "DW", "NATO", "ECB", "IMF", "EU", "UK", "US", "UN"). NEVER output Korean, Arabic, Chinese, Japanese, or Cyrillic characters anywhere. Every claim promised in the title must be answered inside the article body — if details are missing, adjust the title to match the body. Credit "{src_publisher}" in the opening lead; do NOT write your own "Source: Originally reported by..." footer paragraph.
 2. STRICT 15-PART SEPARATION: Return BOTH "visibleContent" (9 visible post parts) and "hiddenSettings" (6 hidden SEO/metadata settings) plus "htmlContent", "keyHighlights", and "faqItems".
 3. TITLE LENGTH: strictly {t_range[0]}-{t_range[1]} characters, factual newsroom headline (Reuters/BBC style).
-4. DIRECT NEWS LEAD & ZERO REPETITION: First paragraph (2-3 crisp sentences) starts with Who, What, Where, When and names "{src_publisher}". Do NOT repeat the lead sentence or publication date verbatim across every section, and do NOT add <h3> micro-callouts that merely echo the paragraph directly above them — every <h3> must add a distinct fact, quote, figure, or implication. FORBID "crucial intersection", "delicate balance", "testament", "pivotal", "tapestry", "landscape", "underscores", "delve", "ever-evolving", "complex challenge".
+4. DIRECT NEWS LEAD & ZERO REPETITION: First paragraph (exactly 2 punchy sentences) starts with Who, What, Where, When and names "{src_publisher}". Use simple, natural international journalism English (consistent US or UK spelling). Do NOT repeat the lead sentence, figures, or publication date across multiple headings, and do NOT force two filler <h3> subheadings under every <h2> — keep <h3> subheadings ONLY where genuinely needed for distinct facts. FORBID "crucial intersection", "delicate balance", "testament", "pivotal", "tapestry", "landscape", "underscores", "delve", "ever-evolving", "complex challenge".
 5. Classify strictly into the SINGLE best label from {allowed_categories}. Video game or gaming review columns belong in "Entertainment" even if they mention AI. NEVER default non-tech stories to "Tech & AI".
-6. REQUIRED HTML STRUCTURE (ideal target {writer_target[0]}-{writer_target[1]} words; accepted range {wc_range[0]}-{wc_range[1]} words, NO <img>, NO <h1>, NO <script>, NO code fences, NO MathML/mrow>, NO fabricated HTML tables, short 3-4 line paragraphs):
-   - Lead paragraph (3-4 crisp lines naming {src_publisher})
-   - Quick Summary box: <div class="quick-summary" style="background:#F0FDF4;border-left:4px solid #0D7A5F;padding:14px 16px;border-radius:8px;margin:16px 0;"><strong>Quick Summary:</strong> [2-sentence summary]</div>
-   - 4 to 6 logical <h2> subheadings (with <h3> sub-points ONLY when adding new detail, 3 to 5 words max per <h2>). Plain text ONLY — NO emojis in any <h2> or <h3> heading.
-   - <h2>Key Takeaways</h2> with 4-6 distinct factual bullet points
-   - <h2>Frequently Asked Questions</h2> with 3-4 relevant <h3> questions and direct <p> answers
+6. REQUIRED HTML STRUCTURE (ideal target {writer_target[0]}-{writer_target[1]} words; accepted range {wc_range[0]}-{wc_range[1]} words, NO <img>, NO <h1>, NO <script>, NO Table of Contents, NO inline citation numbers like [0.1.1], NO code fences, NO MathML/mrow>, NO fabricated HTML tables, short 3-4 line paragraphs):
+   - Punchy 2-sentence lead paragraph naming {src_publisher}
+   - Quick Summary box immediately after intro: <div class="quick-summary" style="background:#F0FDF4;border-left:4px solid #0D7A5F;padding:14px 16px;border-radius:8px;margin:16px 0;"><strong>Quick Summary:</strong> [2-sentence summary]</div>
+   - 4 to 6 sequential <h2> subheadings (with <h3> sub-points ONLY when genuinely needed, 3 to 5 words max per <h2>). Plain text ONLY — NO emojis in any <h2> or <h3> heading.
+   - <h2>Key Takeaways</h2> with 3-4 distinct factual bullet points at the end
+   - <h2>Frequently Asked Questions</h2> with 3-4 relevant <h3> questions and direct <p> answers (only when distinct)
 7. searchDescription: strictly {m_range[0]}-{m_range[1]} chars (NEVER exceed 150 chars).
 8. keyHighlights: 3 to 4 COMPLETE factual sentences STRICTLY from the source text: [{{"title":"2-4 words","detail":"6-12 words complete phrase"}}]. Never stop mid-phrase on an adjective. Preserve multipliers ("hundreds of thousands", "millions", "billion", "percent").
 9. faqItems: 3 to 4 items: [{{"q":"...","a":"..."}}].
@@ -1026,6 +1024,8 @@ def sanitize_stray_markup(raw_html):
         out = re.sub(r"<math\b[^>]*>[\s\S]*?</math>", " ", out, flags=re.IGNORECASE)
         out = STRAY_MATHML_TAG_RE.sub("", out)
         out = re.sub(r"(?i)(?:\b(?:mrow|math|mfrac|msub|msup|munderover|semantics)\s*>|<\s*/?\s*mrow\b[^>]*>)", "", out)
+        out = re.sub(r"<(?:div|nav)\b[^>]*?(?:toc|table-of-contents)[^>]*>[\s\S]*?</(?:div|nav)>", "", out, flags=re.IGNORECASE)
+        out = re.sub(r"\s*\[\d+(?:\.\d+)+\]", "", out)
         out = re.sub(r"\[\[IMAGE_\d+\]\]", "", out, flags=re.IGNORECASE)
         out = re.sub(r"(?i)(?m)^\s*mrow>\s*$", "", out)
         out = re.sub(r"<p\b[^>]*>\s*(?:&nbsp;|\s)*</p>", "", out, flags=re.IGNORECASE)
@@ -1147,7 +1147,7 @@ def _is_live_url(url):
         return False
     for method in ("HEAD", "GET"):
         try:
-            req = urllib.request.Request(u, method=method, headers={"User-Agent": "VibeEuroAutoPost/7.0"})
+            req = urllib.request.Request(u, method=method, headers={"User-Agent": "VibeEuroAutoPost/7.1"})
             with urllib.request.urlopen(req, timeout=4) as resp:
                 return 200 <= getattr(resp, "status", 200) < 400
         except urllib.error.HTTPError as he:
@@ -1351,7 +1351,7 @@ def generate_and_upload_editorial_card(article, post_slug):
         headers = {
             "Authorization": f"Bearer {GITHUB_TOKEN}",
             "Accept": "application/vnd.github+json",
-            "User-Agent": "VibeEuroAutoPost/7.0",
+            "User-Agent": "VibeEuroAutoPost/7.1",
         }
         payload = {
             "message": f"chore(media): add editorial card {safe_slug}",
@@ -1372,27 +1372,20 @@ def assemble_live_html(raw_html, article, recent_links, featured_img_url=""):
     body = strip_non_latin(body)
     body = strip_emojis_from_headings(body)
     body = re.sub(
-        r'(<(?:div|nav)\b[^>]*?(?:toc|table-of-contents)[^>]*?)(style\s*=\s*["\'])([^"\']*)(["\'][^>]*>)',
-        lambda m: f"{m.group(1)}{m.group(2)}{m.group(3).rstrip('; ')}; margin-top: 24px; clear: both;{m.group(4)}",
+        r"<(?:div|nav)\b[^>]*?(?:toc|table-of-contents)[^>]*>[\s\S]*?</(?:div|nav)>",
+        "",
         body,
         flags=re.IGNORECASE,
     )
-    anim_card = build_animated_card_html(article, body)
-    if anim_card:
-        qs_match = re.search(r'<div\b[^>]*class=["\'][^"\']*quick-summary[^"\']*["\'][^>]*>[\s\S]*?</div>', body, flags=re.IGNORECASE)
-        bq_match = re.search(r"</blockquote>", body, flags=re.IGNORECASE)
-        h2_match = re.search(r"<h2\b", body, flags=re.IGNORECASE)
-        if qs_match:
-            idx = qs_match.end()
-            body = f"{body[:idx]}\n{anim_card}\n{body[idx:]}"
-        elif bq_match:
-            idx = bq_match.end()
-            body = f"{body[:idx]}\n{anim_card}\n{body[idx:]}"
-        elif h2_match:
-            idx = h2_match.start()
-            body = f"{body[:idx]}\n{anim_card}\n{body[idx:]}"
+
+    links_html = build_internal_links_html(recent_links, article.get("primaryCategory", ""))
+    if links_html:
+        faq_match = re.search(r"<h2\b[^>]*>[^<]*(?:Frequently Asked|FAQ)", body, flags=re.IGNORECASE)
+        if faq_match:
+            idx = faq_match.start()
+            body = f"{body[:idx]}\n{links_html}\n{body[idx:]}"
         else:
-            body = f"{anim_card}\n{body}"
+            body = f"{body}\n{links_html}"
 
     src_url = (article.get("sourceUrl") or "").strip()
     src_pub = ensure_english_publisher(article.get("sourcePublisher") or "", src_url)
@@ -1405,19 +1398,13 @@ def assemble_live_html(raw_html, article, recent_links, featured_img_url=""):
     elif "originally reported by" not in body.lower():
         body += f'\n<p style="font-size:13px;color:#475569;margin-top:20px;clear:both;"><em>Source: Originally reported by {esc_pub}.</em></p>'
 
-    links_html = build_internal_links_html(recent_links, article.get("primaryCategory", ""))
-    if links_html:
-        faq_match = re.search(r"<h2\b[^>]*>[^<]*(?:Frequently Asked|FAQ)", body, flags=re.IGNORECASE)
-        if faq_match:
-            idx = faq_match.start()
-            body = f"{body[:idx]}\n{links_html}\n{body[idx:]}"
-        else:
-            body = f"{body}\n{links_html}"
-
-    # Single primary image placed cleanly near the top (after Highlights / Quick Summary / before 1st H2)
+    # Single primary image placed cleanly near the top with unique generated imageAltText
     if featured_img_url and featured_img_url.startswith("http"):
         esc_img = html.escape(featured_img_url)
-        esc_alt = html.escape(fix_text_acronyms(strip_non_latin("Editorial summary card for " + (article.get("title") or "VibeEuro News")).strip()))
+        raw_alt = str(article.get("imageAltText") or (article.get("hiddenSettings") or {}).get("imageAltText") or "").strip()
+        if not raw_alt or raw_alt.lower().startswith("editorial summary card"):
+            raw_alt = (article.get("title") or "VibeEuro news report").strip()
+        esc_alt = html.escape(fix_text_acronyms(strip_non_latin(raw_alt).strip()))
         hero_fig = f'<div style="margin: 20px 0; text-align: center;"><img src="{esc_img}" alt="{esc_alt}" width="1200" height="630" style="width:100%;max-width:1200px;height:auto;border-radius:12px;display:block;margin:0 auto;" /></div>'
         body = insert_image_after_second_h2(body, hero_fig)
 
@@ -1793,31 +1780,13 @@ def auto_heal_article(article, source_item=None, site_cfg=None):
         if min_t <= len(src_title_clean) <= max_t:
             title = src_title_clean
         else:
-            cat = str(article.get("primaryCategory") or "").strip()
-            suffixes = [
-                ": Key Details",
-                ": Key Findings",
-                ": Full Report",
-                ": What to Know",
-                ": Key Details & Context",
-                ": What Experts Found",
-                ": Latest Report & Context",
-                f": {cat} Report" if cat else "",
-            ]
-            for suf in suffixes:
-                if not suf:
-                    continue
-                cand = f"{title}{suf}"
-                if min_t <= len(cand) <= max_t:
-                    title = cand
-                    break
-            if len(title) < min_t and src_title_clean:
-                merged = _trim_title(f"{title}: {src_title_clean}", max_t)
+            if src_title_clean:
+                merged = _trim_title(f"{title}: {src_title_clean}", max_t) if title.lower() not in src_title_clean.lower() else src_title_clean
                 if min_t <= len(merged) <= max_t:
                     title = merged
-            if len(title) < min_t:
-                pad = f"{title}: Key Details and Analysis"
-                title = _trim_title(pad, max_t)
+                elif len(src_title_clean) > len(title) and len(src_title_clean) <= max_t:
+                    title = src_title_clean
+            # Keep truthful headline intact — never append generic padding suffixes.
 
     article["title"] = title
     article.setdefault("visibleContent", {})["title"] = title
@@ -1935,10 +1904,12 @@ def run_12_code_gates(article, final_html, cover_url, cover_meta, allowed_catego
     # 11. Duplicate ledger check
     g11_ok = not is_duplicate_entity(title, recent_titles[:100])
 
-    # 12. Anti-error / metadata leak check
-    has_err_sig = contains_error_signature(title) or contains_error_signature(body)
-    has_non_latin = bool(NON_LATIN_RE.search(title + " " + meta))
-    g12_ok = (not has_err_sig) and (not has_non_latin)
+    # 12. Anti-error / metadata / full-body script & citation leak check
+    plain_body = html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style)[^>]*>[\s\S]*?</\1>", " ", body, flags=re.IGNORECASE)))
+    has_err_sig = contains_error_signature(title) or contains_error_signature(plain_body)
+    has_non_latin = bool(NON_LATIN_RE.search(f"{title} {meta} {alt} {plain_body}"))
+    has_citations = bool(re.search(r"\[\d+(?:\.\d+)+\]", plain_body))
+    g12_ok = (not has_err_sig) and (not has_non_latin) and (not has_citations)
 
     return [
         {"id": 1, "name": f"Word Count ({min_wc}-{max_wc})", "zeroToken": True, "passed": g1_ok, "detail": f"{wc} words"},
@@ -1952,7 +1923,7 @@ def run_12_code_gates(article, final_html, cover_url, cover_meta, allowed_catego
         {"id": 9, "name": f"Meta Description ({min_m}-{max_m})", "zeroToken": True, "passed": g9_ok, "detail": f"{ml} chars"},
         {"id": 10, "name": "Clean Slug & Alt Text", "zeroToken": True, "passed": g10_ok, "detail": f"slug='{slug[:36]}', alt={len(alt)}c"},
         {"id": 11, "name": "Duplicate Ledger Check", "zeroToken": True, "passed": g11_ok, "detail": "Unique" if g11_ok else "Duplicate title detected"},
-        {"id": 12, "name": "Anti-Error & Script Leak Check", "zeroToken": True, "passed": g12_ok, "detail": "Clean" if g12_ok else f"err={has_err_sig}, nonLatin={has_non_latin}"},
+        {"id": 12, "name": "Anti-Error, Script & Citation Check", "zeroToken": True, "passed": g12_ok, "detail": "Clean" if g12_ok else f"err={has_err_sig}, nonLatin={has_non_latin}, citations={has_citations}"},
     ]
 
 
@@ -1973,9 +1944,9 @@ Search Description ({len(article.get("searchDescription", ""))} chars): {article
 HTML Preview: {(article.get("htmlContent") or "")[:4500]}
 
 Evaluate ALL 4 consolidated AI & Vision gates in ONE response:
-- Gate 13 (factualOk): Dates, names, orgs, figures match source text; zero fabricated quotes/claims.
-- Gate 14 (toneAdsenseOk): Neutral Reuters/BBC newsroom tone; safe for AdSense (no clickbait, medical/financial guarantees, or hate/harm).
-- Gate 15 (depthOriginalityOk): Substantial original analysis & context beyond a thin rewrite.
+- Gate 13 (factualOk): Dates, names, orgs, figures match source text; zero fabricated quotes/claims; Title-Body Promise Match (every claim promised in the title is clearly answered inside the article body).
+- Gate 14 (toneAdsenseOk): Neutral, simple, natural Reuters/BBC journalism English (consistent US or UK spelling throughout, zero robotic AI filler); safe for AdSense (no clickbait, medical/financial guarantees, or hate/harm).
+- Gate 15 (depthOriginalityOk): Substantial original analysis with zero repetitive facts across headings and zero forced filler H3 subheadings.
 - Gate 16 (visualGateOk): {vision_note}
 
 Return ONLY raw JSON:
@@ -2268,7 +2239,7 @@ def audit_live_published_post(live_url, delay_sec=10):
     if delay_sec > 0:
         time.sleep(delay_sec)
     try:
-        req = urllib.request.Request(u, headers={"User-Agent": "VibeEuroAudit/7.0"})
+        req = urllib.request.Request(u, headers={"User-Agent": "VibeEuroAudit/7.1"})
         with urllib.request.urlopen(req, timeout=15) as resp:
             page_html = resp.read().decode("utf-8", errors="replace")
     except Exception as e:
@@ -2491,7 +2462,7 @@ def main():
         site_cfg, models_cfg, lessons_cfg = load_ecosystem_configs()
         cfg_cats = site_cfg.get("categories")
         if isinstance(cfg_cats, list) and cfg_cats:
-            allowed_categories = list(dict.fromkeys(list(allowed_categories) + [str(c).strip() for c in cfg_cats if str(c).strip()]))
+            allowed_categories = list(dict.fromkeys([str(c).strip() for c in cfg_cats if str(c).strip()]))
 
         article, source_cand, source_text, key_slot_used = generate_adsense_article(
             recent_titles,
