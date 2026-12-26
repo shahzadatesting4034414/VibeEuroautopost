@@ -16,7 +16,7 @@ BLOGGER_CLIENT_SECRET = os.environ.get("BLOGGER_CLIENT_SECRET", "").strip()
 BLOGGER_REFRESH_TOKEN = os.environ.get("BLOGGER_REFRESH_TOKEN", "").strip()
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "").strip()
 
-STANDARD_CATEGORIES = ["World & Europe", "Business & Economy", "Tech & AI", "Entertainment", "Sports", "Science", "Health & Wellness", "Guides", "Mobile Apps"]
+STANDARD_CATEGORIES = ["World & Europe", "Business & Economy", "Tech & AI", "Science", "Health & Wellness", "Entertainment", "Sports"]
 AUDIT_SCHEDULE_FILE = ".vibeeuro_audit_schedule.json"
 AUDIT_LOG_FILE = ".vibeeuro_audit_logs.json"
 
@@ -41,7 +41,7 @@ ACRONYMS = {
 
 
 def http_json(url, method="GET", headers=None, data=None, form=False, timeout=25):
-    hdrs = {"User-Agent": "VibeEuroAudit/7.0"}
+    hdrs = {"User-Agent": "VibeEuroAudit/7.1"}
     if headers:
         hdrs.update(headers)
     body = None
@@ -84,7 +84,7 @@ def is_url_live(url):
         return False
     for m in ("HEAD", "GET"):
         try:
-            req = urllib.request.Request(u, method=m, headers={"User-Agent": "VibeEuroAudit/7.0"})
+            req = urllib.request.Request(u, method=m, headers={"User-Agent": "VibeEuroAudit/7.1"})
             with urllib.request.urlopen(req, timeout=5) as resp:
                 return 200 <= getattr(resp, "status", 200) < 400
         except urllib.error.HTTPError as he:
@@ -106,7 +106,7 @@ def infer_category(title, summary, current):
         return "Business & Economy"
     if re.search(r"\b(video game|video games|gaming|game review|gaming review|console|ps5|xbox|nintendo|gta|grand theft auto|roguelike|roguelikes|steam|esports)\b", txt):
         return "Entertainment"
-    if re.search(r"\b(ai|artificial intelligence|openai|chatgpt|gemini|claude|llm|nvidia|apple|iphone|android|google|microsoft|meta|cybersecurity|ransomware|hack|software|chip|semiconductor|robot|tesla|cloud|smartphone|browser|drone|battery)\b", txt):
+    if re.search(r"\b(mobile app|mobile apps|android app|ios app|play store|app store|whatsapp|telegram|tiktok|instagram|apk|smartphone app|iphone app|ai|artificial intelligence|openai|chatgpt|gemini|claude|llm|nvidia|apple|iphone|android|google|microsoft|meta|cybersecurity|ransomware|hack|software|chip|semiconductor|robot|tesla|cloud|smartphone|browser|drone|battery)\b", txt):
         return "Tech & AI"
     if re.search(r"\b(cricket|football|soccer|premier league|champions league|uefa|fifa|world cup|tennis|f1|nba|nfl|olympics|tournament|stadium|sports)\b", txt):
         return "Sports"
