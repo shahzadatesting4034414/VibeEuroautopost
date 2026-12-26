@@ -1150,6 +1150,18 @@
       "apiKeySlotUsed": 2,
       "auditVerdict": "LIVE_META_MISSING",
       "customMetaDataSaved": false
+    },
+    {
+      "postId": "4129122896488521624",
+      "title": "Global Economy Faces AI Bubble Deflation And El Nino Threats",
+      "category": "Business & Economy",
+      "url": "https://vibeeuro.blogspot.com/",
+      "publishedIso": "2026-12-26T16:28:02+05:00",
+      "createdAt": "2026-12-26T16:28:02+05:00",
+      "status": "Draft",
+      "apiKeySlotUsed": 2,
+      "auditVerdict": "HELD_AS_DRAFT",
+      "customMetaDataSaved": false
     }
   ],
   "runs": [
@@ -1476,6 +1488,15 @@
       "eventId": "gh-202612260749",
       "auditVerdict": "LIVE_META_MISSING",
       "customMetaDataSaved": false
+    },
+    {
+      "runAtIso": "2026-12-26T16:28:02+05:00",
+      "ok": false,
+      "summary": "HELD_AS_DRAFT (14/16 gates; failed [1, 16]): 'Global Economy Faces AI Bubble Deflation A' via Key 2",
+      "apiKeySlotUsed": 2,
+      "eventId": "gh-202612261127",
+      "auditVerdict": "HELD_AS_DRAFT",
+      "customMetaDataSaved": false
     }
   ],
   "deliveredEventIds": [
@@ -1522,6 +1543,7 @@
     "gh-202612251938",
     "gh-202612252330",
     "gh-202612260339",
-    "gh-202612260749"
+    "gh-202612260749",
+    "gh-202612261127"
   ]
 }
