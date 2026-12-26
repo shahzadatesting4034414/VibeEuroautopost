@@ -57,7 +57,7 @@ STOP_WORDS = {
 
 
 def http_req(url, data=None, headers=None, form=False, method=None, timeout=75):
-    hdrs = {"User-Agent": "VibeEuroAutoPost/6.9"}
+    hdrs = {"User-Agent": "VibeEuroAutoPost/7.0"}
     if headers:
         hdrs.update(headers)
     body = None
@@ -199,6 +199,8 @@ def infer_topic_first_category(title, summary, ai_suggested, allowed):
         return next((c for c in allowed if "science" in c.lower()), "Science")
     if re.search(r"\b(economy|economic|eurozone|ecb|stock|stocks|nasdaq|s&p|s&p 500|stoxx|ftse|dax|cac 40|dow jones|index|indices|delisted|dropped from|equity|equities|share price|shares|bitcoin|crypto|cryptocurrency|ethereum|interest rate|federal reserve|inflation|gdp|mortgage|banking|bank|currency|forex|bond|dividend|earnings report|tariff|tariffs|tax|oil price|gas price|energy price|company|startup|merger|acquisition|ceo|layoffs|revenue|supply chain|retail|airline|airlines|market share|ipo|enterprise|trade deal|trade corridor|transport corridor|middle corridor|corridor|belt and road|rail freight|transit route|trade|business|finance|budget|funding|investment|employment|unemployment|wage|wages|housing|rent|pension|manufacturing|industry|debt|deficit|central bank)\b", txt):
         return next((c for c in allowed if "business" in c.lower() or "economy" in c.lower()), "Business & Economy")
+    if re.search(r"\b(video game|video games|gaming|game review|gaming review|console|ps5|xbox|nintendo|gta|grand theft auto|roguelike|roguelikes|steam|esports)\b", txt):
+        return next((c for c in allowed if c.lower() == "entertainment"), "Entertainment")
     if re.search(r"\b(ai|artificial intelligence|openai|chatgpt|gemini|claude|llm|nvidia|apple|iphone|android|google|microsoft|meta|cybersecurity|ransomware|hack|data breach|software|chip|semiconductor|robot|robotics|tesla|cloud computing|smartphone|laptop|browser|5g|6g|starlink|drone|drones|electric vehicle|battery|data center|privacy)\b", txt):
         return next((c for c in allowed if "tech" in c.lower() and "ai" in c.lower()), "Tech & AI")
     if re.search(r"\b(cricket|football|soccer|premier league|champions league|la liga|bundesliga|serie a|uefa|fifa|world cup|t20|odi|test match|tennis|wimbledon|us open|f1|formula 1|grand prix|nba|nfl|olympics|medal|athlete|coach|striker|goalkeeper|tournament|stadium|match report|penalty|transfer window|sports)\b", txt):
@@ -683,17 +685,18 @@ MANDATORY EDITORIAL & FORMATTING RULES:
 1. ENGLISH-ONLY SOURCE ATTRIBUTION: Transliterate non-English publisher names into English and keep acronyms uppercase ("BBC", "CNN", "AP", "AFP", "DW", "NATO", "ECB", "IMF", "EU", "UK", "US", "UN"). NEVER output Korean, Arabic, Chinese, Japanese, or Cyrillic characters anywhere. Credit "{src_publisher}" in the opening lead; do NOT write your own "Source: Originally reported by..." footer paragraph.
 2. STRICT 15-PART SEPARATION: Return BOTH "visibleContent" (9 visible post parts) and "hiddenSettings" (6 hidden SEO/metadata settings) plus "htmlContent", "keyHighlights", and "faqItems".
 3. TITLE LENGTH: strictly {t_range[0]}-{t_range[1]} characters, factual newsroom headline (Reuters/BBC style).
-4. DIRECT NEWS LEAD & NO AI CLICHES: First paragraph (2-3 crisp sentences) starts with Who, What, Where, When and names "{src_publisher}". FORBID "crucial intersection", "delicate balance", "testament", "pivotal", "tapestry", "landscape", "underscores", "delve", "ever-evolving", "complex challenge".
-5. Classify strictly into the SINGLE best label from {allowed_categories}. NEVER default non-tech stories to "Tech & AI".
+4. DIRECT NEWS LEAD & ZERO REPETITION: First paragraph (2-3 crisp sentences) starts with Who, What, Where, When and names "{src_publisher}". Do NOT repeat the lead sentence or publication date verbatim across every section, and do NOT add <h3> micro-callouts that merely echo the paragraph directly above them — every <h3> must add a distinct fact, quote, figure, or implication. FORBID "crucial intersection", "delicate balance", "testament", "pivotal", "tapestry", "landscape", "underscores", "delve", "ever-evolving", "complex challenge".
+5. Classify strictly into the SINGLE best label from {allowed_categories}. Video game or gaming review columns belong in "Entertainment" even if they mention AI. NEVER default non-tech stories to "Tech & AI".
 6. REQUIRED HTML STRUCTURE (ideal target {writer_target[0]}-{writer_target[1]} words; accepted range {wc_range[0]}-{wc_range[1]} words, NO <img>, NO <h1>, NO <script>, NO code fences, NO MathML/mrow>, NO fabricated HTML tables, short 3-4 line paragraphs):
    - Lead paragraph (3-4 crisp lines naming {src_publisher})
    - Quick Summary box: <div class="quick-summary" style="background:#F0FDF4;border-left:4px solid #0D7A5F;padding:14px 16px;border-radius:8px;margin:16px 0;"><strong>Quick Summary:</strong> [2-sentence summary]</div>
-   - 4 to 6 logical <h2> subheadings (with <h3> sub-points where helpful, 3 to 5 words max per <h2>). Plain text ONLY — NO emojis in any <h2> or <h3> heading.
-   - <h2>Key Takeaways</h2> with 4-6 factual bullet points
+   - 4 to 6 logical <h2> subheadings (with <h3> sub-points ONLY when adding new detail, 3 to 5 words max per <h2>). Plain text ONLY — NO emojis in any <h2> or <h3> heading.
+   - <h2>Key Takeaways</h2> with 4-6 distinct factual bullet points
    - <h2>Frequently Asked Questions</h2> with 3-4 relevant <h3> questions and direct <p> answers
 7. searchDescription: strictly {m_range[0]}-{m_range[1]} chars (NEVER exceed 150 chars).
-8. keyHighlights: 3 to 4 REAL factual highlights STRICTLY from the source text: [{{"title":"2-4 words","detail":"5-11 words"}}]. Preserve multipliers ("hundreds of thousands", "millions", "billion", "percent").
+8. keyHighlights: 3 to 4 COMPLETE factual sentences STRICTLY from the source text: [{{"title":"2-4 words","detail":"6-12 words complete phrase"}}]. Never stop mid-phrase on an adjective. Preserve multipliers ("hundreds of thousands", "millions", "billion", "percent").
 9. faqItems: 3 to 4 items: [{{"q":"...","a":"..."}}].
+10. contentLocation: primary city and country from the story (e.g. "Liverpool, UK", "London, UK", "Brussels, Belgium", or "Europe").
 
 Return ONLY raw JSON:
 {{
@@ -713,9 +716,10 @@ Return ONLY raw JSON:
     "slug": "clean-lowercase-hyphen-slug",
     "searchDescription": "{m_range[0]}-{m_range[1]} char SEO summary",
     "imageAltText": "descriptive alt text for 1200x630 cover",
+    "contentLocation": "City, Country",
     "publishedPktIso": "{now_pkt.strftime('%Y-%m-%dT%H:%M:%S+05:00')}"
   }},
-  "keyHighlights": [{{"title":"2-4 words","detail":"5-11 words"}}],
+  "keyHighlights": [{{"title":"2-4 words","detail":"6-12 words complete phrase"}}],
   "faqItems": [{{"q":"...","a":"..."}}],
   "htmlContent": "full formatted HTML article ({writer_target[0]}-{writer_target[1]} words target)"
 }}'''
@@ -866,6 +870,11 @@ DANGLING_HIGHLIGHT_WORDS = {
     "of", "in", "at", "to", "for", "across", "near", "over", "under", "about", "more", "than",
     "nearly", "up", "and", "or", "with", "by", "from", "the", "a", "an", "as", "after", "not", "per",
     "hundreds", "thousands", "millions", "billions", "dozens", "tens",
+    "creative", "established", "classic", "modern", "digital", "global", "major", "new", "old", "older",
+    "annual", "primary", "human", "automated", "generated", "artificial", "medical", "financial",
+    "economic", "national", "international", "european", "current", "recent", "former", "leading",
+    "popular", "important", "significant", "strong", "severe", "heavy", "potential", "public", "private",
+    "social", "technical", "political", "scientific", "growing", "rising", "falling", "their", "his", "her",
 }
 
 
@@ -883,7 +892,7 @@ def trim_words_clean(raw, max_words=5, max_chars=38):
         total = nxt
         idx += 1
     extra = 0
-    while extra < 3 and idx < len(words) and out:
+    while extra < 4 and idx < len(words) and out:
         last_low = out[-1].lower().rstrip(".,:;")
         next_low = words[idx].lower().rstrip(".,:;")
         completes_qty = (
@@ -891,10 +900,11 @@ def trim_words_clean(raw, max_words=5, max_chars=38):
             or (last_low == "of" and next_low in {"thousands", "millions", "billions", "hundreds", "people", "homes", "flights"})
             or (re.fullmatch(r"[\d,.]+", last_low) is not None and next_low in {"thousand", "million", "billion", "percent"})
         )
-        if not completes_qty:
+        finishes_phrase = (last_low in DANGLING_HIGHLIGHT_WORDS) and (total + 1 + len(words[idx]) <= max_chars + 28)
+        if not completes_qty and not finishes_phrase:
             break
         w = words[idx]
-        if total + 1 + len(w) > max_chars + 26:
+        if total + 1 + len(w) > max_chars + 28:
             break
         out.append(w)
         total += 1 + len(w)
@@ -1053,7 +1063,7 @@ def extract_real_highlights(article, body_html="", max_items=4):
         if len(points) >= max_items:
             return
         t = trim_words_clean(LEADING_EMOJI_RE.sub("", strip_non_latin(re.sub(r"<[^>]*>", " ", rt or ""))), 5, 42)
-        d = trim_words_clean(LEADING_EMOJI_RE.sub("", strip_non_latin(re.sub(r"<[^>]*>", " ", rd or ""))), 12, 86)
+        d = trim_words_clean(LEADING_EMOJI_RE.sub("", strip_non_latin(re.sub(r"<[^>]*>", " ", rd or ""))), 16, 118)
         if len(t) < 3 or _is_banned_highlight(t):
             return
         safe_d = "" if (_is_banned_highlight(d) or d.lower() == t.lower()) else d
@@ -1137,7 +1147,7 @@ def _is_live_url(url):
         return False
     for method in ("HEAD", "GET"):
         try:
-            req = urllib.request.Request(u, method=method, headers={"User-Agent": "VibeEuroAutoPost/6.9"})
+            req = urllib.request.Request(u, method=method, headers={"User-Agent": "VibeEuroAutoPost/7.0"})
             with urllib.request.urlopen(req, timeout=4) as resp:
                 return 200 <= getattr(resp, "status", 200) < 400
         except urllib.error.HTTPError as he:
@@ -1341,7 +1351,7 @@ def generate_and_upload_editorial_card(article, post_slug):
         headers = {
             "Authorization": f"Bearer {GITHUB_TOKEN}",
             "Accept": "application/vnd.github+json",
-            "User-Agent": "VibeEuroAutoPost/6.9",
+            "User-Agent": "VibeEuroAutoPost/7.0",
         }
         payload = {
             "message": f"chore(media): add editorial card {safe_slug}",
@@ -1507,21 +1517,112 @@ def record_lesson_learned(lessons_cfg, lesson_text):
         print("Warn: failed to save lessons_learned.json:", le, file=sys.stderr)
 
 
-def build_json_ld_schema(article, live_img_url=""):
+KNOWN_LOCATION_PATTERNS = [
+    (r"\bliverpool\b", "Liverpool, UK"),
+    (r"\blondon\b", "London, UK"),
+    (r"\bmanchester\b", "Manchester, UK"),
+    (r"\bbirmingham\b", "Birmingham, UK"),
+    (r"\bedinburgh\b", "Edinburgh, UK"),
+    (r"\bglasgow\b", "Glasgow, UK"),
+    (r"\bbelfast\b", "Belfast, UK"),
+    (r"\blake district\b", "Lake District, UK"),
+    (r"\bbrussels\b", "Brussels, Belgium"),
+    (r"\bparis\b", "Paris, France"),
+    (r"\bberlin\b", "Berlin, Germany"),
+    (r"\bmunich\b", "Munich, Germany"),
+    (r"\bfrankfurt\b", "Frankfurt, Germany"),
+    (r"\brome\b", "Rome, Italy"),
+    (r"\bmilan\b", "Milan, Italy"),
+    (r"\bmadrid\b", "Madrid, Spain"),
+    (r"\bbarcelona\b", "Barcelona, Spain"),
+    (r"\bdublin\b", "Dublin, Ireland"),
+    (r"\bamsterdam\b", "Amsterdam, Netherlands"),
+    (r"\bvienna\b", "Vienna, Austria"),
+    (r"\bwarsaw\b", "Warsaw, Poland"),
+    (r"\blisbon\b", "Lisbon, Portugal"),
+    (r"\bathens\b", "Athens, Greece"),
+    (r"\bzurich\b", "Zurich, Switzerland"),
+    (r"\bgeneva\b", "Geneva, Switzerland"),
+    (r"\bstockholm\b", "Stockholm, Sweden"),
+    (r"\boslo\b", "Oslo, Norway"),
+    (r"\bcopenhagen\b", "Copenhagen, Denmark"),
+    (r"\bhelsinki\b", "Helsinki, Finland"),
+    (r"\bkyiv\b", "Kyiv, Ukraine"),
+    (r"\bmoscow\b", "Moscow, Russia"),
+    (r"\bistanbul\b", "Istanbul, Turkey"),
+    (r"\bwashington\b", "Washington, US"),
+    (r"\bnew york\b", "New York, US"),
+    (r"\blos angeles\b", "Los Angeles, US"),
+    (r"\bsan francisco\b", "San Francisco, US"),
+    (r"\btokyo\b", "Tokyo, Japan"),
+    (r"\bbeijing\b", "Beijing, China"),
+    (r"\bseoul\b", "Seoul, South Korea"),
+    (r"\bislamabad\b", "Islamabad, Pakistan"),
+    (r"\bkarachi\b", "Karachi, Pakistan"),
+    (r"\blahore\b", "Lahore, Pakistan"),
+    (r"\bnew delhi\b", "New Delhi, India"),
+    (r"\bmumbai\b", "Mumbai, India"),
+    (r"\bdubai\b", "Dubai, UAE"),
+    (r"\bsydney\b", "Sydney, Australia"),
+    (r"\btoronto\b", "Toronto, Canada"),
+    (r"\b(?:united kingdom|britain|uk|england|scotland|wales)\b", "United Kingdom"),
+    (r"\b(?:united states|usa|u\.s\.)\b", "United States"),
+    (r"\bfrance\b", "France"),
+    (r"\bgermany\b", "Germany"),
+    (r"\bitaly\b", "Italy"),
+    (r"\bspain\b", "Spain"),
+    (r"\bukraine\b", "Ukraine"),
+    (r"\brussia\b", "Russia"),
+    (r"\bjapan\b", "Japan"),
+    (r"\bchina\b", "China"),
+    (r"\bpakistan\b", "Pakistan"),
+    (r"\bindia\b", "India"),
+    (r"\baustralia\b", "Australia"),
+    (r"\bcanada\b", "Canada"),
+    (r"\b(?:europe|european union|eu)\b", "Europe"),
+]
+
+
+def extract_content_location(article, source_text=""):
+    hid = article.get("hiddenSettings") if isinstance(article.get("hiddenSettings"), dict) else {}
+    explicit = str(article.get("contentLocation") or hid.get("contentLocation") or "").strip()
+    if explicit and len(explicit) <= 64 and not re.match(r"^(none|null|n/a|unknown)$", explicit, flags=re.I):
+        return explicit
+    sample = " ".join([
+        str(article.get("title") or ""),
+        str(article.get("searchDescription") or ""),
+        str(source_text or "")[:1200],
+        re.sub(r"<[^>]+>", " ", str(article.get("htmlContent") or "")[:1200]),
+    ]).lower()
+    for pat, label in KNOWN_LOCATION_PATTERNS:
+        if re.search(pat, sample):
+            return label
+    return "Europe"
+
+
+def build_json_ld_schema(article, live_img_url="", source_text=""):
     title = str(article.get("title") or "").strip()
     desc = trim_search_desc_150(article.get("searchDescription") or "")
     pub_iso = str(article.get("publishedPktIso") or datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5))).strftime("%Y-%m-%dT%H:%M:%S+05:00"))
-    graph = [{
+    schema = {
+        "@context": "https://schema.org",
         "@type": "NewsArticle",
         "headline": title[:110],
         "description": desc,
         "datePublished": pub_iso,
         "dateModified": pub_iso,
-        "author": {"@type": "Organization", "name": "VibeEuro Newsroom"},
-        "publisher": {"@type": "Organization", "name": "VibeEuro", "url": BLOG_URL},
-    }]
+        "author": {"@type": "Organization", "name": "Vibe Euro"},
+        "publisher": {"@type": "Organization", "name": "Vibe Euro", "url": BLOG_URL},
+    }
     if live_img_url:
-        graph[0]["image"] = [live_img_url]
+        schema["image"] = live_img_url
+    loc_name = extract_content_location(article, source_text=source_text)
+    if loc_name:
+        schema["contentLocation"] = {"@type": "Place", "name": loc_name}
+    return schema
+
+
+def build_faq_ld_schema(article):
     faqs = article.get("faqItems") or []
     faq_entities = []
     for fq in faqs[:4]:
@@ -1534,9 +1635,9 @@ def build_json_ld_schema(article, live_img_url=""):
                     "name": q,
                     "acceptedAnswer": {"@type": "Answer", "text": a},
                 })
-    if faq_entities:
-        graph.append({"@type": "FAQPage", "mainEntity": faq_entities})
-    return {"@context": "https://schema.org", "@graph": graph}
+    if not faq_entities:
+        return None
+    return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": faq_entities}
 
 
 def normalize_15_part_article(raw, src_url, src_publisher):
@@ -2152,9 +2253,48 @@ def extract_embedded_json_ld_desc(html_content):
                 desc = str(obj.get("description") or "").strip()
                 if desc:
                     return desc
+                for item in (obj.get("@graph") or []):
+                    if isinstance(item, dict) and str(item.get("description") or "").strip():
+                        return str(item["description"]).strip()
         except Exception:
             pass
     return ""
+
+
+def audit_live_published_post(live_url, delay_sec=10):
+    u = str(live_url or "").strip()
+    if not u.startswith("http"):
+        return False, "Live post URL missing"
+    if delay_sec > 0:
+        time.sleep(delay_sec)
+    try:
+        req = urllib.request.Request(u, headers={"User-Agent": "VibeEuroAudit/7.0"})
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            page_html = resp.read().decode("utf-8", errors="replace")
+    except Exception as e:
+        return False, f"Could not fetch live post after {delay_sec}s ({str(e)[:70]})"
+
+    meta_tag_desc = ""
+    for mm in re.finditer(r"<meta\b[^>]*>", page_html, flags=re.IGNORECASE):
+        tag = mm.group(0)
+        if re.search(r'name=["\']description["\']', tag, flags=re.IGNORECASE):
+            cm = re.search(r'content=["\']([^"\']*)["\']', tag, flags=re.IGNORECASE)
+            if cm:
+                cand_d = html.unescape(cm.group(1)).strip()
+                if cand_d and "discover trending news" not in cand_d.lower():
+                    meta_tag_desc = cand_d
+                    break
+
+    ld_desc = extract_embedded_json_ld_desc(page_html)
+    if 135 <= len(meta_tag_desc) <= 155:
+        return True, f"PASS — live <meta name='description'> verified ({len(meta_tag_desc)} chars)"
+    if 135 <= len(ld_desc) <= 155:
+        return True, f"PASS — embedded JSON-LD description verified ({len(ld_desc)} chars; Blogger API omitted customMetaData)"
+    if len(ld_desc) >= 100:
+        return True, f"PASS — embedded JSON-LD description verified ({len(ld_desc)} chars)"
+    if len(meta_tag_desc) >= 100:
+        return True, f"PASS — live <meta name='description'> verified ({len(meta_tag_desc)} chars)"
+    return False, f"Missing post meta description (meta={len(meta_tag_desc)} chars, jsonLd={len(ld_desc)} chars)"
 
 
 def post_blogger_live(blog_id, access_token, article, final_html, force_draft=False):
@@ -2176,6 +2316,7 @@ def post_blogger_live(blog_id, access_token, article, final_html, force_draft=Fa
     url = f"https://www.googleapis.com/blogger/v3/blogs/{blog_id}/posts/?isDraft={draft_flag}"
     headers = {"Authorization": f"Bearer {access_token}"}
     stripped_on_post = False
+    # Step 1: Publish via posts.insert
     try:
         posted = json.loads(http_req(url, data=payload, headers=headers))
     except RuntimeError as e:
@@ -2196,28 +2337,28 @@ def post_blogger_live(blog_id, access_token, article, final_html, force_draft=Fa
     if returned_meta and not stripped_on_post:
         return posted, True, f"Saved ({len(returned_meta)} chars)"
 
-    # Best-effort single PATCH retry if Blogger omitted customMetaData on POST.
+    # Step 2: Wait 4 seconds, then send delayed posts.patch with customMetaData.
     post_id = str(posted.get("id") or "").strip()
     patch_note = ""
     if post_id:
+        time.sleep(4)
         patch_url = f"https://www.googleapis.com/blogger/v3/blogs/{blog_id}/posts/{post_id}"
         try:
             patched = json.loads(http_req(patch_url, data={"customMetaData": search_desc}, headers=headers, method="PATCH"))
             ret_after = str(patched.get("customMetaData") or "").strip()
             if ret_after:
                 posted["customMetaData"] = ret_after
-                return posted, True, f"Saved via PATCH retry ({len(ret_after)} chars)"
-            patch_note = "Blogger API v3 omits customMetaData"
+                return posted, True, f"Saved via 4s delayed PATCH ({len(ret_after)} chars)"
+            patch_note = "Blogger API v3 omits customMetaData after 4s PATCH"
         except Exception as pe:
-            patch_note = f"Blogger API v3 rejected customMetaData ({str(pe)[:70]})"
+            patch_note = f"Blogger API v3 rejected 4s PATCH ({str(pe)[:70]})"
 
-    # Google Blogger API v3 does not map customMetaData to Blogger's UI Search Description box
-    # and often returns empty even when Search Description is enabled. Verify the real
-    # SEO-indexed JSON-LD NewsArticle.description embedded in final_html instead.
+    # Google Blogger API v3 does not map customMetaData to Blogger's UI Search Description box.
+    # Verify the real SEO-indexed JSON-LD NewsArticle.description embedded in final_html.
     json_ld_desc = extract_embedded_json_ld_desc(final_html)
     if len(json_ld_desc) >= 100:
         reason = patch_note or "Blogger API v3 omits customMetaData"
-        return posted, True, f"Embedded SEO JSON-LD verified ({len(json_ld_desc)} chars; {reason})"
+        return posted, True, f"PASS — Embedded SEO JSON-LD verified ({len(json_ld_desc)} chars; {reason})"
 
     return posted, False, f"Both Blogger customMetaData and embedded JSON-LD description are missing/short ({len(json_ld_desc)} chars)."
 
@@ -2382,9 +2523,13 @@ def main():
             if not c_url:
                 c_url, c_meta = generate_and_upload_editorial_card(cur_article, cur_article.get("customPermalink") or cur_article.get("title", ""))
             html_out = assemble_live_html(cur_article.get("htmlContent", ""), cur_article, recent_links, featured_img_url=c_url)
-            schema_obj = _normalize_json_ld_acronyms(build_json_ld_schema(cur_article, live_img_url=c_url))
+            schema_obj = _normalize_json_ld_acronyms(build_json_ld_schema(cur_article, live_img_url=c_url, source_text=source_text))
             cur_article["hiddenSettings"]["jsonLdSchema"] = schema_obj
-            html_out += f'\n<script type="application/ld+json">{json.dumps(schema_obj, ensure_ascii=False)}</script>'
+            html_out += f'\n<script type="application/ld+json">{json.dumps(schema_obj, ensure_ascii=False, separators=(",", ":"))}</script>'
+            faq_schema = build_faq_ld_schema(cur_article)
+            if faq_schema:
+                faq_norm = _normalize_json_ld_acronyms(faq_schema)
+                html_out += f'\n<script type="application/ld+json">{json.dumps(faq_norm, ensure_ascii=False, separators=(",", ":"))}</script>'
             return c_url, c_meta, html_out
 
         env_img_url = (article.get("featuredImageUrl") or article.get("imageUrl") or os.environ.get("FEATURED_IMAGE_URL", "")).strip()
@@ -2534,6 +2679,15 @@ def main():
         hold_as_draft = (not all_passed) or PUBLISH_AS_DRAFT
 
         posted, meta_saved_ok, meta_note = post_blogger_live(blog_id, access_token, article, final_html, force_draft=hold_as_draft)
+        live_url = posted.get("url", "")
+        if not hold_as_draft and live_url:
+            live_ok, live_note = audit_live_published_post(live_url, delay_sec=10)
+            if live_ok:
+                meta_saved_ok = True
+                meta_note = live_note
+            elif not meta_saved_ok:
+                meta_note = f"{meta_note} | {live_note}"
+
         if hold_as_draft:
             final_verdict = "HELD_AS_DRAFT"
         elif not meta_saved_ok:
@@ -2550,7 +2704,6 @@ def main():
             print("Warn: spam comment scan skipped:", sp_err, file=sys.stderr)
 
         pub_iso = posted.get("published") or run_iso
-        live_url = posted.get("url", "")
         post_title = article.get("title", "")
         post_cat = article.get("primaryCategory", "")
 
