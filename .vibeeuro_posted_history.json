@@ -1126,6 +1126,18 @@
       "apiKeySlotUsed": 2,
       "auditVerdict": "LIVE_META_MISSING",
       "customMetaDataSaved": false
+    },
+    {
+      "postId": "3604076773821850698",
+      "title": "German Dubbing Actors Clash Over Netflix AI Contracts",
+      "category": "Tech & AI",
+      "url": "https://vibeeuro.blogspot.com/",
+      "publishedIso": "2026-12-26T08:39:40+05:00",
+      "createdAt": "2026-12-26T08:39:40+05:00",
+      "status": "Draft",
+      "apiKeySlotUsed": 2,
+      "auditVerdict": "HELD_AS_DRAFT",
+      "customMetaDataSaved": false
     }
   ],
   "runs": [
@@ -1434,6 +1446,15 @@
       "eventId": "gh-202612252330",
       "auditVerdict": "LIVE_META_MISSING",
       "customMetaDataSaved": false
+    },
+    {
+      "runAtIso": "2026-12-26T08:39:40+05:00",
+      "ok": false,
+      "summary": "HELD_AS_DRAFT (15/16 gates; failed [1]): 'German Dubbing Actors Clash Over Netflix A' via Key 2",
+      "apiKeySlotUsed": 2,
+      "eventId": "gh-202612260339",
+      "auditVerdict": "HELD_AS_DRAFT",
+      "customMetaDataSaved": false
     }
   ],
   "deliveredEventIds": [
@@ -1478,6 +1499,7 @@
     "gh-202612251136",
     "gh-202612251537",
     "gh-202612251938",
-    "gh-202612252330"
+    "gh-202612252330",
+    "gh-202612260339"
   ]
 }

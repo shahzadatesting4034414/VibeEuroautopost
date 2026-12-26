@@ -1,0 +1,163 @@
+{
+  "reportId": "audit-2026-12-26-german-dubbing-actors-netflix-ai-contracts",
+  "postTitle": "German Dubbing Actors Clash Over Netflix AI Contracts",
+  "slug": "german-dubbing-actors-netflix-ai-contracts",
+  "category": "Tech & AI",
+  "createdAtPkt": "Dec 26, 2026 • 08:39 AM PKT",
+  "finalVerdict": "HELD_AS_DRAFT",
+  "customMetaDataSaved": false,
+  "customMetaDataNote": "Both Blogger customMetaData and embedded JSON-LD description are missing/short (0 chars).",
+  "retriesUsed": 2,
+  "wordCount": 703,
+  "metaLength": 137,
+  "coverDimensions": "1200x630",
+  "coverSizeKb": 65,
+  "liveUrl": "https://vibeeuro.blogspot.com/",
+  "apiKeySlotUsed": 2,
+  "gates": [
+    {
+      "id": 1,
+      "name": "Word Count (750-1500)",
+      "zeroToken": true,
+      "passed": false,
+      "detail": "703 words"
+    },
+    {
+      "id": 2,
+      "name": "Title Length (45-68)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "53 chars"
+    },
+    {
+      "id": 3,
+      "name": "Short Paragraphs (<=4 lines)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "0 oversized paragraph(s)"
+    },
+    {
+      "id": 4,
+      "name": "Clean HTML & H2/H3 Structure",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "H2=True, div=23/23, img=1, hEmoji=0, bad=False"
+    },
+    {
+      "id": 5,
+      "name": "Internal Links HTTP 200",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "2 checked, 0 broken"
+    },
+    {
+      "id": 6,
+      "name": "Cover Spec (1200x630, <=250KB)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "1200x630, 65KB"
+    },
+    {
+      "id": 7,
+      "name": "Live Cover URL HTTP 200",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "id": 8,
+      "name": "Category Whitelist Match",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Tech & AI"
+    },
+    {
+      "id": 9,
+      "name": "Meta Description (135-150)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "137 chars"
+    },
+    {
+      "id": 10,
+      "name": "Clean Slug & Alt Text",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "slug='german-dubbing-actors-netflix-ai-con', alt=53c"
+    },
+    {
+      "id": 11,
+      "name": "Duplicate Ledger Check",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Unique"
+    },
+    {
+      "id": 12,
+      "name": "Anti-Error & Script Leak Check",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Clean"
+    },
+    {
+      "id": 13,
+      "name": "Factual Consistency (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Verified"
+    },
+    {
+      "id": 14,
+      "name": "Tone & AdSense Policy (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Compliant"
+    },
+    {
+      "id": 15,
+      "name": "Depth & Originality (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Substantial"
+    },
+    {
+      "id": 16,
+      "name": "Cover Vision Check (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "The attached 1200x630 cover image exhibits clear text layout, readable fonts, proper contrast, and correct VibeEuro bran"
+    }
+  ],
+  "reviewers": [
+    {
+      "role": "Editorial & Fact Reviewer",
+      "verdict": "FLAGGED",
+      "summary": "All facts, figures, and names align strictly with the source material and Reuters/BBC style guidelines.",
+      "notes": [
+        "Gate 1: Word Count (750-1500) (703 words)"
+      ]
+    },
+    {
+      "role": "Visual & Branding Reviewer",
+      "verdict": "PASS",
+      "summary": "The attached 1200x630 cover image exhibits clear text layout, readable fonts, proper contrast, and correct VibeEuro branding.",
+      "notes": []
+    },
+    {
+      "role": "Technical & SEO Reviewer",
+      "verdict": "FLAGGED",
+      "summary": "Meta 137/150 chars (Both Blogger customMetaData and embedded JSON-LD description are missing/short (0 chars).), slug 'german-dubbing-actors-netflix-ai-contracts', category 'Tech & AI', HTML & link checks completed.",
+      "notes": [
+        "Blogger customMetaData NOT saved: Both Blogger customMetaData and embedded JSON-LD description are missing/short (0 chars)."
+      ]
+    },
+    {
+      "role": "Chief Compliance & AdSense Policy Auditor",
+      "verdict": "HELD_AS_DRAFT",
+      "summary": "Passed 15/16 verification gates after 2/2 targeted retries. Held safely as Draft for review — not reported as OK.",
+      "notes": [
+        "Search Description missing on Blogger: Both Blogger customMetaData and embedded JSON-LD description are missing/short (0 chars)."
+      ]
+    }
+  ]
+}
