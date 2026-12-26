@@ -1,0 +1,161 @@
+{
+  "reportId": "audit-2026-12-27-everton-slump-deepens-after-sunderland-loss",
+  "postTitle": "Everton Slump Deepens After Sunderland Loss: Key Details",
+  "slug": "everton-slump-deepens-after-sunderland-loss",
+  "category": "Sports",
+  "createdAtPkt": "Dec 27, 2026 • 12:30 AM PKT",
+  "finalVerdict": "LIVE_META_MISSING",
+  "customMetaDataSaved": false,
+  "customMetaDataNote": "Both Blogger customMetaData and embedded JSON-LD description are missing/short (0 chars).",
+  "retriesUsed": 0,
+  "wordCount": 791,
+  "metaLength": 145,
+  "coverDimensions": "1200x630",
+  "coverSizeKb": 61,
+  "liveUrl": "https://vibeeuro.blogspot.com/2026/12/everton-slump-deepens-after-sunderland.html",
+  "apiKeySlotUsed": 2,
+  "gates": [
+    {
+      "id": 1,
+      "name": "Word Count (750-1500)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "791 words"
+    },
+    {
+      "id": 2,
+      "name": "Title Length (45-68)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "56 chars"
+    },
+    {
+      "id": 3,
+      "name": "Short Paragraphs (<=4 lines)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "0 oversized paragraph(s)"
+    },
+    {
+      "id": 4,
+      "name": "Clean HTML & H2/H3 Structure",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "H2=True, div=26/26, img=1, hEmoji=0, bad=False"
+    },
+    {
+      "id": 5,
+      "name": "Internal Links HTTP 200",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "2 checked, 0 broken"
+    },
+    {
+      "id": 6,
+      "name": "Cover Spec (1200x630, <=250KB)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "1200x630, 61KB"
+    },
+    {
+      "id": 7,
+      "name": "Live Cover URL HTTP 200",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "id": 8,
+      "name": "Category Whitelist Match",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Sports"
+    },
+    {
+      "id": 9,
+      "name": "Meta Description (135-150)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "145 chars"
+    },
+    {
+      "id": 10,
+      "name": "Clean Slug & Alt Text",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "slug='everton-slump-deepens-after-sunderla', alt=64c"
+    },
+    {
+      "id": 11,
+      "name": "Duplicate Ledger Check",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Unique"
+    },
+    {
+      "id": 12,
+      "name": "Anti-Error & Script Leak Check",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Clean"
+    },
+    {
+      "id": 13,
+      "name": "Factual Consistency (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Verified"
+    },
+    {
+      "id": 14,
+      "name": "Tone & AdSense Policy (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Compliant"
+    },
+    {
+      "id": 15,
+      "name": "Depth & Originality (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Substantial"
+    },
+    {
+      "id": 16,
+      "name": "Cover Vision Check (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "The 1200x630 cover image exhibits clear branding, legible high-contrast text, proper alignment without clipping, and cor"
+    }
+  ],
+  "reviewers": [
+    {
+      "role": "Editorial & Fact Reviewer",
+      "verdict": "PASS",
+      "summary": "All facts, dates, figures, and quotes accurately reflect the provided source text. Tone adheres to strict Reuters/BBC journalistic standards.",
+      "notes": []
+    },
+    {
+      "role": "Visual & Branding Reviewer",
+      "verdict": "PASS",
+      "summary": "The 1200x630 cover image exhibits clear branding, legible high-contrast text, proper alignment without clipping, and correct date/time stamps.",
+      "notes": []
+    },
+    {
+      "role": "Technical & SEO Reviewer",
+      "verdict": "FLAGGED",
+      "summary": "Meta 145/150 chars (Both Blogger customMetaData and embedded JSON-LD description are missing/short (0 chars).), slug 'everton-slump-deepens-after-sunderland-loss', category 'Sports', HTML & link checks completed.",
+      "notes": [
+        "Blogger customMetaData NOT saved: Both Blogger customMetaData and embedded JSON-LD description are missing/short (0 chars)."
+      ]
+    },
+    {
+      "role": "Chief Compliance & AdSense Policy Auditor",
+      "verdict": "LIVE_META_MISSING",
+      "summary": "Passed 16/16 verification gates after 0/2 targeted retries. Published live, but both Blogger Search Description and embedded JSON-LD description were missing.",
+      "notes": [
+        "Search Description missing on Blogger: Both Blogger customMetaData and embedded JSON-LD description are missing/short (0 chars)."
+      ]
+    }
+  ]
+}

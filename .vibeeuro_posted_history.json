@@ -1174,6 +1174,18 @@
       "apiKeySlotUsed": 2,
       "auditVerdict": "LIVE_META_MISSING",
       "customMetaDataSaved": false
+    },
+    {
+      "postId": "4671504454423683865",
+      "title": "Everton Slump Deepens After Sunderland Loss: Key Details",
+      "category": "Sports",
+      "url": "https://vibeeuro.blogspot.com/2026/12/everton-slump-deepens-after-sunderland.html",
+      "publishedIso": "2026-12-27T00:31:15+05:00",
+      "createdAt": "2026-12-27T00:31:15+05:00",
+      "status": "Published",
+      "apiKeySlotUsed": 2,
+      "auditVerdict": "LIVE_META_MISSING",
+      "customMetaDataSaved": false
     }
   ],
   "runs": [
@@ -1518,6 +1530,15 @@
       "eventId": "gh-202612261528",
       "auditVerdict": "LIVE_META_MISSING",
       "customMetaDataSaved": false
+    },
+    {
+      "runAtIso": "2026-12-27T00:31:15+05:00",
+      "ok": false,
+      "summary": "LIVE_META_MISSING (16/16 gates; Both Blogger customMetaData and embedded JSON-LD description): 'Everton Slump Deepens After Sunderla' via Key 2",
+      "apiKeySlotUsed": 2,
+      "eventId": "gh-202612261930",
+      "auditVerdict": "LIVE_META_MISSING",
+      "customMetaDataSaved": false
     }
   ],
   "deliveredEventIds": [
@@ -1566,6 +1587,7 @@
     "gh-202612260339",
     "gh-202612260749",
     "gh-202612261127",
-    "gh-202612261528"
+    "gh-202612261528",
+    "gh-202612261930"
   ]
 }
