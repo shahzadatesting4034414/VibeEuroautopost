@@ -1,0 +1,19 @@
+{
+  "backupDateUtc": "2026-12-27",
+  "createdAtIso": "2026-12-27T03:46:43Z",
+  "blogUrl": "https://vibeeuro.blogspot.com",
+  "retentionDays": 60,
+  "cutoffDate": "2026-10-28",
+  "filesBackedUp": [
+    ".vibeeuro_posted_history.json",
+    ".vibeeuro_schedule.json",
+    ".vibeeuro_audit_schedule.json",
+    "config/lessons_learned.json",
+    "config/models_config.json",
+    "config/sites_config.json",
+    "blogger_posts_index.json"
+  ],
+  "bloggerPostsExported": 16,
+  "prunedBackupDirs": 0,
+  "prunedReportFiles": 0
+}

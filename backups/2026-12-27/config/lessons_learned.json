@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "maxLessons": 15,
+  "lessons": [
+    "Avoid Gate 1 (Word Count (750-1500)): 701 words",
+    "Avoid Gate 1 (Word Count (750-1500)): 723 words",
+    "Avoid Gate 1 (Word Count (750-1500)): 714 words",
+    "Avoid Gate 1 (Word Count (750-1500)): 673 words",
+    "Avoid Gate 1 (Word Count (750-1500)): 668 words",
+    "Avoid Gate 1 (Word Count (750-1500)): 703 words",
+    "Avoid Gate 1 (Word Count (750-1500)): 624 words",
+    "Ensure cover image card layouts dynamically scale long headline titles or shorten the display text to prevent horizontal clipping.",
+    "Always ensure text containers in cover images have sufficient padding and font scaling to prevent title truncation.",
+    "Always ensure long headlines wrap cleanly or use scaled font sizes to prevent truncation inside image generation templates.",
+    "Avoid Gate 1 (Word Count (750-1500)): 528 words",
+    "Avoid Gate 1 (Word Count (750-1500)): 622 words",
+    "Avoid Gate 1 (Word Count (750-1500)): 739 words",
+    "Avoid Gate 1 (Word Count (750-1500)): 470 words",
+    "Avoid Gate 1 (Word Count (750-1500)): 658 words"
+  ]
+}
