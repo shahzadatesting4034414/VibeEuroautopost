@@ -1234,16 +1234,21 @@
       "apiKeySlotUsed": 2,
       "auditVerdict": "HELD_AS_DRAFT",
       "customMetaDataSaved": true
+    },
+    {
+      "postId": "4714683332154832084",
+      "title": "Critics Call for Laziness to Counteract AI Industry Expansion",
+      "category": "Business & Economy",
+      "url": "https://vibeeuro.blogspot.com/",
+      "publishedIso": "2026-12-27T20:28:32+05:00",
+      "createdAt": "2026-12-27T20:28:32+05:00",
+      "status": "Draft",
+      "apiKeySlotUsed": 2,
+      "auditVerdict": "HELD_AS_DRAFT",
+      "customMetaDataSaved": true
     }
   ],
   "runs": [
-    {
-      "runAtIso": "2026-12-19T04:30:29Z",
-      "ok": false,
-      "summary": "All 4 Gemini Keys Exhausted/Failed — Key 1: HTTP 401/403 Auth | Key 2: HTTP 401/403 Auth | Key 3: HTTP 401/403 Auth | Key 4: HTTP 401/403 Auth",
-      "apiKeySlotUsed": 0,
-      "eventId": "gh-202612190430"
-    },
     {
       "runAtIso": "2026-12-19T08:31:37Z",
       "ok": false,
@@ -1616,6 +1621,15 @@
       "eventId": "gh-202612271134",
       "auditVerdict": "HELD_AS_DRAFT",
       "customMetaDataSaved": true
+    },
+    {
+      "runAtIso": "2026-12-27T20:28:32+05:00",
+      "ok": false,
+      "summary": "HELD_AS_DRAFT (15/16 gates; failed [1]): 'Critics Call for Laziness to Counteract AI' via Key 2",
+      "apiKeySlotUsed": 2,
+      "eventId": "gh-202612271528",
+      "auditVerdict": "HELD_AS_DRAFT",
+      "customMetaDataSaved": true
     }
   ],
   "deliveredEventIds": [
@@ -1669,6 +1683,7 @@
     "gh-202612262326",
     "gh-202612270344",
     "gh-202612270748",
-    "gh-202612271134"
+    "gh-202612271134",
+    "gh-202612271528"
   ]
 }
