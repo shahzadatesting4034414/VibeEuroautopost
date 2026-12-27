@@ -57,7 +57,7 @@ STOP_WORDS = {
 
 
 def http_req(url, data=None, headers=None, form=False, method=None, timeout=75):
-    hdrs = {"User-Agent": "VibeEuroAutoPost/7.1"}
+    hdrs = {"User-Agent": "VibeEuroAutoPost/7.2"}
     if headers:
         hdrs.update(headers)
     body = None
@@ -191,6 +191,10 @@ def clean_headline_fillers(title):
 
 def infer_topic_first_category(title, summary, ai_suggested, allowed):
     txt = f"{title} {summary}".lower()
+    if re.search(r"\b(bbc sport|football quiz|sports quiz|soccer quiz|cricket quiz|cricket|football|soccer|premier league|champions league|la liga|bundesliga|serie a|uefa|fifa|world cup|t20|odi|test match|tennis|wimbledon|us open|f1|formula 1|grand prix|nba|nfl|olympics|medal|athlete|coach|striker|goalkeeper|tournament|stadium|match report|penalty|transfer window|sports)\b", txt):
+        return next((c for c in allowed if c.lower() == "sports"), "Sports")
+    if re.search(r"\b(video game|video games|gaming|game review|gaming review|console|ps5|xbox|nintendo|gta|grand theft auto|roguelike|roguelikes|steam|esports)\b", txt):
+        return next((c for c in allowed if c.lower() == "entertainment"), "Entertainment")
     if re.search(r"\b(mobile app|mobile apps|android app|ios app|play store|app store|whatsapp|telegram|tiktok|instagram|apk|smartphone app|iphone app)\b", txt):
         return next((c for c in allowed if "tech" in c.lower() and "ai" in c.lower()), "Tech & AI")
     if re.search(r"\b(health|medical|doctor|hospital|disease|vaccine|virus|outbreak|nutrition|diet|fitness|workout|sleep|mental health|therapy|skincare|skin|hair|remedy|unani|herbal|vitamin|symptom|fda|who|wellness|diabetes|blood pressure|cancer|clinical trial|public health|surgery|medicine|patient|patients|clinic|pharmacist|drug|drugs|obesity|flu|measles|epidemic)\b", txt):
@@ -199,12 +203,8 @@ def infer_topic_first_category(title, summary, ai_suggested, allowed):
         return next((c for c in allowed if "science" in c.lower()), "Science")
     if re.search(r"\b(economy|economic|eurozone|ecb|stock|stocks|nasdaq|s&p|s&p 500|stoxx|ftse|dax|cac 40|dow jones|index|indices|delisted|dropped from|equity|equities|share price|shares|bitcoin|crypto|cryptocurrency|ethereum|interest rate|federal reserve|inflation|gdp|mortgage|banking|bank|currency|forex|bond|dividend|earnings report|tariff|tariffs|tax|oil price|gas price|energy price|company|startup|merger|acquisition|ceo|layoffs|revenue|supply chain|retail|airline|airlines|market share|ipo|enterprise|trade deal|trade corridor|transport corridor|middle corridor|corridor|belt and road|rail freight|transit route|trade|business|finance|budget|funding|investment|employment|unemployment|wage|wages|housing|rent|pension|manufacturing|industry|debt|deficit|central bank)\b", txt):
         return next((c for c in allowed if "business" in c.lower() or "economy" in c.lower()), "Business & Economy")
-    if re.search(r"\b(video game|video games|gaming|game review|gaming review|console|ps5|xbox|nintendo|gta|grand theft auto|roguelike|roguelikes|steam|esports)\b", txt):
-        return next((c for c in allowed if c.lower() == "entertainment"), "Entertainment")
     if re.search(r"\b(ai|artificial intelligence|openai|chatgpt|gemini|claude|llm|nvidia|apple|iphone|android|google|microsoft|meta|cybersecurity|ransomware|hack|data breach|software|chip|semiconductor|robot|robotics|tesla|cloud computing|smartphone|laptop|browser|5g|6g|starlink|drone|drones|electric vehicle|battery|data center|privacy)\b", txt):
         return next((c for c in allowed if "tech" in c.lower() and "ai" in c.lower()), "Tech & AI")
-    if re.search(r"\b(cricket|football|soccer|premier league|champions league|la liga|bundesliga|serie a|uefa|fifa|world cup|t20|odi|test match|tennis|wimbledon|us open|f1|formula 1|grand prix|nba|nfl|olympics|medal|athlete|coach|striker|goalkeeper|tournament|stadium|match report|penalty|transfer window|sports)\b", txt):
-        return next((c for c in allowed if c.lower() == "sports"), "Sports")
     if re.search(r"\b(winter storm|snowstorm|blizzard|tornado|heatwave|severe weather|extreme weather|power outage|power outages|storm|storms|hurricane|cyclone|typhoon|flood|floods|flooding|earthquake|landslide|drought)\b", txt):
         return next((c for c in allowed if "world" in c.lower()), "World & Europe")
     if re.search(r"\b(movie|film|cinema|box office|netflix|disney|hbo|streaming|series|tv show|actor|actress|director|celebrity|music|album|song|concert|tour|festival|oscar|grammy|emmy|bafta|lego|gaming|video game|ps5|xbox|nintendo|gta|trailer|hollywood|bollywood|entertainment|culture|heritage|museum|theatre|theater|opera|fashion|podcast)\b", txt):
@@ -683,7 +683,7 @@ MANDATORY EDITORIAL & FORMATTING RULES:
 1. ENGLISH-ONLY SOURCE ATTRIBUTION & TITLE-BODY MATCH: Transliterate non-English words and publisher names into proper English and keep acronyms uppercase ("BBC", "CNN", "AP", "AFP", "DW", "NATO", "ECB", "IMF", "EU", "UK", "US", "UN"). NEVER output Korean, Arabic, Chinese, Japanese, or Cyrillic characters anywhere. Every claim promised in the title must be answered inside the article body — if details are missing, adjust the title to match the body. Credit "{src_publisher}" in the opening lead; do NOT write your own "Source: Originally reported by..." footer paragraph.
 2. STRICT 15-PART SEPARATION: Return BOTH "visibleContent" (9 visible post parts) and "hiddenSettings" (6 hidden SEO/metadata settings) plus "htmlContent", "keyHighlights", and "faqItems".
 3. TITLE LENGTH: strictly {t_range[0]}-{t_range[1]} characters, factual newsroom headline (Reuters/BBC style).
-4. DIRECT NEWS LEAD & ZERO REPETITION: First paragraph (exactly 2 punchy sentences) starts with Who, What, Where, When and names "{src_publisher}". Use simple, natural international journalism English (consistent US or UK spelling). Do NOT repeat the lead sentence, figures, or publication date across multiple headings, and do NOT force two filler <h3> subheadings under every <h2> — keep <h3> subheadings ONLY where genuinely needed for distinct facts. FORBID "crucial intersection", "delicate balance", "testament", "pivotal", "tapestry", "landscape", "underscores", "delve", "ever-evolving", "complex challenge".
+4. DIRECT NEWS LEAD & ZERO REPETITION: First paragraph (exactly 2 punchy sentences) starts with Who, What, Where, When and names "{src_publisher}". Use simple, natural international journalism English (consistent US or UK spelling). Strictly follow Google AdSense brand safety: soften explicit sexual, adult, or illegal-drug wording (e.g. avoid "Sex, drugs", "nude", "porn") into neutral journalistic terms without losing facts. Do NOT repeat the lead sentence, figures, or publication date across multiple headings, and do NOT force two filler <h3> subheadings under every <h2> — keep <h3> subheadings ONLY where genuinely needed for distinct facts. FORBID "crucial intersection", "delicate balance", "testament", "pivotal", "tapestry", "landscape", "underscores", "delve", "ever-evolving", "complex challenge".
 5. Classify strictly into the SINGLE best label from {allowed_categories}. Video game or gaming review columns belong in "Entertainment" even if they mention AI. NEVER default non-tech stories to "Tech & AI".
 6. REQUIRED HTML STRUCTURE (ideal target {writer_target[0]}-{writer_target[1]} words; accepted range {wc_range[0]}-{wc_range[1]} words, NO <img>, NO <h1>, NO <script>, NO Table of Contents, NO inline citation numbers like [0.1.1], NO code fences, NO MathML/mrow>, NO fabricated HTML tables, short 3-4 line paragraphs):
    - Punchy 2-sentence lead paragraph naming {src_publisher}
@@ -1107,47 +1107,13 @@ def extract_real_highlights(article, body_html="", max_items=4):
     return points
 
 
-def build_animated_card_html(article, body_html=""):
-    cat = html.escape(strip_non_latin((article.get("primaryCategory") or "World & Europe").upper()))
-    points = extract_real_highlights(article, body_html, max_items=4)
-    if not points:
-        return ""
-    icons = [
-        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6EE7B7" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/></svg>',
-        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6EE7B7" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
-        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6EE7B7" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
-    ]
-    tile_parts = []
-    for i, (t, sub) in enumerate(points):
-        sub_div = f'<div class="ve-t-sub">{sub}</div>' if sub else ""
-        tile_parts.append(
-            f'<div class="ve-tile"><div class="ve-icon">{icons[i % len(icons)]}</div><div><div class="ve-t-title">{t}</div>{sub_div}</div></div>'
-        )
-    tiles_html = "\n".join(tile_parts)
-    return (
-        '<style>@keyframes veFloatCard{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}'
-        '@keyframes veGlowBorder{0%,100%{box-shadow:0 12px 28px rgba(6,28,23,.28),0 0 16px rgba(110,231,183,.16)}'
-        '50%{box-shadow:0 16px 34px rgba(6,28,23,.36),0 0 26px rgba(110,231,183,.34)}}'
-        '.ve-anim-wrap{margin:22px 0;border-radius:18px;background:linear-gradient(135deg,#071E19 0%,#0E352C 100%);border:1px solid rgba(110,231,183,.38);padding:18px;color:#fff;animation:veGlowBorder 4.5s ease-in-out infinite}'
-        '.ve-anim-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}'
-        '.ve-badge{background:#7FFFD4;color:#05281F;font-size:11px;font-weight:800;padding:4px 11px;border-radius:999px}'
-        '.ve-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:10px}'
-        '.ve-tile{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border:1px solid rgba(110,231,183,.24);border-radius:12px;padding:11px 12px;animation:veFloatCard 5s ease-in-out infinite}'
-        '.ve-icon{width:38px;height:38px;min-width:38px;border-radius:999px;background:rgba(110,231,183,.14);border:1px solid rgba(110,231,183,.48);display:flex;align-items:center;justify-content:center}'
-        '.ve-t-title{font-size:13.5px;font-weight:700;color:#fff}.ve-t-sub{font-size:11.5px;color:#CBD5E1;margin-top:2px}'
-        '</style>'
-        f'<div class="ve-anim-wrap"><div class="ve-anim-head"><span class="ve-badge">{cat} • KEY FACTS</span><span style="font-size:12px;color:#A7F3D0;font-weight:700;">Article Summary</span></div>'
-        f'<div class="ve-grid">{tiles_html}</div></div>'
-    )
-
-
 def _is_live_url(url):
     u = (url or "").strip()
     if not u.startswith("http") or "blogger.com/blog/post/edit" in u.lower():
         return False
     for method in ("HEAD", "GET"):
         try:
-            req = urllib.request.Request(u, method=method, headers={"User-Agent": "VibeEuroAutoPost/7.1"})
+            req = urllib.request.Request(u, method=method, headers={"User-Agent": "VibeEuroAutoPost/7.2"})
             with urllib.request.urlopen(req, timeout=4) as resp:
                 return 200 <= getattr(resp, "status", 200) < 400
         except urllib.error.HTTPError as he:
@@ -1351,7 +1317,7 @@ def generate_and_upload_editorial_card(article, post_slug):
         headers = {
             "Authorization": f"Bearer {GITHUB_TOKEN}",
             "Accept": "application/vnd.github+json",
-            "User-Agent": "VibeEuroAutoPost/7.1",
+            "User-Agent": "VibeEuroAutoPost/7.2",
         }
         payload = {
             "message": f"chore(media): add editorial card {safe_slug}",
@@ -1741,6 +1707,35 @@ def _check_http_200(url, timeout=8):
             return False, str(ge)[:60]
 
 
+def sanitize_adsense_language(text):
+    if not text:
+        return ""
+    s = str(text)
+    rules = [
+        (re.compile(r"\bsex,\s*drugs\b", re.IGNORECASE), "scandals and substance abuse"),
+        (re.compile(r"\bsexual\s+intercourse\b", re.IGNORECASE), "intimate conduct"),
+        (re.compile(r"\bsex\s+scandal\b", re.IGNORECASE), "personal misconduct scandal"),
+        (re.compile(r"\bsex\b", re.IGNORECASE), "adult themes"),
+        (re.compile(r"\bporn(?:ography|ographic)?\b", re.IGNORECASE), "explicit material"),
+        (re.compile(r"\bnude\b", re.IGNORECASE), "unclothed"),
+        (re.compile(r"\bnudity\b", re.IGNORECASE), "explicit imagery"),
+        (re.compile(r"\billegal\s+drugs\b", re.IGNORECASE), "controlled substances"),
+        (re.compile(r"\bdrugs\b", re.IGNORECASE), "substances"),
+    ]
+    # Apply only outside HTML tags when HTML is present
+    if "<" in s and ">" in s:
+        parts = re.split(r"(<[^>]+>)", s)
+        for i in range(0, len(parts), 2):
+            if not parts[i]:
+                continue
+            for pat, rep in rules:
+                parts[i] = pat.sub(rep, parts[i])
+        return "".join(parts)
+    for pat, rep in rules:
+        s = pat.sub(rep, s)
+    return s
+
+
 def auto_heal_article(article, source_item=None, site_cfg=None):
     # Pure-code (0-token) autonomous self-healer: fixes minor length/format flaws so great articles publish automatically.
     cfg = site_cfg or {}
@@ -1754,6 +1749,7 @@ def auto_heal_article(article, source_item=None, site_cfg=None):
         t = strip_non_latin(t) if "strip_non_latin" in globals() else t
         t = fix_text_acronyms(t) if "fix_text_acronyms" in globals() else t
         t = clean_headline_fillers(t) if "clean_headline_fillers" in globals() else t
+        t = sanitize_adsense_language(t)
         return t.strip(" -|:;,.!")
 
     def _trim_title(raw, limit):
@@ -1806,6 +1802,7 @@ def auto_heal_article(article, source_item=None, site_cfg=None):
             meta = f"{seed}. {body_plain}" if not seed.endswith(".") else f"{seed} {body_plain}"
         elif not meta:
             meta = f"{title} — verified news coverage, key takeaways, and background context from VibeEuro."
+    meta = sanitize_adsense_language(meta)
     meta = trim_search_desc_150(meta) if "trim_search_desc_150" in globals() else meta[:max_m]
     article["searchDescription"] = meta
     article.setdefault("hiddenSettings", {})["searchDescription"] = meta
@@ -1820,10 +1817,15 @@ def auto_heal_article(article, source_item=None, site_cfg=None):
     alt = re.sub(r"\s+", " ", str(article.get("imageAltText") or "")).strip()
     if "fix_text_acronyms" in globals():
         alt = fix_text_acronyms(alt)
+    alt = sanitize_adsense_language(alt)
     if len(alt) < 10:
         alt = f"{title} — VibeEuro News Cover"[:125]
     article["imageAltText"] = alt
     article["hiddenSettings"]["imageAltText"] = alt
+
+    # 4. Sanitize body HTML prose for AdSense brand safety
+    if article.get("htmlContent"):
+        article["htmlContent"] = sanitize_adsense_language(article.get("htmlContent") or "")
     return article
 
 
@@ -1945,7 +1947,7 @@ HTML Preview: {(article.get("htmlContent") or "")[:4500]}
 
 Evaluate ALL 4 consolidated AI & Vision gates in ONE response:
 - Gate 13 (factualOk): Dates, names, orgs, figures match source text; zero fabricated quotes/claims; Title-Body Promise Match (every claim promised in the title is clearly answered inside the article body).
-- Gate 14 (toneAdsenseOk): Neutral, simple, natural Reuters/BBC journalism English (consistent US or UK spelling throughout, zero robotic AI filler); safe for AdSense (no clickbait, medical/financial guarantees, or hate/harm).
+- Gate 14 (toneAdsenseOk): Neutral, simple, natural Reuters/BBC journalism English (consistent US or UK spelling throughout, zero robotic AI filler); strictly safe for AdSense (no explicit sexual/adult or drug trigger words like "sex, drugs", "nude", "porn", no clickbait, medical/financial guarantees, or hate/harm — replace sensitive terms with neutral journalistic phrasing).
 - Gate 15 (depthOriginalityOk): Substantial original analysis with zero repetitive facts across headings and zero forced filler H3 subheadings.
 - Gate 16 (visualGateOk): {vision_note}
 
@@ -2103,7 +2105,7 @@ def write_office_audit_report(
         with open(json_path, "w", encoding="utf-8") as fj:
             json.dump(report_obj, fj, indent=2, ensure_ascii=False)
         md_lines = [
-            f"# VibeEuro Office Audit Report — {article.get('title', '')}",
+            f"# VibeEuro Post Audit Report — {article.get('title', '')}",
             "",
             f"- **Report ID:** `{base_name}`",
             f"- **Date (PKT):** {pkt_str}",
@@ -2129,7 +2131,7 @@ def write_office_audit_report(
             md_lines.append(f"- [{mark}] Gate {g['id']} ({kind}) — {g['name']}: {g.get('detail', '')}")
         with open(md_path, "w", encoding="utf-8") as fm:
             fm.write("\n".join(md_lines) + "\n")
-        print("Saved Office Audit Reports:", json_path, md_path)
+        print("Saved Post Audit Reports:", json_path, md_path)
     except Exception as re_err:
         print("Warn: failed to save audit report:", re_err, file=sys.stderr)
     return report_obj
@@ -2239,7 +2241,7 @@ def audit_live_published_post(live_url, delay_sec=10):
     if delay_sec > 0:
         time.sleep(delay_sec)
     try:
-        req = urllib.request.Request(u, headers={"User-Agent": "VibeEuroAudit/7.1"})
+        req = urllib.request.Request(u, headers={"User-Agent": "VibeEuroAudit/7.2"})
         with urllib.request.urlopen(req, timeout=15) as resp:
             page_html = resp.read().decode("utf-8", errors="replace")
     except Exception as e:
@@ -2252,19 +2254,20 @@ def audit_live_published_post(live_url, delay_sec=10):
             cm = re.search(r'content=["\']([^"\']*)["\']', tag, flags=re.IGNORECASE)
             if cm:
                 cand_d = html.unescape(cm.group(1)).strip()
-                if cand_d and "discover trending news" not in cand_d.lower():
+                cand_low = cand_d.lower()
+                if cand_d and "discover trending news" not in cand_low and "vibe euro delivers timely" not in cand_low:
                     meta_tag_desc = cand_d
                     break
 
     ld_desc = extract_embedded_json_ld_desc(page_html)
-    if 135 <= len(meta_tag_desc) <= 155:
-        return True, f"PASS — live <meta name='description'> verified ({len(meta_tag_desc)} chars)"
-    if 135 <= len(ld_desc) <= 155:
-        return True, f"PASS — embedded JSON-LD description verified ({len(ld_desc)} chars; Blogger API omitted customMetaData)"
-    if len(ld_desc) >= 100:
-        return True, f"PASS — embedded JSON-LD description verified ({len(ld_desc)} chars)"
-    if len(meta_tag_desc) >= 100:
-        return True, f"PASS — live <meta name='description'> verified ({len(meta_tag_desc)} chars)"
+    has_good_meta = len(meta_tag_desc) >= 100
+    has_good_ld = len(ld_desc) >= 100
+    if has_good_meta and has_good_ld:
+        return True, f"PASS — live <meta name='description'> ({len(meta_tag_desc)}c) & JSON-LD ({len(ld_desc)}c) both verified"
+    if has_good_meta:
+        return True, f"PASS — live <meta name='description'> verified ({len(meta_tag_desc)} chars; manual or XML snippet fallback)"
+    if has_good_ld:
+        return True, f"PASS — embedded JSON-LD description verified ({len(ld_desc)} chars; <meta name='description'> missing — add XML Theme Meta Fix)"
     return False, f"Missing post meta description (meta={len(meta_tag_desc)} chars, jsonLd={len(ld_desc)} chars)"
 
 
@@ -2335,11 +2338,7 @@ def post_blogger_live(blog_id, access_token, article, final_html, force_draft=Fa
 
 
 def ping_websub_and_gsc(access_token):
-    for target in (f"{BLOG_URL}/feeds/posts/default", f"{BLOG_URL}/sitemap.xml"):
-        try:
-            http_req("https://pubsubhubbub.appspot.com/", data={"hub.mode": "publish", "hub.url": target}, form=True)
-        except Exception:
-            pass
+    # Blogger natively notifies WebSub (PubSubHubbub) on publish; keep only valid GSC Sitemap API PUT.
     try:
         site = urllib.parse.quote(f"{BLOG_URL}/", safe="")
         sm = urllib.parse.quote(f"{BLOG_URL}/sitemap.xml", safe="")
@@ -2351,6 +2350,24 @@ def ping_websub_and_gsc(access_token):
         )
     except Exception:
         pass
+
+
+def check_live_feed_cooldown(now_utc, min_hours=3.0):
+    try:
+        feed = json.loads(http_req(f"{BLOG_URL}/feeds/posts/default?alt=json&max-results=3", timeout=15)).get("feed", {})
+        entries = feed.get("entry") or []
+        if not entries:
+            return False, ""
+        pub_raw = (entries[0].get("published", {}) or {}).get("$t", "")
+        pub_dt = parse_utc_iso(pub_raw)
+        if not pub_dt:
+            return False, ""
+        elapsed_h = (now_utc - pub_dt).total_seconds() / 3600.0
+        if 0 <= elapsed_h < min_hours:
+            return True, f"Skipped: Recent post published < 3h ago ({elapsed_h:.1f}h ago)"
+    except Exception as ce:
+        print("Warn: feed cooldown check failed:", ce, file=sys.stderr)
+    return False, ""
 
 
 SCHEDULE_FILE = ".vibeeuro_schedule.json"
@@ -2447,6 +2464,12 @@ def main():
         return
 
     try:
+        # 3-hour live Blogger feed cooldown prevents duplicate GitHub Actions + Apps Script overlap
+        if force_latest != "true":
+            in_cooldown, cooldown_msg = check_live_feed_cooldown(now_utc, min_hours=3.0)
+            if in_cooldown:
+                print(cooldown_msg)
+                return
         if not GEMINI_KEYS:
             raise RuntimeError("No Gemini API keys found in Secrets.")
         access_token = get_blogger_access_token()
