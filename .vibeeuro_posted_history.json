@@ -1210,6 +1210,18 @@
       "apiKeySlotUsed": 2,
       "auditVerdict": "HELD_AS_DRAFT",
       "customMetaDataSaved": true
+    },
+    {
+      "postId": "1345796741931357216",
+      "title": "Huddersfield Woman Rebuilds Financial Life After Bankruptcy",
+      "category": "Business & Economy",
+      "url": "https://vibeeuro.blogspot.com/2026/12/huddersfield-woman-rebuilds-financial.html",
+      "publishedIso": "2026-12-27T12:49:10+05:00",
+      "createdAt": "2026-12-27T12:49:10+05:00",
+      "status": "Published",
+      "apiKeySlotUsed": 2,
+      "auditVerdict": "APPROVED_LIVE",
+      "customMetaDataSaved": true
     }
   ],
   "runs": [
@@ -1581,6 +1593,15 @@
       "eventId": "gh-202612270344",
       "auditVerdict": "HELD_AS_DRAFT",
       "customMetaDataSaved": true
+    },
+    {
+      "runAtIso": "2026-12-27T12:49:10+05:00",
+      "ok": true,
+      "summary": "APPROVED_LIVE (16/16 gates, SEO verified): 'Huddersfield Woman Rebuilds Financial Life After' (Business & Economy) via Key 2",
+      "apiKeySlotUsed": 2,
+      "eventId": "gh-202612270748",
+      "auditVerdict": "APPROVED_LIVE",
+      "customMetaDataSaved": true
     }
   ],
   "deliveredEventIds": [
@@ -1632,6 +1653,7 @@
     "gh-202612261528",
     "gh-202612261930",
     "gh-202612262326",
-    "gh-202612270344"
+    "gh-202612270344",
+    "gh-202612270748"
   ]
 }
