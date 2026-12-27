@@ -2,8 +2,6 @@
   "schemaVersion": 1,
   "maxLessons": 15,
   "lessons": [
-    "Ensure cover image card layouts dynamically scale long headline titles or shorten the display text to prevent horizontal clipping.",
-    "Always ensure text containers in cover images have sufficient padding and font scaling to prevent title truncation.",
     "Always ensure long headlines wrap cleanly or use scaled font sizes to prevent truncation inside image generation templates.",
     "Avoid Gate 1 (Word Count (750-1500)): 528 words",
     "Avoid Gate 1 (Word Count (750-1500)): 622 words",
@@ -16,6 +14,8 @@
     "Ensure title lengths fit comfortably within image generation bounding boxes to avoid text clipping.",
     "Avoid Gate 1 (Word Count (750-1500)): 483 words",
     "Avoid Gate 1 (Word Count (750-1500)): 575 words",
-    "Avoid Gate 1 (Word Count (750-1500)): 677 words"
+    "Avoid Gate 1 (Word Count (750-1500)): 677 words",
+    "Always keep cover image title text short and concise to prevent truncation and ensure full visibility.",
+    "Avoid Gate 1 (Word Count (750-1500)): 715 words"
   ]
 }

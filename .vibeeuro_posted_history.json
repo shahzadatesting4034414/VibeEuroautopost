@@ -1246,16 +1246,21 @@
       "apiKeySlotUsed": 2,
       "auditVerdict": "HELD_AS_DRAFT",
       "customMetaDataSaved": true
+    },
+    {
+      "postId": "7172421469991539335",
+      "title": "US northeast braces for another powerful winter storm",
+      "category": "World & Europe",
+      "url": "https://vibeeuro.blogspot.com/2026/12/us-northeast-braces-for-another.html",
+      "publishedIso": "2026-12-28T00:33:25+05:00",
+      "createdAt": "2026-12-28T00:33:25+05:00",
+      "status": "Published",
+      "apiKeySlotUsed": 2,
+      "auditVerdict": "APPROVED_LIVE",
+      "customMetaDataSaved": true
     }
   ],
   "runs": [
-    {
-      "runAtIso": "2026-12-19T08:31:37Z",
-      "ok": false,
-      "summary": "All 4 Gemini Keys Exhausted/Failed — Key 1: HTTP 401/403 Auth | Key 2: HTTP 401/403 Auth | Key 3: HTTP 401/403 Auth | Key 4: HTTP 401/403 Auth",
-      "apiKeySlotUsed": 0,
-      "eventId": "gh-202612190831"
-    },
     {
       "runAtIso": "2026-12-19T12:33:27Z",
       "ok": false,
@@ -1630,6 +1635,15 @@
       "eventId": "gh-202612271528",
       "auditVerdict": "HELD_AS_DRAFT",
       "customMetaDataSaved": true
+    },
+    {
+      "runAtIso": "2026-12-28T00:33:25+05:00",
+      "ok": true,
+      "summary": "APPROVED_LIVE (16/16 gates, SEO verified): 'US northeast braces for another powerful winter ' (World & Europe) via Key 2",
+      "apiKeySlotUsed": 2,
+      "eventId": "gh-202612271932",
+      "auditVerdict": "APPROVED_LIVE",
+      "customMetaDataSaved": true
     }
   ],
   "deliveredEventIds": [
@@ -1684,6 +1698,7 @@
     "gh-202612270344",
     "gh-202612270748",
     "gh-202612271134",
-    "gh-202612271528"
+    "gh-202612271528",
+    "gh-202612271932"
   ]
 }
