@@ -1222,16 +1222,21 @@
       "apiKeySlotUsed": 2,
       "auditVerdict": "APPROVED_LIVE",
       "customMetaDataSaved": true
+    },
+    {
+      "postId": "330791273070931161",
+      "title": "Queer Cinema Eyes Oscars: Sex, drugs and million-dollar deals: is",
+      "category": "Entertainment",
+      "url": "https://vibeeuro.blogspot.com/",
+      "publishedIso": "2026-12-27T16:35:19+05:00",
+      "createdAt": "2026-12-27T16:35:19+05:00",
+      "status": "Draft",
+      "apiKeySlotUsed": 2,
+      "auditVerdict": "HELD_AS_DRAFT",
+      "customMetaDataSaved": true
     }
   ],
   "runs": [
-    {
-      "runAtIso": "2026-12-19T00:40:59Z",
-      "ok": false,
-      "summary": "All 4 Gemini Keys Exhausted/Failed — Key 1: HTTP 401/403 Auth | Key 2: HTTP 401/403 Auth | Key 3: HTTP 401/403 Auth | Key 4: HTTP 401/403 Auth",
-      "apiKeySlotUsed": 0,
-      "eventId": "gh-202612190040"
-    },
     {
       "runAtIso": "2026-12-19T04:30:29Z",
       "ok": false,
@@ -1602,6 +1607,15 @@
       "eventId": "gh-202612270748",
       "auditVerdict": "APPROVED_LIVE",
       "customMetaDataSaved": true
+    },
+    {
+      "runAtIso": "2026-12-27T16:35:19+05:00",
+      "ok": false,
+      "summary": "HELD_AS_DRAFT (14/16 gates; failed [1, 16]): 'Queer Cinema Eyes Oscars: Sex, drugs and m' via Key 2",
+      "apiKeySlotUsed": 2,
+      "eventId": "gh-202612271134",
+      "auditVerdict": "HELD_AS_DRAFT",
+      "customMetaDataSaved": true
     }
   ],
   "deliveredEventIds": [
@@ -1654,6 +1668,7 @@
     "gh-202612261930",
     "gh-202612262326",
     "gh-202612270344",
-    "gh-202612270748"
+    "gh-202612270748",
+    "gh-202612271134"
   ]
 }
