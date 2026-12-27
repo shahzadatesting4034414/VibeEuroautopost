@@ -1,0 +1,159 @@
+{
+  "reportId": "audit-2026-12-28-trump-rejects-tight-ai-export-limits",
+  "postTitle": "Trump Rejects Tight AI Export Limits: Trump says he will not sign",
+  "slug": "trump-rejects-tight-ai-export-limits",
+  "category": "Tech & AI",
+  "createdAtPkt": "Dec 28, 2026 • 04:28 AM PKT",
+  "finalVerdict": "APPROVED_LIVE",
+  "customMetaDataSaved": true,
+  "customMetaDataNote": "PASS — embedded JSON-LD description verified (142 chars; <meta name='description'> missing — add XML Theme Meta Fix)",
+  "retriesUsed": 0,
+  "wordCount": 750,
+  "metaLength": 145,
+  "coverDimensions": "1200x630",
+  "coverSizeKb": 64,
+  "liveUrl": "https://vibeeuro.blogspot.com/2026/12/trump-rejects-tight-ai-export-limits.html",
+  "apiKeySlotUsed": 2,
+  "gates": [
+    {
+      "id": 1,
+      "name": "Word Count (750-1500)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "750 words"
+    },
+    {
+      "id": 2,
+      "name": "Title Length (45-68)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "65 chars"
+    },
+    {
+      "id": 3,
+      "name": "Short Paragraphs (<=4 lines)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "0 oversized paragraph(s)"
+    },
+    {
+      "id": 4,
+      "name": "Clean HTML & H2/H3 Structure",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "H2=True, div=5/5, img=1, hEmoji=0, bad=False"
+    },
+    {
+      "id": 5,
+      "name": "Internal Links HTTP 200",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "3 checked, 0 broken"
+    },
+    {
+      "id": 6,
+      "name": "Cover Spec (1200x630, <=250KB)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "1200x630, 64KB"
+    },
+    {
+      "id": 7,
+      "name": "Live Cover URL HTTP 200",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "id": 8,
+      "name": "Category Whitelist Match",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Tech & AI"
+    },
+    {
+      "id": 9,
+      "name": "Meta Description (135-150)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "145 chars"
+    },
+    {
+      "id": 10,
+      "name": "Clean Slug & Alt Text",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "slug='trump-rejects-tight-ai-export-limits', alt=53c"
+    },
+    {
+      "id": 11,
+      "name": "Duplicate Ledger Check",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Unique"
+    },
+    {
+      "id": 12,
+      "name": "Anti-Error, Script & Citation Check",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Clean"
+    },
+    {
+      "id": 13,
+      "name": "Factual Consistency (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Verified"
+    },
+    {
+      "id": 14,
+      "name": "Tone & AdSense Policy (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Compliant"
+    },
+    {
+      "id": 15,
+      "name": "Depth & Originality (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Substantial"
+    },
+    {
+      "id": 16,
+      "name": "Cover Vision Check (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "The VibeEuro cover image displays clear text without overlapping, high contrast, proper branding, and fully legible typo"
+    }
+  ],
+  "reviewers": [
+    {
+      "role": "Editorial & Fact Reviewer",
+      "verdict": "PASS",
+      "summary": "All gates passed successfully. Factual accuracy, journalistic tone, and visual layout meet all standards.",
+      "notes": []
+    },
+    {
+      "role": "Visual & Branding Reviewer",
+      "verdict": "PASS",
+      "summary": "The VibeEuro cover image displays clear text without overlapping, high contrast, proper branding, and fully legible typography.",
+      "notes": []
+    },
+    {
+      "role": "Technical & SEO Reviewer",
+      "verdict": "PASS",
+      "summary": "Meta 145/150 chars (PASS — embedded JSON-LD description verified (142 chars; <meta name='description'> missing — add XML Theme Meta Fix)), slug 'trump-rejects-tight-ai-export-limits', category 'Tech & AI', HTML & link checks completed.",
+      "notes": []
+    },
+    {
+      "role": "Chief Compliance & AdSense Policy Auditor",
+      "verdict": "APPROVED_LIVE",
+      "summary": "Passed 16/16 verification gates after 0/2 targeted retries. Approved for live publication with all 16 gates and SEO metadata verified.",
+      "notes": [
+        "All AdSense safety, metadata, and compliance checks passed."
+      ]
+    }
+  ]
+}

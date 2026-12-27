@@ -1258,16 +1258,21 @@
       "apiKeySlotUsed": 2,
       "auditVerdict": "APPROVED_LIVE",
       "customMetaDataSaved": true
+    },
+    {
+      "postId": "7080567613925275746",
+      "title": "Trump Rejects Tight AI Export Limits: Trump says he will not sign",
+      "category": "Tech & AI",
+      "url": "https://vibeeuro.blogspot.com/2026/12/trump-rejects-tight-ai-export-limits.html",
+      "publishedIso": "2026-12-28T04:28:47+05:00",
+      "createdAt": "2026-12-28T04:28:47+05:00",
+      "status": "Published",
+      "apiKeySlotUsed": 2,
+      "auditVerdict": "APPROVED_LIVE",
+      "customMetaDataSaved": true
     }
   ],
   "runs": [
-    {
-      "runAtIso": "2026-12-19T12:33:27Z",
-      "ok": false,
-      "summary": "All 4 Gemini Keys Exhausted/Failed — Key 1: HTTP 401/403 Auth | Key 2: HTTP 401/403 Auth | Key 3: HTTP 401/403 Auth | Key 4: HTTP 401/403 Auth",
-      "apiKeySlotUsed": 0,
-      "eventId": "gh-202612191233"
-    },
     {
       "runAtIso": "2026-12-19T16:27:24Z",
       "ok": false,
@@ -1644,6 +1649,15 @@
       "eventId": "gh-202612271932",
       "auditVerdict": "APPROVED_LIVE",
       "customMetaDataSaved": true
+    },
+    {
+      "runAtIso": "2026-12-28T04:28:47+05:00",
+      "ok": true,
+      "summary": "APPROVED_LIVE (16/16 gates, SEO verified): 'Trump Rejects Tight AI Export Limits: Trump says' (Tech & AI) via Key 2",
+      "apiKeySlotUsed": 2,
+      "eventId": "gh-202612272328",
+      "auditVerdict": "APPROVED_LIVE",
+      "customMetaDataSaved": true
     }
   ],
   "deliveredEventIds": [
@@ -1699,6 +1713,7 @@
     "gh-202612270748",
     "gh-202612271134",
     "gh-202612271528",
-    "gh-202612271932"
+    "gh-202612271932",
+    "gh-202612272328"
   ]
 }
