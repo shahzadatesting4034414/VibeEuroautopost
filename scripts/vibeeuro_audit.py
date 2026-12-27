@@ -41,7 +41,7 @@ ACRONYMS = {
 
 
 def http_json(url, method="GET", headers=None, data=None, form=False, timeout=25):
-    hdrs = {"User-Agent": "VibeEuroAudit/7.1"}
+    hdrs = {"User-Agent": "VibeEuroAudit/7.2"}
     if headers:
         hdrs.update(headers)
     body = None
@@ -84,7 +84,7 @@ def is_url_live(url):
         return False
     for m in ("HEAD", "GET"):
         try:
-            req = urllib.request.Request(u, method=m, headers={"User-Agent": "VibeEuroAudit/7.1"})
+            req = urllib.request.Request(u, method=m, headers={"User-Agent": "VibeEuroAudit/7.2"})
             with urllib.request.urlopen(req, timeout=5) as resp:
                 return 200 <= getattr(resp, "status", 200) < 400
         except urllib.error.HTTPError as he:
@@ -98,18 +98,18 @@ def is_url_live(url):
 
 def infer_category(title, summary, current):
     txt = f"{title} {summary}".lower()
+    if re.search(r"\b(bbc sport|football quiz|sports quiz|soccer quiz|cricket quiz|cricket|football|soccer|premier league|champions league|uefa|fifa|world cup|tennis|f1|nba|nfl|olympics|tournament|stadium|sports)\b", txt):
+        return "Sports"
+    if re.search(r"\b(video game|video games|gaming|game review|gaming review|console|ps5|xbox|nintendo|gta|grand theft auto|roguelike|roguelikes|steam|esports)\b", txt):
+        return "Entertainment"
     if re.search(r"\b(health|medical|doctor|hospital|disease|vaccine|virus|nutrition|diet|fitness|sleep|mental health|wellness|diabetes|cancer|drug|medicine)\b", txt):
         return "Health & Wellness"
     if re.search(r"\b(nasa|esa|cern|space|planet|climate|emission|quantum|physics|chemistry|biology|rocket|satellite|metop|eumetsat|forecast|meteorology|glacier|wildfire|discovery)\b", txt):
         return "Science"
     if re.search(r"\b(economy|economic|eurozone|ecb|stock|stocks|nasdaq|s&p|stoxx|ftse|dax|index|indices|delisted|equity|shares|bitcoin|crypto|inflation|gdp|bank|currency|tariff|oil price|gas price|company|ceo|revenue|airline|trade corridor|middle corridor|corridor|trade|business|finance|budget|investment|debt)\b", txt):
         return "Business & Economy"
-    if re.search(r"\b(video game|video games|gaming|game review|gaming review|console|ps5|xbox|nintendo|gta|grand theft auto|roguelike|roguelikes|steam|esports)\b", txt):
-        return "Entertainment"
     if re.search(r"\b(mobile app|mobile apps|android app|ios app|play store|app store|whatsapp|telegram|tiktok|instagram|apk|smartphone app|iphone app|ai|artificial intelligence|openai|chatgpt|gemini|claude|llm|nvidia|apple|iphone|android|google|microsoft|meta|cybersecurity|ransomware|hack|software|chip|semiconductor|robot|tesla|cloud|smartphone|browser|drone|battery)\b", txt):
         return "Tech & AI"
-    if re.search(r"\b(cricket|football|soccer|premier league|champions league|uefa|fifa|world cup|tennis|f1|nba|nfl|olympics|tournament|stadium|sports)\b", txt):
-        return "Sports"
     if re.search(r"\b(winter storm|snowstorm|blizzard|tornado|heatwave|severe weather|extreme weather|power outage|power outages|storm|storms|hurricane|cyclone|typhoon|flood|floods|earthquake|landslide|drought)\b", txt):
         return "World & Europe"
     if re.search(r"\b(movie|film|cinema|box office|netflix|disney|hbo|streaming|tv show|actor|celebrity|music|album|concert|festival|oscar|grammy|gaming|video game|ps5|xbox|hollywood|bollywood|entertainment|culture|museum|opera|fashion|podcast)\b", txt):
