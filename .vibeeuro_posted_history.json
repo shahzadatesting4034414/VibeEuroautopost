@@ -1198,6 +1198,18 @@
       "apiKeySlotUsed": 2,
       "auditVerdict": "HELD_AS_DRAFT",
       "customMetaDataSaved": true
+    },
+    {
+      "postId": "5445800270029043398",
+      "title": "Zelenskyy Warns of Massive Russian Attacks Before New Year",
+      "category": "World & Europe",
+      "url": "https://vibeeuro.blogspot.com/",
+      "publishedIso": "2026-12-27T08:44:43+05:00",
+      "createdAt": "2026-12-27T08:44:43+05:00",
+      "status": "Draft",
+      "apiKeySlotUsed": 2,
+      "auditVerdict": "HELD_AS_DRAFT",
+      "customMetaDataSaved": true
     }
   ],
   "runs": [
@@ -1560,6 +1572,15 @@
       "eventId": "gh-202612262326",
       "auditVerdict": "HELD_AS_DRAFT",
       "customMetaDataSaved": true
+    },
+    {
+      "runAtIso": "2026-12-27T08:44:43+05:00",
+      "ok": false,
+      "summary": "HELD_AS_DRAFT (15/16 gates; failed [1]): 'Zelenskyy Warns of Massive Russian Attacks' via Key 2",
+      "apiKeySlotUsed": 2,
+      "eventId": "gh-202612270344",
+      "auditVerdict": "HELD_AS_DRAFT",
+      "customMetaDataSaved": true
     }
   ],
   "deliveredEventIds": [
@@ -1610,6 +1631,7 @@
     "gh-202612261127",
     "gh-202612261528",
     "gh-202612261930",
-    "gh-202612262326"
+    "gh-202612262326",
+    "gh-202612270344"
   ]
 }

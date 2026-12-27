@@ -2,8 +2,6 @@
   "schemaVersion": 1,
   "maxLessons": 15,
   "lessons": [
-    "Maintain strict adherence to source text facts and high-contrast typography standards for cover images.",
-    "Avoid Gate 1 (Word Count (750-1500)): 569 words",
     "Avoid Gate 1 (Word Count (750-1500)): 701 words",
     "Avoid Gate 1 (Word Count (750-1500)): 723 words",
     "Avoid Gate 1 (Word Count (750-1500)): 714 words",
@@ -16,6 +14,8 @@
     "Always ensure long headlines wrap cleanly or use scaled font sizes to prevent truncation inside image generation templates.",
     "Avoid Gate 1 (Word Count (750-1500)): 528 words",
     "Avoid Gate 1 (Word Count (750-1500)): 622 words",
-    "Avoid Gate 1 (Word Count (750-1500)): 739 words"
+    "Avoid Gate 1 (Word Count (750-1500)): 739 words",
+    "Avoid Gate 1 (Word Count (750-1500)): 470 words",
+    "Avoid Gate 1 (Word Count (750-1500)): 658 words"
   ]
 }
