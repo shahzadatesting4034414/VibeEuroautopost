@@ -2,8 +2,6 @@
   "schemaVersion": 1,
   "maxLessons": 15,
   "lessons": [
-    "Avoid Gate 1 (Word Count (750-1500)): 470 words",
-    "Avoid Gate 1 (Word Count (750-1500)): 658 words",
     "Avoid Gate 1 (Word Count (750-1500)): 350 words",
     "Ensure cover image generator wraps or resizes long titles and subtitle bullet points to prevent text clipping.",
     "Ensure cover image generation handles longer titles without clipping or truncation.",
@@ -16,6 +14,8 @@
     "Avoid Gate 1 (Word Count (750-1500)): 695 words",
     "Avoid Gate 1 (Word Count (750-1500)): 482 words",
     "Avoid Gate 1 (Word Count (750-1500)): 558 words",
-    "Always verify cover image typography dimensions to prevent word truncation and ellipsis clipping on long titles."
+    "Always verify cover image typography dimensions to prevent word truncation and ellipsis clipping on long titles.",
+    "Avoid Gate 1 (Word Count (750-1500)): 476 words",
+    "Avoid Gate 1 (Word Count (750-1500)): 720 words"
   ]
 }

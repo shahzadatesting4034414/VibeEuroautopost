@@ -1,5 +1,5 @@
 {
-  "nextKeyIndex": 0,
+  "nextKeyIndex": 1,
   "posts": [
     {
       "postId": "532256838940753639",
@@ -1294,16 +1294,21 @@
       "apiKeySlotUsed": 2,
       "auditVerdict": "HELD_AS_DRAFT",
       "customMetaDataSaved": true
+    },
+    {
+      "postId": "7053449585047479358",
+      "title": "Singapore Charges Megaspeed Over Nvidia Chip Smuggling Case",
+      "category": "Tech & AI",
+      "url": "https://vibeeuro.blogspot.com/",
+      "publishedIso": "2026-12-28T20:46:35+05:00",
+      "createdAt": "2026-12-28T20:46:35+05:00",
+      "status": "Draft",
+      "apiKeySlotUsed": 1,
+      "auditVerdict": "HELD_AS_DRAFT",
+      "customMetaDataSaved": true
     }
   ],
   "runs": [
-    {
-      "runAtIso": "2026-12-19T12:54:22-08:00",
-      "ok": true,
-      "summary": "Published 'Foreign Affairs Council: High Representative Kaja Kallas Del' (World & Europe) via Key 1",
-      "apiKeySlotUsed": 1,
-      "eventId": "gh-202612192054"
-    },
     {
       "runAtIso": "2026-12-19T16:32:21-08:00",
       "ok": true,
@@ -1686,6 +1691,15 @@
       "eventId": "gh-202612281143",
       "auditVerdict": "HELD_AS_DRAFT",
       "customMetaDataSaved": true
+    },
+    {
+      "runAtIso": "2026-12-28T20:46:35+05:00",
+      "ok": false,
+      "summary": "HELD_AS_DRAFT (15/16 gates; failed [1]): 'Singapore Charges Megaspeed Over Nvidia Ch' via Key 1",
+      "apiKeySlotUsed": 1,
+      "eventId": "gh-202612281544",
+      "auditVerdict": "HELD_AS_DRAFT",
+      "customMetaDataSaved": true
     }
   ],
   "deliveredEventIds": [
@@ -1744,6 +1758,7 @@
     "gh-202612271932",
     "gh-202612272328",
     "gh-202612280352",
-    "gh-202612281143"
+    "gh-202612281143",
+    "gh-202612281544"
   ]
 }
