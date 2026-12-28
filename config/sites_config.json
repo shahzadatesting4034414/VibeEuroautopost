@@ -1,5 +1,7 @@
 {
   "schemaVersion": 1,
+  "version": "7.3",
+  "scriptVersion": 73,
   "sites": [
     {
       "siteId": "vibeeuro",
@@ -27,13 +29,17 @@
         "Entertainment",
         "Sports"
       ],
-      "wordCountRange": [750, 1500],
-      "writerWordCountTarget": [1000, 1400],
+      "wordCountRange": [650, 1500],
+      "idealWordCountRange": [800, 1500],
+      "softPassWordCountRange": [650, 799],
+      "writerWordCountTarget": [850, 1400],
       "titleLengthRange": [45, 68],
       "metaTargetRange": [135, 150],
       "metaMaxChars": 150,
       "maxParagraphLines": 4,
+      "maxParagraphWords": 55,
       "coverSize": [1200, 630],
+      "coverMinHorizontalPaddingPx": 40,
       "maxCoverSizeKb": 250,
       "maxRetries": 2,
       "holdAsDraftOnGateFailure": true,
