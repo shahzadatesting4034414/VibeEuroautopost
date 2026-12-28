@@ -1,0 +1,164 @@
+{
+  "reportId": "audit-2026-12-29-van-veen-defeated-at-pdc-world-championship",
+  "scriptVersion": 74,
+  "postTitle": "Second seed Van Veen out after superb Gurney comeback",
+  "slug": "van-veen-defeated-at-pdc-world-championship",
+  "category": "Sports",
+  "createdAtPkt": "Dec 29, 2026 • 04:35 AM PKT",
+  "createdAtIso": "2026-12-29T04:35:16.909663+05:00",
+  "publishedAt": "2026-12-29T04:35:16.909663+05:00",
+  "updatedAt": "2026-12-29T04:35:16.909663+05:00",
+  "finalVerdict": "APPROVED_LIVE",
+  "customMetaDataSaved": true,
+  "customMetaDataNote": "PASS — embedded JSON-LD description verified (142 chars; <meta name='description'> missing — add XML Theme Meta Fix)",
+  "retriesUsed": 1,
+  "wordCount": 715,
+  "softPassWordCount": true,
+  "metaLength": 136,
+  "coverDimensions": "1200x630",
+  "coverSizeKb": 62,
+  "liveUrl": "https://vibeeuro.blogspot.com/2026/12/second-seed-van-veen-out-after-superb.html",
+  "apiKeySlotUsed": 2,
+  "gates": [
+    {
+      "id": 1,
+      "name": "Word Count (650-1500)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Word count in 650-799 soft-pass zone (target 800+) — 715 words"
+    },
+    {
+      "id": 2,
+      "name": "Title Length (45-68)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "53 chars"
+    },
+    {
+      "id": 3,
+      "name": "Short Paragraphs (<=55w auto-split)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "0 oversized paragraph(s)"
+    },
+    {
+      "id": 4,
+      "name": "Clean HTML & H2/H3 Structure",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "H2=True, div=5/5, img=1, hEmoji=0, bad=False"
+    },
+    {
+      "id": 5,
+      "name": "Internal Links HTTP 200",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "2 checked, 0 broken"
+    },
+    {
+      "id": 6,
+      "name": "Cover Spec (1200x630, <=250KB)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "1200x630, 62KB"
+    },
+    {
+      "id": 7,
+      "name": "Live Cover URL HTTP 200",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "id": 8,
+      "name": "Category Whitelist Match",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Sports"
+    },
+    {
+      "id": 9,
+      "name": "Meta Description (135-150)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "136 chars"
+    },
+    {
+      "id": 10,
+      "name": "Clean Slug & Alt Text",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "slug='van-veen-defeated-at-pdc-world-champ', alt=61c"
+    },
+    {
+      "id": 11,
+      "name": "Duplicate Ledger Check",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Unique"
+    },
+    {
+      "id": 12,
+      "name": "Anti-Error, Script & Citation Check",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Clean"
+    },
+    {
+      "id": 13,
+      "name": "Factual Consistency (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Verified"
+    },
+    {
+      "id": 14,
+      "name": "Tone & AdSense Policy (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Compliant"
+    },
+    {
+      "id": 15,
+      "name": "Depth & Originality (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Substantial"
+    },
+    {
+      "id": 16,
+      "name": "Cover Vision Check (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "The cover image features clear contrast, legible text with zero clipping or overlapping, proper VibeEuro branding, and c"
+    }
+  ],
+  "reviewers": [
+    {
+      "role": "Editorial & Fact Reviewer",
+      "verdict": "PASS",
+      "summary": "All facts, dates, names, checkouts, and quotes strictly match the source text. Tone is clean Reuters/BBC journalistic style. No AI clichés found.",
+      "notes": []
+    },
+    {
+      "role": "Visual & Branding Reviewer",
+      "verdict": "PASS",
+      "summary": "The cover image features clear contrast, legible text with zero clipping or overlapping, proper VibeEuro branding, and correct tournament context.",
+      "notes": []
+    },
+    {
+      "role": "Technical & SEO Reviewer",
+      "verdict": "PASS",
+      "summary": "Meta 136/150 chars (PASS — embedded JSON-LD description verified (142 chars; <meta name='description'> missing — add XML Theme Meta Fix)), slug 'van-veen-defeated-at-pdc-world-championship', category 'Sports', HTML & link checks completed.",
+      "notes": []
+    },
+    {
+      "role": "Chief Compliance & AdSense Policy Auditor",
+      "verdict": "APPROVED_LIVE",
+      "summary": "Passed 16/16 verification gates after 1/2 targeted retries. Approved for live publication with all 16 gates and SEO metadata verified.",
+      "notes": [
+        "All AdSense safety, metadata, and compliance checks passed."
+      ]
+    }
+  ]
+}
