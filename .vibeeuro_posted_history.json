@@ -1270,16 +1270,21 @@
       "apiKeySlotUsed": 2,
       "auditVerdict": "APPROVED_LIVE",
       "customMetaDataSaved": true
+    },
+    {
+      "postId": "3102674273136824446",
+      "title": "Chemistry Professor Saičić Wins Serbia Presidential Election",
+      "category": "Science",
+      "url": "https://vibeeuro.blogspot.com/2026/12/chemistry-professor-saicic-wins-serbia.html",
+      "publishedIso": "2026-12-28T08:53:00+05:00",
+      "createdAt": "2026-12-28T08:53:00+05:00",
+      "status": "Published",
+      "apiKeySlotUsed": 2,
+      "auditVerdict": "APPROVED_LIVE",
+      "customMetaDataSaved": true
     }
   ],
   "runs": [
-    {
-      "runAtIso": "2026-12-19T16:27:24Z",
-      "ok": false,
-      "summary": "All 4 Gemini Keys Exhausted/Failed — Key 1: HTTP 401/403 Auth | Key 2: HTTP 401/403 Auth | Key 3: HTTP 401/403 Auth | Key 4: HTTP 401/403 Auth",
-      "apiKeySlotUsed": 0,
-      "eventId": "gh-202612191627"
-    },
     {
       "runAtIso": "2026-12-19T12:26:21-08:00",
       "ok": true,
@@ -1658,6 +1663,15 @@
       "eventId": "gh-202612272328",
       "auditVerdict": "APPROVED_LIVE",
       "customMetaDataSaved": true
+    },
+    {
+      "runAtIso": "2026-12-28T08:53:00+05:00",
+      "ok": true,
+      "summary": "APPROVED_LIVE (16/16 gates, SEO verified): 'Chemistry Professor Saičić Wins Serbia President' (Science) via Key 2",
+      "apiKeySlotUsed": 2,
+      "eventId": "gh-202612280352",
+      "auditVerdict": "APPROVED_LIVE",
+      "customMetaDataSaved": true
     }
   ],
   "deliveredEventIds": [
@@ -1714,6 +1728,7 @@
     "gh-202612271134",
     "gh-202612271528",
     "gh-202612271932",
-    "gh-202612272328"
+    "gh-202612272328",
+    "gh-202612280352"
   ]
 }
