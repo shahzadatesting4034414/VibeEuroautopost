@@ -1282,16 +1282,21 @@
       "apiKeySlotUsed": 2,
       "auditVerdict": "APPROVED_LIVE",
       "customMetaDataSaved": true
+    },
+    {
+      "postId": "1653334383910581620",
+      "title": "Ethiopian Kejelcha Misses Marathon Record by 11 Seconds in London",
+      "category": "Sports",
+      "url": "https://vibeeuro.blogspot.com/",
+      "publishedIso": "2026-12-28T16:44:34+05:00",
+      "createdAt": "2026-12-28T16:44:34+05:00",
+      "status": "Draft",
+      "apiKeySlotUsed": 2,
+      "auditVerdict": "HELD_AS_DRAFT",
+      "customMetaDataSaved": true
     }
   ],
   "runs": [
-    {
-      "runAtIso": "2026-12-19T12:26:21-08:00",
-      "ok": true,
-      "summary": "Published 'Paris Demonstrators Protest for Education Funding Amid Europ' (World & Europe) via Key 2",
-      "apiKeySlotUsed": 2,
-      "eventId": "gh-202612192026"
-    },
     {
       "runAtIso": "2026-12-19T12:54:22-08:00",
       "ok": true,
@@ -1672,6 +1677,15 @@
       "eventId": "gh-202612280352",
       "auditVerdict": "APPROVED_LIVE",
       "customMetaDataSaved": true
+    },
+    {
+      "runAtIso": "2026-12-28T16:44:34+05:00",
+      "ok": false,
+      "summary": "HELD_AS_DRAFT (13/16 gates; failed [1, 3, 16]): 'Ethiopian Kejelcha Misses Marathon Record ' via Key 2",
+      "apiKeySlotUsed": 2,
+      "eventId": "gh-202612281143",
+      "auditVerdict": "HELD_AS_DRAFT",
+      "customMetaDataSaved": true
     }
   ],
   "deliveredEventIds": [
@@ -1729,6 +1743,7 @@
     "gh-202612271528",
     "gh-202612271932",
     "gh-202612272328",
-    "gh-202612280352"
+    "gh-202612280352",
+    "gh-202612281143"
   ]
 }

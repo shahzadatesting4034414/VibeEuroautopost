@@ -2,9 +2,6 @@
   "schemaVersion": 1,
   "maxLessons": 15,
   "lessons": [
-    "Avoid Gate 1 (Word Count (750-1500)): 528 words",
-    "Avoid Gate 1 (Word Count (750-1500)): 622 words",
-    "Avoid Gate 1 (Word Count (750-1500)): 739 words",
     "Avoid Gate 1 (Word Count (750-1500)): 470 words",
     "Avoid Gate 1 (Word Count (750-1500)): 658 words",
     "Avoid Gate 1 (Word Count (750-1500)): 350 words",
@@ -16,6 +13,9 @@
     "Avoid Gate 1 (Word Count (750-1500)): 677 words",
     "Always keep cover image title text short and concise to prevent truncation and ensure full visibility.",
     "Avoid Gate 1 (Word Count (750-1500)): 715 words",
-    "Avoid Gate 1 (Word Count (750-1500)): 695 words"
+    "Avoid Gate 1 (Word Count (750-1500)): 695 words",
+    "Avoid Gate 1 (Word Count (750-1500)): 482 words",
+    "Avoid Gate 1 (Word Count (750-1500)): 558 words",
+    "Always verify cover image typography dimensions to prevent word truncation and ellipsis clipping on long titles."
   ]
 }
