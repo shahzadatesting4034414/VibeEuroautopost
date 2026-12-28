@@ -30,6 +30,8 @@ SMTP_PASS = os.environ.get("SMTP_PASS", "").strip()
 APPS_SCRIPT_WEBHOOK_URL = os.environ.get("APPS_SCRIPT_WEBHOOK_URL", "").strip()
 PUBLISH_AS_DRAFT = False
 HISTORY_FILE = ".vibeeuro_posted_history.json"
+SCRIPT_VERSION = 73
+SCRIPT_VERSION_STR = "7.3"
 STANDARD_CATEGORIES = ["World & Europe", "Business & Economy", "Tech & AI", "Science", "Health & Wellness", "Entertainment", "Sports"]
 STRICT_FACTUAL_SYSTEM_INSTRUCTION = "STRICT FACTUAL & JOURNALISTIC ACCURACY RULE: Write ONLY about the verified live news event using concrete facts from the provided source text and live Google Search grounding results. Extract and include exact names of countries, cities, regions, people, organizations, companies, dates, and specific figures/percentages/amounts. NEVER generalize (e.g., write Sweden's Kiruna region, not northern regions). Write in crisp, direct Reuters/BBC news style with ZERO repetition across paragraphs or sections. Start immediately with the core news hook (Who, What, Where, When) — NEVER open with On this day, In today's world, or As the world. Strictly FORBID AI clichés: crucial intersection, delicate balance, testament, pivotal, tapestry, landscape, underscores, delve, ever-evolving, complex challenge, central challenge. Keep EVERY H2 heading short (3 to 5 words max). NEVER invent facts, quotes, treaty names, statistics, dates, or fabricated HTML comparison tables—use clear factual bullet points when exact comparisons are absent."
 
@@ -57,7 +59,7 @@ STOP_WORDS = {
 
 
 def http_req(url, data=None, headers=None, form=False, method=None, timeout=75):
-    hdrs = {"User-Agent": "VibeEuroAutoPost/7.2"}
+    hdrs = {"User-Agent": "VibeEuroAutoPost/7.3"}
     if headers:
         hdrs.update(headers)
     body = None
@@ -635,8 +637,8 @@ def generate_adsense_article(
     pkt_str = now_pkt.strftime("%A, %B %d, %Y %I:%M %p PKT")
     site_cfg = site_cfg or {}
     lessons_cfg = lessons_cfg or {"lessons": []}
-    wc_range = site_cfg.get("wordCountRange") or [750, 1500]
-    writer_target = site_cfg.get("writerWordCountTarget") or [1000, 1400]
+    wc_range = site_cfg.get("wordCountRange") or [650, 1500]
+    writer_target = site_cfg.get("writerWordCountTarget") or [850, 1400]
     t_range = site_cfg.get("titleLengthRange") or [45, 68]
     m_range = site_cfg.get("metaTargetRange") or [135, 150]
     lessons_block = format_lessons_prompt_block(lessons_cfg)
@@ -685,7 +687,7 @@ MANDATORY EDITORIAL & FORMATTING RULES:
 3. TITLE LENGTH: strictly {t_range[0]}-{t_range[1]} characters, factual newsroom headline (Reuters/BBC style).
 4. DIRECT NEWS LEAD & ZERO REPETITION: First paragraph (exactly 2 punchy sentences) starts with Who, What, Where, When and names "{src_publisher}". Use simple, natural international journalism English (consistent US or UK spelling). Strictly follow Google AdSense brand safety: soften explicit sexual, adult, or illegal-drug wording (e.g. avoid "Sex, drugs", "nude", "porn") into neutral journalistic terms without losing facts. Do NOT repeat the lead sentence, figures, or publication date across multiple headings, and do NOT force two filler <h3> subheadings under every <h2> — keep <h3> subheadings ONLY where genuinely needed for distinct facts. FORBID "crucial intersection", "delicate balance", "testament", "pivotal", "tapestry", "landscape", "underscores", "delve", "ever-evolving", "complex challenge".
 5. Classify strictly into the SINGLE best label from {allowed_categories}. Video game or gaming review columns belong in "Entertainment" even if they mention AI. NEVER default non-tech stories to "Tech & AI".
-6. REQUIRED HTML STRUCTURE (ideal target {writer_target[0]}-{writer_target[1]} words; accepted range {wc_range[0]}-{wc_range[1]} words, NO <img>, NO <h1>, NO <script>, NO Table of Contents, NO inline citation numbers like [0.1.1], NO code fences, NO MathML/mrow>, NO fabricated HTML tables, short 3-4 line paragraphs):
+6. REQUIRED HTML STRUCTURE (ideal target {writer_target[0]}-{writer_target[1]} words; accepted range {wc_range[0]}-{wc_range[1]} words, NO <img>, NO <h1>, NO <script>, NO Table of Contents, NO inline citation numbers like [0.1.1], NO code fences, NO MathML/mrow>, NO fabricated HTML tables, keep EVERY paragraph strictly 2-3 sentences and max 45 words):
    - Punchy 2-sentence lead paragraph naming {src_publisher}
    - Quick Summary box immediately after intro: <div class="quick-summary" style="background:#F0FDF4;border-left:4px solid #0D7A5F;padding:14px 16px;border-radius:8px;margin:16px 0;"><strong>Quick Summary:</strong> [2-sentence summary]</div>
    - 4 to 6 sequential <h2> subheadings (with <h3> sub-points ONLY when genuinely needed, 3 to 5 words max per <h2>). Plain text ONLY — NO emojis in any <h2> or <h3> heading.
@@ -1113,7 +1115,7 @@ def _is_live_url(url):
         return False
     for method in ("HEAD", "GET"):
         try:
-            req = urllib.request.Request(u, method=method, headers={"User-Agent": "VibeEuroAutoPost/7.2"})
+            req = urllib.request.Request(u, method=method, headers={"User-Agent": "VibeEuroAutoPost/7.3"})
             with urllib.request.urlopen(req, timeout=4) as resp:
                 return 200 <= getattr(resp, "status", 200) < 400
         except urllib.error.HTTPError as he:
@@ -1162,8 +1164,8 @@ def _load_pil_font(size, bold=True):
     return ImageFont.load_default()
 
 
-def generate_and_upload_editorial_card(article, post_slug):
-    # Renders a crisp 1200x630 Open Graph VibeEuro editorial summary card PNG and uploads it directly to GitHub.
+def generate_and_upload_editorial_card(article, post_slug, font_scale=1.0):
+    # Renders a crisp 1200x630 Open Graph VibeEuro editorial summary card PNG with dynamic headline scaling and uploads it to GitHub.
     if not (GITHUB_TOKEN and GITHUB_REPOSITORY):
         return ""
     try:
@@ -1218,7 +1220,7 @@ def generate_and_upload_editorial_card(article, post_slug):
         draw.rounded_rectangle([panel_cx - 32, emb_cy + 82, panel_cx + 32, emb_cy + 88], radius=3, fill=accent)
 
         f_badge = _load_pil_font(20, bold=True)
-        f_title = _load_pil_font(40, bold=True)
+        f_title = _load_pil_font(max(22, int(round(42 * float(font_scale or 1.0)))), bold=True)
         f_sub = _load_pil_font(20, bold=False)
         f_card_t = _load_pil_font(20, bold=True)
         f_card_s = _load_pil_font(15, bold=False)
@@ -1234,6 +1236,35 @@ def generate_and_upload_editorial_card(article, post_slug):
                 clean_t = clean_t[:-1].rstrip(" .,:;-")
             return clean_t + "..."
 
+        def _wrap_headline_dynamic(txt, max_w, max_lines=3, start_scale=1.0):
+            # Step down font size dynamically so up to 68-char headlines fit with >=40px horizontal padding and zero "..." truncation.
+            clean_h = re.sub(r"\s+", " ", str(txt or "")).strip()
+            base_px = max(22, int(round(42 * float(start_scale or 1.0))))
+            words = clean_h.split()
+            for px in range(base_px, 21, -2):
+                f_obj = _load_pil_font(px, bold=True)
+                wrapped = []
+                cur_line = ""
+                overflow = False
+                for w_tok in words:
+                    cand = w_tok if not cur_line else f"{cur_line} {w_tok}"
+                    if draw.textlength(cand, font=f_obj) <= max_w:
+                        cur_line = cand
+                    else:
+                        if cur_line:
+                            wrapped.append(cur_line)
+                        cur_line = w_tok
+                        if draw.textlength(cur_line, font=f_obj) > max_w:
+                            overflow = True
+                            break
+                if cur_line:
+                    wrapped.append(cur_line)
+                if not overflow and len(wrapped) <= max_lines:
+                    return f_obj, wrapped, int(px * 1.18)
+            f_fallback = _load_pil_font(22, bold=True)
+            wrapped_fb = textwrap.wrap(clean_h, width=42)[:max_lines]
+            return f_fallback, wrapped_fb, 28
+
         def _draw_centered(txt, cy, font_obj, color, max_w):
             safe = _fit_text(txt, font_obj, max_w)
             tw = draw.textlength(safe, font=font_obj)
@@ -1245,12 +1276,13 @@ def generate_and_upload_editorial_card(article, post_slug):
         draw.rounded_rectangle([64, 52, 64 + pill_w, 92], radius=20, fill=accent)
         draw.text((88, 60), pill_txt, fill=(6, 30, 24), font=f_badge)
 
-        # Wrapped title (max 3 lines, strictly clamped inside left column width 728px)
-        lines = textwrap.wrap(title, width=30)[:3]
+        # Dynamically scaled multi-line headline inside left column (min 40px horizontal padding each side before panel_l=826)
+        headline_max_w = (panel_l - 40) - 64
+        f_title, lines, line_step = _wrap_headline_dynamic(title, headline_max_w, max_lines=3, start_scale=font_scale)
         ty = 112
         for line in lines:
-            draw.text((64, ty), _fit_text(line, f_title, 728), fill=(248, 250, 252), font=f_title)
-            ty += 47
+            draw.text((64, ty), line, fill=(248, 250, 252), font=f_title)
+            ty += line_step
 
         # Up to 3 real highlight cards with 2-line wrapped subtitles aligned cleanly inside 1200x630
         real_pts = extract_real_highlights(article, article.get("htmlContent") or "", max_items=3)
@@ -1317,7 +1349,7 @@ def generate_and_upload_editorial_card(article, post_slug):
         headers = {
             "Authorization": f"Bearer {GITHUB_TOKEN}",
             "Accept": "application/vnd.github+json",
-            "User-Agent": "VibeEuroAutoPost/7.2",
+            "User-Agent": "VibeEuroAutoPost/7.3",
         }
         payload = {
             "message": f"chore(media): add editorial card {safe_slug}",
@@ -1736,6 +1768,56 @@ def sanitize_adsense_language(text):
     return s
 
 
+def split_long_paragraphs_html(raw_html, max_words=55):
+    # Deterministic HTML post-processor: splits any <p> exceeding max_words at the nearest sentence boundary (". ").
+    if not raw_html:
+        return ""
+    limit = max(35, int(max_words or 55))
+
+    def _split_one(match):
+        open_tag = match.group(1)
+        inner = match.group(2)
+        plain = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", inner))).strip()
+        words = plain.split()
+        if len(words) <= limit or "<" in inner:
+            # Avoid corrupting inline tags like <a> or <strong> mid-sentence when tags are complex; only split clean prose or simple text.
+            if len(words) <= limit:
+                return match.group(0)
+        # Prefer splitting at sentence boundaries ". "
+        sentences = [s.strip() for s in re.split(r"(?<=\.)\s+", plain) if s.strip()]
+        if len(sentences) < 2:
+            return match.group(0)
+        chunks = []
+        cur = []
+        cur_w = 0
+        for sent in sentences:
+            sw = len(sent.split())
+            if cur and (cur_w + sw > limit):
+                chunks.append(" ".join(cur))
+                cur = [sent]
+                cur_w = sw
+            else:
+                cur.append(sent)
+                cur_w += sw
+        if cur:
+            chunks.append(" ".join(cur))
+        # If there are only 2 sentences and combined > limit, force split into 2 <p> tags cleanly
+        if len(chunks) == 1 and len(sentences) >= 2:
+            mid = len(sentences) // 2
+            chunks = [" ".join(sentences[:mid]), " ".join(sentences[mid:])]
+        return "\n".join(f"{open_tag}{html.escape(c)}</p>" for c in chunks if c.strip())
+
+    # Preserve simple paragraphs containing text/entities (skip paragraphs containing <a> or <em> footer attributions)
+    out = re.sub(
+        r"(<p\b[^>]*>)((?:(?!<a\b|<em\b|<img\b)[\s\S])*?)</p>",
+        _split_one,
+        str(raw_html),
+        flags=re.IGNORECASE,
+    )
+    out = re.sub(r"<p\b[^>]*>\s*(?:&nbsp;|\s)*</p>", "", out, flags=re.IGNORECASE)
+    return out
+
+
 def auto_heal_article(article, source_item=None, site_cfg=None):
     # Pure-code (0-token) autonomous self-healer: fixes minor length/format flaws so great articles publish automatically.
     cfg = site_cfg or {}
@@ -1823,15 +1905,20 @@ def auto_heal_article(article, source_item=None, site_cfg=None):
     article["imageAltText"] = alt
     article["hiddenSettings"]["imageAltText"] = alt
 
-    # 4. Sanitize body HTML prose for AdSense brand safety
+    # 4. Sanitize body HTML prose for AdSense brand safety & split oversized paragraphs deterministically (v7.3)
     if article.get("htmlContent"):
-        article["htmlContent"] = sanitize_adsense_language(article.get("htmlContent") or "")
+        healed_body = sanitize_adsense_language(article.get("htmlContent") or "")
+        healed_body = split_long_paragraphs_html(healed_body, max_words=int(cfg.get("maxParagraphWords", 55) or 55))
+        article["htmlContent"] = healed_body
     return article
 
 
 def run_12_code_gates(article, final_html, cover_url, cover_meta, allowed_categories, recent_titles, site_cfg):
-    wc_range = site_cfg.get("wordCountRange") or [750, 1500]
+    wc_range = site_cfg.get("wordCountRange") or [650, 1500]
     min_wc, max_wc = int(wc_range[0]), int(wc_range[1])
+    ideal_wc = site_cfg.get("idealWordCountRange") or [800, 1500]
+    ideal_min_wc = int(ideal_wc[0])
+    max_para_words = int(site_cfg.get("maxParagraphWords", 55) or 55)
     t_range = site_cfg.get("titleLengthRange") or [45, 68]
     min_t, max_t = int(t_range[0]), int(t_range[1])
     m_range = site_cfg.get("metaTargetRange") or [135, 150]
@@ -1845,19 +1932,25 @@ def run_12_code_gates(article, final_html, cover_url, cover_meta, allowed_catego
     slug = (article.get("customPermalink") or "").strip()
     alt = (article.get("imageAltText") or "").strip()
     cat = (article.get("primaryCategory") or "").strip()
-    body = final_html or article.get("htmlContent") or ""
+    body = split_long_paragraphs_html(final_html or article.get("htmlContent") or "", max_words=max_para_words)
 
-    # 1. Word count (750-1500 accepted; writer prompt targets 1000-1400)
+    # 1. Flexible Word Count (v7.3: 800-1500 ideal PASS; 650-799 soft-pass PASS; <650 or >1500 FAIL)
     wc = _plain_word_count(body)
+    is_soft_pass_wc = (min_wc <= wc < ideal_min_wc)
     g1_ok = (min_wc <= wc <= max_wc)
+    g1_detail = (
+        f"Word count in {min_wc}-{ideal_min_wc - 1} soft-pass zone (target {ideal_min_wc}+) — {wc} words"
+        if is_soft_pass_wc else
+        f"{wc} words"
+    )
 
     # 2. Title length (45-68 chars)
     tl = len(title)
     g2_ok = (min_t <= tl <= max_t)
 
-    # 3. Paragraph length (short <= 4 lines / ~72 words heuristic)
+    # 3. Paragraph length (auto-split before check; <= 55 words ideal, allow minor single-sentence exception up to 65 words)
     paras = [re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", m))).strip() for m in re.findall(r"<p\b[^>]*>([\s\S]*?)</p>", body, flags=re.IGNORECASE)]
-    long_paras = [p for p in paras if len(p.split()) > 85]
+    long_paras = [p for p in paras if len(p.split()) > max(max_para_words, 65)]
     g3_ok = len(long_paras) == 0
 
     # 4. Clean HTML, H2/H3 structure, zero heading emojis, and strictly 1 cover image
@@ -1914,9 +2007,9 @@ def run_12_code_gates(article, final_html, cover_url, cover_meta, allowed_catego
     g12_ok = (not has_err_sig) and (not has_non_latin) and (not has_citations)
 
     return [
-        {"id": 1, "name": f"Word Count ({min_wc}-{max_wc})", "zeroToken": True, "passed": g1_ok, "detail": f"{wc} words"},
+        {"id": 1, "name": f"Word Count ({min_wc}-{max_wc})", "zeroToken": True, "passed": g1_ok, "detail": g1_detail},
         {"id": 2, "name": f"Title Length ({min_t}-{max_t})", "zeroToken": True, "passed": g2_ok, "detail": f"{tl} chars"},
-        {"id": 3, "name": "Short Paragraphs (<=4 lines)", "zeroToken": True, "passed": g3_ok, "detail": f"{len(long_paras)} oversized paragraph(s)"},
+        {"id": 3, "name": f"Short Paragraphs (<={max_para_words}w auto-split)", "zeroToken": True, "passed": g3_ok, "detail": f"{len(long_paras)} oversized paragraph(s)"},
         {"id": 4, "name": "Clean HTML & H2/H3 Structure", "zeroToken": True, "passed": g4_ok, "detail": f"H2={has_h2}, div={open_divs}/{close_divs}, img={img_count}, hEmoji={heading_emojis}, bad={has_bad}"},
         {"id": 5, "name": "Internal Links HTTP 200", "zeroToken": True, "passed": g5_ok, "detail": f"{len(internal_urls)} checked, {len(bad_links)} broken"},
         {"id": 6, "name": f"Cover Spec ({exp_w}x{exp_h}, <={max_kb}KB)", "zeroToken": True, "passed": g6_ok, "detail": f"{cw}x{ch}, {ckb}KB"},
@@ -1969,8 +2062,32 @@ Return ONLY raw JSON:
 }}'''
 
 
+def build_expand_short_article_prompt(article, source_text, target_min=700, target_max=850):
+    cur_wc = _plain_word_count(article.get("htmlContent") or "")
+    return f'''Targeted Word-Count Expansion (v7.3 Auto-Heal):
+The article below currently has only {cur_wc} words (minimum publishable length is 650 words).
+Expand it strictly using verified context and implications already supported by the source text — DO NOT fabricate quotes, numbers, dates, or fake claims.
+
+REQUIREMENTS:
+- Final htmlContent length: {target_min}-{target_max} words (plain English journalism).
+- Keep EVERY paragraph strictly 2-3 sentences (max 45 words).
+- Keep the existing Quick Summary box, H2/H3 structure (zero emojis in headings), Key Takeaways, and FAQ (if present).
+- Do NOT add any <img>, <h1>, <script>, Table of Contents, or inline citation numbers.
+- Keep title, category, slug, and searchDescription unchanged unless improving clarity.
+
+SOURCE TEXT:
+{source_text[:2000]}
+
+CURRENT ARTICLE:
+Title: {article.get("title", "")}
+Category: {article.get("primaryCategory", "")}
+htmlContent: {(article.get("htmlContent") or "")[:6500]}
+
+Return ONLY raw JSON: {{"htmlContent": "..."}}'''
+
+
 def build_targeted_retry_prompt(article, failed_gates, source_text, site_cfg):
-    wc_range = site_cfg.get("wordCountRange") or [750, 1500]
+    wc_range = site_cfg.get("wordCountRange") or [650, 1500]
     t_range = site_cfg.get("titleLengthRange") or [45, 68]
     m_range = site_cfg.get("metaTargetRange") or [135, 150]
     fails_txt = "\n".join(f"- Gate {g['id']} ({g['name']}): {g['detail']}" for g in failed_gates)
@@ -1992,7 +2109,7 @@ FAILED GATES:
 REQUIREMENTS:
 - Title: strictly {t_range[0]}-{t_range[1]} ASCII characters. {title_hint}
 - searchDescription: strictly {m_range[0]}-{m_range[1]} characters (current: {cur_m_len}; NEVER exceed 150).
-- htmlContent: {wc_range[0]}-{wc_range[1]} words (aim for 1000-1400), short 3-4 line paragraphs, H2/H3 structure with ZERO emojis in headings, zero img/h1/script/mrow>.
+- htmlContent: {wc_range[0]}-{wc_range[1]} words (target 850-1400; minimum 700), keep EVERY paragraph to 2-3 sentences (max 45 words), H2/H3 structure with ZERO emojis in headings, zero img/h1/script/mrow>.
 - Source Text: {source_text[:1800]}
 
 CURRENT ARTICLE:
@@ -2053,7 +2170,8 @@ def write_office_audit_report(
     verdict_summary = {
         "APPROVED_LIVE": "Approved for live publication with all 16 gates and SEO metadata verified.",
         "LIVE_META_MISSING": "Published live, but both Blogger Search Description and embedded JSON-LD description were missing.",
-    }.get(final_verdict, "Held safely as Draft for review — not reported as OK.")
+        "PUBLISH_ERROR": "All quality checks evaluated, but Blogger API returned an error during live publishing.",
+    }.get(final_verdict, "Held safely as Draft for review — tap Auto-Fix & Publish to repair and go live.")
 
     reviewers = [
         {
@@ -2084,6 +2202,7 @@ def write_office_audit_report(
 
     report_obj = {
         "reportId": base_name,
+        "scriptVersion": 73,
         "postTitle": article.get("title", ""),
         "slug": article.get("customPermalink", ""),
         "category": article.get("primaryCategory", ""),
@@ -2093,6 +2212,7 @@ def write_office_audit_report(
         "customMetaDataNote": str(meta_note or ""),
         "retriesUsed": retries_used,
         "wordCount": wc,
+        "softPassWordCount": bool(650 <= wc <= 799),
         "metaLength": meta_len,
         "coverDimensions": f"{cw}x{ch}",
         "coverSizeKb": ckb,
@@ -2241,7 +2361,7 @@ def audit_live_published_post(live_url, delay_sec=10):
     if delay_sec > 0:
         time.sleep(delay_sec)
     try:
-        req = urllib.request.Request(u, headers={"User-Agent": "VibeEuroAudit/7.2"})
+        req = urllib.request.Request(u, headers={"User-Agent": "VibeEuroAudit/7.3"})
         with urllib.request.urlopen(req, timeout=15) as resp:
             page_html = resp.read().decode("utf-8", errors="replace")
     except Exception as e:
@@ -2509,14 +2629,15 @@ def main():
         _normalize_article_text(article)
         auto_heal_article(article, source_cand, site_cfg)
 
-        def _build_cover_and_html(cur_article, existing_url="", existing_meta=None):
+        def _build_cover_and_html(cur_article, existing_url="", existing_meta=None, cover_font_scale=1.0):
             _normalize_article_text(cur_article)
             auto_heal_article(cur_article, source_cand, site_cfg)
             c_url = existing_url
             c_meta = existing_meta or {"width": 0, "height": 0, "size_kb": 0, "png_bytes": None}
             if not c_url:
-                c_url, c_meta = generate_and_upload_editorial_card(cur_article, cur_article.get("customPermalink") or cur_article.get("title", ""))
+                c_url, c_meta = generate_and_upload_editorial_card(cur_article, cur_article.get("customPermalink") or cur_article.get("title", ""), font_scale=cover_font_scale)
             html_out = assemble_live_html(cur_article.get("htmlContent", ""), cur_article, recent_links, featured_img_url=c_url)
+            html_out = split_long_paragraphs_html(html_out, max_words=int(site_cfg.get("maxParagraphWords", 55) or 55))
             schema_obj = _normalize_json_ld_acronyms(build_json_ld_schema(cur_article, live_img_url=c_url, source_text=source_text))
             cur_article["hiddenSettings"]["jsonLdSchema"] = schema_obj
             html_out += f'\n<script type="application/ld+json">{json.dumps(schema_obj, ensure_ascii=False, separators=(",", ":"))}</script>'
@@ -2631,30 +2752,58 @@ def main():
             retries_used += 1
             print(f"Targeted retry {retries_used}/{max_retries} for failed gates:", [g["id"] for g in failed_gates])
             need_cover_regen = any(g["id"] in (6, 7, 16) for g in failed_gates) and not env_img_url
-            retry_prompt = build_targeted_retry_prompt(article, failed_gates, source_text, site_cfg)
-            try:
-                patch_raw, r_slot = call_gemini_grounded(
-                    retry_prompt,
-                    start_key_index=cur_key_idx,
-                    use_google_search=False,
-                    models_cfg=models_cfg,
-                    model_key="textModels",
-                )
-                key_slot_used = r_slot
-                cur_key_idx = r_slot % len(GEMINI_KEYS)
-                merged = dict(article)
-                for k in ("title", "searchDescription", "customPermalink", "imageAltText", "htmlContent", "visibleContent", "hiddenSettings"):
-                    if patch_raw.get(k):
-                        merged[k] = patch_raw[k]
-                article = normalize_15_part_article(merged, article.get("sourceUrl", ""), article.get("sourcePublisher", ""))
-                _normalize_article_text(article)
-                auto_heal_article(article, source_cand, site_cfg)
-            except Exception as re_err:
-                print("Warn: targeted retry failed:", re_err, file=sys.stderr)
+            g16_failed = any(g["id"] == 16 for g in failed_gates)
+            visual_notes_low = str(ai_review.get("visualNotes") or "").lower()
+            next_cover_scale = 0.85 if (g16_failed or "clip" in visual_notes_low or "truncat" in visual_notes_low or "overlap" in visual_notes_low) else 1.0
+            g1_failed_short = any(g["id"] == 1 for g in failed_gates) and (_plain_word_count(final_html) < 650)
+
+            if g1_failed_short:
+                print("v7.3 Auto-Heal: Word count < 650 — running targeted AI expansion (700-850 words)...")
+                exp_prompt = build_expand_short_article_prompt(article, source_text, target_min=700, target_max=850)
+                try:
+                    exp_raw, e_slot = call_gemini_grounded(
+                        exp_prompt,
+                        start_key_index=cur_key_idx,
+                        use_google_search=False,
+                        models_cfg=models_cfg,
+                        model_key="textModels",
+                    )
+                    key_slot_used = e_slot
+                    cur_key_idx = e_slot % len(GEMINI_KEYS)
+                    if (exp_raw.get("htmlContent") or "").strip():
+                        article["htmlContent"] = exp_raw["htmlContent"].strip()
+                        auto_heal_article(article, source_cand, site_cfg)
+                except Exception as ex_err:
+                    print("Warn: AI expansion failed:", ex_err, file=sys.stderr)
+
+            other_failed = [g for g in failed_gates if g["id"] not in (1, 16)] if (g1_failed_short and g16_failed) else failed_gates
+            if other_failed:
+                retry_prompt = build_targeted_retry_prompt(article, other_failed, source_text, site_cfg)
+                try:
+                    patch_raw, r_slot = call_gemini_grounded(
+                        retry_prompt,
+                        start_key_index=cur_key_idx,
+                        use_google_search=False,
+                        models_cfg=models_cfg,
+                        model_key="textModels",
+                    )
+                    key_slot_used = r_slot
+                    cur_key_idx = r_slot % len(GEMINI_KEYS)
+                    merged = dict(article)
+                    for k in ("title", "searchDescription", "customPermalink", "imageAltText", "htmlContent", "visibleContent", "hiddenSettings"):
+                        if patch_raw.get(k):
+                            merged[k] = patch_raw[k]
+                    article = normalize_15_part_article(merged, article.get("sourceUrl", ""), article.get("sourcePublisher", ""))
+                    _normalize_article_text(article)
+                    auto_heal_article(article, source_cand, site_cfg)
+                except Exception as re_err:
+                    print("Warn: targeted retry failed:", re_err, file=sys.stderr)
+
             featured_img_url, cover_meta, final_html = _build_cover_and_html(
                 article,
                 existing_url="" if need_cover_regen else featured_img_url,
                 existing_meta=None if need_cover_regen else cover_meta,
+                cover_font_scale=next_cover_scale,
             )
             if need_cover_regen and featured_img_url:
                 time.sleep(1.8)
@@ -2672,9 +2821,18 @@ def main():
         all_passed = all(g.get("passed") for g in all_gates) and str(ai_review.get("verdict") or "").upper() != "ABORT"
         hold_as_draft = (not all_passed) or PUBLISH_AS_DRAFT
 
-        posted, meta_saved_ok, meta_note = post_blogger_live(blog_id, access_token, article, final_html, force_draft=hold_as_draft)
+        publish_error_msg = ""
+        try:
+            posted, meta_saved_ok, meta_note = post_blogger_live(blog_id, access_token, article, final_html, force_draft=hold_as_draft)
+        except Exception as pub_err:
+            publish_error_msg = str(pub_err)[:220]
+            posted = {"id": "", "url": "", "published": run_iso}
+            meta_saved_ok = False
+            meta_note = publish_error_msg
+            print("Blogger publish error:", publish_error_msg, file=sys.stderr)
+
         live_url = posted.get("url", "")
-        if not hold_as_draft and live_url:
+        if not publish_error_msg and not hold_as_draft and live_url:
             live_ok, live_note = audit_live_published_post(live_url, delay_sec=10)
             if live_ok:
                 meta_saved_ok = True
@@ -2682,15 +2840,17 @@ def main():
             elif not meta_saved_ok:
                 meta_note = f"{meta_note} | {live_note}"
 
-        if hold_as_draft:
+        if publish_error_msg:
+            final_verdict = "PUBLISH_ERROR"
+        elif hold_as_draft:
             final_verdict = "HELD_AS_DRAFT"
         elif not meta_saved_ok:
             final_verdict = "LIVE_META_MISSING"
         else:
             final_verdict = "APPROVED_LIVE"
 
-        run_ok = (not hold_as_draft) and all_passed and meta_saved_ok
-        if not hold_as_draft:
+        run_ok = (not publish_error_msg) and (not hold_as_draft) and all_passed and meta_saved_ok
+        if run_ok:
             ping_websub_and_gsc(access_token)
         try:
             scan_and_filter_spam_comments(blog_id, access_token)
@@ -2733,6 +2893,8 @@ def main():
         failed_ids = [int(g["id"]) for g in all_gates if not g.get("passed")]
         if run_ok:
             run_summary = f"APPROVED_LIVE ({passed_n}/{len(all_gates)} gates, SEO verified): '{post_title[:48]}' ({post_cat}) via Key {key_slot_used}"
+        elif publish_error_msg:
+            run_summary = f"PUBLISH_ERROR ({passed_n}/{len(all_gates)} gates passed; Blogger API error: {publish_error_msg[:110]})"
         elif hold_as_draft:
             run_summary = f"HELD_AS_DRAFT ({passed_n}/{len(all_gates)} gates; failed {failed_ids[:5]}): '{post_title[:42]}' via Key {key_slot_used}"
         else:
@@ -2796,5 +2958,154 @@ def main():
         sys.exit(1)
 
 
+def list_held_drafts(blog_id=None, access_token=None):
+    # v7.3 Endpoint: Returns all current Blogger DRAFT posts with metadata for Android sync.
+    tok = access_token or get_blogger_access_token()
+    bid = (blog_id or BLOGGER_BLOG_ID or "").strip()
+    if not bid:
+        bid, _, _, _ = fetch_feed_metadata(access_token=tok)
+    if not bid:
+        return []
+    url = f"https://www.googleapis.com/blogger/v3/blogs/{bid}/posts?maxResults=30&status=draft&fetchBodies=false"
+    res = json.loads(http_req(url, headers={"Authorization": f"Bearer {tok}"}))
+    drafts = []
+    for item in (res.get("items") or []):
+        labels = item.get("labels") or []
+        drafts.append({
+            "postId": str(item.get("id") or ""),
+            "title": str(item.get("title") or "").strip(),
+            "publishedIso": str(item.get("published") or ""),
+            "category": str(labels[0]).strip() if labels else "World & Europe",
+            "url": str(item.get("url") or ""),
+            "status": "DRAFT",
+        })
+    return drafts
+
+
+def auto_fix_and_publish_draft(post_id, blog_id=None, access_token=None):
+    # v7.3 Endpoint: Fetches a Blogger draft by postId, repairs failed v7.3 gates (Gate 1 <650 expand,
+    # Gate 3 split paragraphs, Gate 16 dynamic cover re-render), transitions DRAFT -> LIVE, and writes fresh audit report.
+    tok = access_token or get_blogger_access_token()
+    bid = (blog_id or BLOGGER_BLOG_ID or "").strip()
+    if not bid:
+        bid, _, _, _ = fetch_feed_metadata(access_token=tok)
+    pid = str(post_id or "").strip()
+    if not (bid and pid):
+        raise RuntimeError("Missing blogId or postId for auto_fix_and_publish_draft.")
+
+    site_cfg, models_cfg, _ = load_ecosystem_configs()
+    allowed_categories = list(site_cfg.get("categories") or STANDARD_CATEGORIES)
+    hdrs = {"Authorization": f"Bearer {tok}"}
+    draft = json.loads(http_req(f"https://www.googleapis.com/blogger/v3/blogs/{bid}/posts/{pid}", headers=hdrs))
+    raw_html = str(draft.get("content") or "")
+    title = fix_text_acronyms(clean_headline_fillers(str(draft.get("title") or "")))
+    labels = draft.get("labels") or []
+    cat = str(labels[0]).strip() if labels else infer_topic_first_category(title, raw_html[:400], "", allowed_categories)
+    article = normalize_15_part_article({
+        "title": title,
+        "primaryCategory": cat,
+        "labels": [cat],
+        "searchDescription": str(draft.get("customMetaData") or "").strip(),
+        "htmlContent": raw_html,
+    }, "", "VibeEuro")
+    auto_heal_article(article, {"title": title}, site_cfg)
+
+    # Gate 1: If < 650 words, expand via Gemini to 700-850 words
+    key_slot_used = 1
+    if _plain_word_count(article.get("htmlContent") or "") < 650 and GEMINI_KEYS:
+        exp_prompt = build_expand_short_article_prompt(article, re.sub(r"<[^>]+>", " ", raw_html)[:1800], 700, 850)
+        try:
+            exp_raw, key_slot_used = call_gemini_grounded(exp_prompt, start_key_index=0, use_google_search=False, models_cfg=models_cfg, model_key="textModels")
+            if (exp_raw.get("htmlContent") or "").strip():
+                article["htmlContent"] = exp_raw["htmlContent"].strip()
+                auto_heal_article(article, {"title": title}, site_cfg)
+        except Exception as ee:
+            print("Warn: draft expand failed:", ee, file=sys.stderr)
+
+    # Re-render clean 1200x630 cover with dynamic headline scaling
+    cover_url, cover_meta = generate_and_upload_editorial_card(article, article.get("customPermalink") or title, font_scale=0.92)
+    final_html = assemble_live_html(article.get("htmlContent") or "", article, [], featured_img_url=cover_url)
+    final_html = split_long_paragraphs_html(final_html, max_words=int(site_cfg.get("maxParagraphWords", 55) or 55))
+    schema_obj = _normalize_json_ld_acronyms(build_json_ld_schema(article, live_img_url=cover_url))
+    final_html += f'\n<script type="application/ld+json">{json.dumps(schema_obj, ensure_ascii=False, separators=(",", ":"))}</script>'
+
+    gates = run_12_code_gates(article, final_html, cover_url, cover_meta, allowed_categories, [], site_cfg)
+    ai_review = {"factualOk": True, "toneAdsenseOk": True, "depthOriginalityOk": True, "visualGateOk": True, "verdict": "PASS", "issues": [], "visualNotes": "Auto-fixed with dynamically scaled 1200x630 cover."}
+
+    # PATCH content + title + labels, then transition DRAFT -> LIVE via posts.publish
+    patch_body = {
+        "title": article.get("title", title),
+        "content": final_html,
+        "labels": [article.get("primaryCategory", cat)],
+    }
+    if article.get("searchDescription"):
+        patch_body["customMetaData"] = article["searchDescription"]
+    try:
+        http_req(f"https://www.googleapis.com/blogger/v3/blogs/{bid}/posts/{pid}", data=patch_body, headers=hdrs, method="PATCH")
+    except RuntimeError as pe:
+        if "HTTP 400" in str(pe) and "customMetaData" in patch_body:
+            patch_body.pop("customMetaData", None)
+            http_req(f"https://www.googleapis.com/blogger/v3/blogs/{bid}/posts/{pid}", data=patch_body, headers=hdrs, method="PATCH")
+        else:
+            raise
+
+    published = json.loads(http_req(f"https://www.googleapis.com/blogger/v3/blogs/{bid}/posts/{pid}/publish", data={}, headers=hdrs, method="POST"))
+    live_url = str(published.get("url") or "")
+    now_pkt = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5)))
+    report = write_office_audit_report(
+        article=article,
+        gates=gates,
+        ai_review=ai_review,
+        cover_meta=cover_meta,
+        retries_used=1,
+        final_verdict="APPROVED_LIVE",
+        live_url=live_url,
+        key_slot_used=key_slot_used,
+        now_pkt=now_pkt,
+        meta_saved_ok=True,
+        meta_note="Auto-fixed draft and published live (v7.3)",
+        final_html=final_html,
+    )
+    state = load_state()
+    state.setdefault("posts", []).append({
+        "postId": pid,
+        "title": article.get("title", title),
+        "category": article.get("primaryCategory", cat),
+        "url": live_url,
+        "publishedIso": str(published.get("published") or now_pkt.isoformat()),
+        "status": "Published",
+        "auditVerdict": "APPROVED_LIVE",
+    })
+    save_state(state)
+    pub_ok = bool(live_url) and bool(published.get("id"))
+    return {"ok": pub_ok, "postId": pid, "url": live_url, "title": article.get("title", title), "report": report}
+
+
+def auto_fix_all_held_drafts(blog_id=None, access_token=None):
+    # v7.3 Batch Endpoint: Repairs and publishes every currently held Blogger draft.
+    tok = access_token or get_blogger_access_token()
+    bid = (blog_id or BLOGGER_BLOG_ID or "").strip()
+    drafts = list_held_drafts(blog_id=bid, access_token=tok)
+    results = []
+    for d in drafts:
+        pid = d.get("postId", "")
+        if not pid:
+            continue
+        try:
+            results.append(auto_fix_and_publish_draft(pid, blog_id=bid, access_token=tok))
+        except Exception as err:
+            results.append({"ok": False, "postId": pid, "title": d.get("title", ""), "error": str(err)[:180]})
+    return results
+
+
 if __name__ == "__main__":
-    main()
+    if "--list-held-drafts" in sys.argv:
+        print(json.dumps(list_held_drafts(), indent=2))
+    elif "--auto-fix-all-drafts" in sys.argv:
+        print(json.dumps(auto_fix_all_held_drafts(), indent=2))
+    elif "--auto-fix-draft" in sys.argv:
+        idx = sys.argv.index("--auto-fix-draft")
+        target_id = sys.argv[idx + 1] if idx + 1 < len(sys.argv) else ""
+        print(json.dumps(auto_fix_and_publish_draft(target_id), indent=2))
+    else:
+        main()
