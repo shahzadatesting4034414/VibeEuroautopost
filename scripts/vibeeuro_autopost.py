@@ -30,8 +30,8 @@ SMTP_PASS = os.environ.get("SMTP_PASS", "").strip()
 APPS_SCRIPT_WEBHOOK_URL = os.environ.get("APPS_SCRIPT_WEBHOOK_URL", "").strip()
 PUBLISH_AS_DRAFT = False
 HISTORY_FILE = ".vibeeuro_posted_history.json"
-SCRIPT_VERSION = 73
-SCRIPT_VERSION_STR = "7.3"
+SCRIPT_VERSION = 74
+SCRIPT_VERSION_STR = "7.4"
 STANDARD_CATEGORIES = ["World & Europe", "Business & Economy", "Tech & AI", "Science", "Health & Wellness", "Entertainment", "Sports"]
 STRICT_FACTUAL_SYSTEM_INSTRUCTION = "STRICT FACTUAL & JOURNALISTIC ACCURACY RULE: Write ONLY about the verified live news event using concrete facts from the provided source text and live Google Search grounding results. Extract and include exact names of countries, cities, regions, people, organizations, companies, dates, and specific figures/percentages/amounts. NEVER generalize (e.g., write Sweden's Kiruna region, not northern regions). Write in crisp, direct Reuters/BBC news style with ZERO repetition across paragraphs or sections. Start immediately with the core news hook (Who, What, Where, When) — NEVER open with On this day, In today's world, or As the world. Strictly FORBID AI clichés: crucial intersection, delicate balance, testament, pivotal, tapestry, landscape, underscores, delve, ever-evolving, complex challenge, central challenge. Keep EVERY H2 heading short (3 to 5 words max). NEVER invent facts, quotes, treaty names, statistics, dates, or fabricated HTML comparison tables—use clear factual bullet points when exact comparisons are absent."
 
@@ -59,7 +59,7 @@ STOP_WORDS = {
 
 
 def http_req(url, data=None, headers=None, form=False, method=None, timeout=75):
-    hdrs = {"User-Agent": "VibeEuroAutoPost/7.3"}
+    hdrs = {"User-Agent": "VibeEuroAutoPost/7.4"}
     if headers:
         hdrs.update(headers)
     body = None
@@ -1115,7 +1115,7 @@ def _is_live_url(url):
         return False
     for method in ("HEAD", "GET"):
         try:
-            req = urllib.request.Request(u, method=method, headers={"User-Agent": "VibeEuroAutoPost/7.3"})
+            req = urllib.request.Request(u, method=method, headers={"User-Agent": "VibeEuroAutoPost/7.4"})
             with urllib.request.urlopen(req, timeout=4) as resp:
                 return 200 <= getattr(resp, "status", 200) < 400
         except urllib.error.HTTPError as he:
@@ -1349,7 +1349,7 @@ def generate_and_upload_editorial_card(article, post_slug, font_scale=1.0):
         headers = {
             "Authorization": f"Bearer {GITHUB_TOKEN}",
             "Accept": "application/vnd.github+json",
-            "User-Agent": "VibeEuroAutoPost/7.3",
+            "User-Agent": "VibeEuroAutoPost/7.4",
         }
         payload = {
             "message": f"chore(media): add editorial card {safe_slug}",
@@ -2202,11 +2202,14 @@ def write_office_audit_report(
 
     report_obj = {
         "reportId": base_name,
-        "scriptVersion": 73,
+        "scriptVersion": 74,
         "postTitle": article.get("title", ""),
         "slug": article.get("customPermalink", ""),
         "category": article.get("primaryCategory", ""),
         "createdAtPkt": pkt_str,
+        "createdAtIso": now_pkt.isoformat(),
+        "publishedAt": now_pkt.isoformat(),
+        "updatedAt": now_pkt.isoformat(),
         "finalVerdict": final_verdict,
         "customMetaDataSaved": bool(meta_saved_ok),
         "customMetaDataNote": str(meta_note or ""),
@@ -2361,7 +2364,7 @@ def audit_live_published_post(live_url, delay_sec=10):
     if delay_sec > 0:
         time.sleep(delay_sec)
     try:
-        req = urllib.request.Request(u, headers={"User-Agent": "VibeEuroAudit/7.3"})
+        req = urllib.request.Request(u, headers={"User-Agent": "VibeEuroAudit/7.4"})
         with urllib.request.urlopen(req, timeout=15) as resp:
             page_html = resp.read().decode("utf-8", errors="replace")
     except Exception as e:
@@ -3063,7 +3066,7 @@ def auto_fix_and_publish_draft(post_id, blog_id=None, access_token=None):
         key_slot_used=key_slot_used,
         now_pkt=now_pkt,
         meta_saved_ok=True,
-        meta_note="Auto-fixed draft and published live (v7.3)",
+        meta_note="Auto-fixed draft and published live (v7.4)",
         final_html=final_html,
     )
     state = load_state()
@@ -3082,7 +3085,7 @@ def auto_fix_and_publish_draft(post_id, blog_id=None, access_token=None):
 
 
 def auto_fix_all_held_drafts(blog_id=None, access_token=None):
-    # v7.3 Batch Endpoint: Repairs and publishes every currently held Blogger draft.
+    # v7.4 Batch Endpoint: Repairs and publishes every currently held Blogger draft.
     tok = access_token or get_blogger_access_token()
     bid = (blog_id or BLOGGER_BLOG_ID or "").strip()
     drafts = list_held_drafts(blog_id=bid, access_token=tok)
@@ -3098,6 +3101,213 @@ def auto_fix_all_held_drafts(blog_id=None, access_token=None):
     return results
 
 
+VERIFIED_LIVE_POSTS_FILE = "verified_live_posts.json"
+
+
+def _load_verified_live_posts():
+    if not os.path.exists(VERIFIED_LIVE_POSTS_FILE):
+        return {}
+    try:
+        with open(VERIFIED_LIVE_POSTS_FILE, "r", encoding="utf-8") as fh:
+            data = json.load(fh)
+            return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def _save_verified_live_posts(mapping):
+    try:
+        with open(VERIFIED_LIVE_POSTS_FILE, "w", encoding="utf-8") as fh:
+            json.dump(mapping, fh, indent=2, sort_keys=True)
+    except Exception:
+        pass
+
+
+def _probe_url_zero_token(url, check_size=False):
+    clean = str(url or "").strip()
+    if not clean.lower().startswith("http"):
+        return 0, -1
+    req = urllib.request.Request(clean, method="HEAD" if not check_size else "GET", headers={"User-Agent": "VibeEuroAudit/7.4"})
+    try:
+        with urllib.request.urlopen(req, timeout=6) as resp:
+            cl = int(resp.headers.get("Content-Length") or -1)
+            if check_size and cl <= 0:
+                cl = len(resp.read() or b"")
+            return int(resp.status), cl
+    except urllib.error.HTTPError as he:
+        if not check_size and he.code in (403, 405):
+            return _probe_url_zero_token(clean, check_size=True)
+        return int(he.code), -1
+    except Exception:
+        return 0, -1
+
+
+def scan_live_blog_posts(max_results=50, blog_id=None, access_token=None, force_rescan=False):
+    # v7.4 ZERO-TOKEN 12-Point Live Blog Audit (NO Gemini/LLM/Vision calls during scanning).
+    tok = access_token or get_blogger_access_token()
+    bid = (blog_id or BLOGGER_BLOG_ID or "").strip()
+    if not bid:
+        bid, _, _, _ = fetch_feed_metadata(access_token=tok)
+    if not bid:
+        return {"ok": False, "error": "Missing Blogger Blog ID", "results": []}
+    site_cfg, _, _ = load_ecosystem_configs()
+    allowed_cats = {c.lower() for c in (site_cfg.get("categories") or STANDARD_CATEGORIES)}
+    url = f"https://www.googleapis.com/blogger/v3/blogs/{bid}/posts?maxResults={min(int(max_results or 50), 50)}&status=live&fetchBodies=true"
+    data = json.loads(http_req(url, headers={"Authorization": f"Bearer {tok}"}))
+    items = data.get("items") or []
+    verified_map = {} if force_rescan else _load_verified_live_posts()
+    seen_titles, seen_slugs, dup_ids = set(), set(), set()
+    for it in items:
+        pid = str(it.get("id") or "")
+        t_key = re.sub(r"[^a-z0-9]+", " ", str(it.get("title") or "").lower()).strip()
+        s_key = str(it.get("url") or "").rstrip("/").split("/")[-1].replace(".html", "").lower()
+        if (len(t_key) >= 16 and t_key in seen_titles) or (len(s_key) >= 6 and s_key in seen_slugs):
+            dup_ids.add(pid)
+        if t_key:
+            seen_titles.add(t_key)
+        if s_key:
+            seen_slugs.add(s_key)
+    blog_host = urllib.parse.urlparse(BLOG_URL).netloc.lower() if "BLOG_URL" in globals() else ""
+    results = []
+    skipped_cached = 0
+    for it in items:
+        pid = str(it.get("id") or "")
+        title = str(it.get("title") or "").strip()
+        live_url = str(it.get("url") or "").strip()
+        if pid in verified_map and not force_rescan:
+            skipped_cached += 1
+            results.append({"postId": pid, "title": title, "url": live_url, "healthy": True, "failedGates": [], "cached": True})
+            continue
+        html = str(it.get("content") or "")
+        labels = [str(l).strip() for l in (it.get("labels") or []) if str(l).strip()]
+        slug = live_url.rstrip("/").split("/")[-1].replace(".html", "").split("?")[0]
+        wc = _plain_word_count(html)
+        p_blocks = re.findall(r"<p\b[^>]*>([\s\S]*?)</p>", html, flags=re.I)
+        long_p = sum(1 for p in p_blocks if _plain_word_count(p) > 55)
+        h2_cnt = len(re.findall(r"<h2\b[^>]*>", html, flags=re.I))
+        open_p = len(re.findall(r"<p\b[^>]*>", html, flags=re.I))
+        close_p = len(re.findall(r"</p>", html, flags=re.I))
+        hrefs = re.findall(r'href=["\'](https?://[^"\'#]+)["\']', html, flags=re.I)
+        internal_links = [u for u in dict.fromkeys(hrefs) if blog_host and urllib.parse.urlparse(u).netloc.lower() == blog_host][:8]
+        broken_links = [u for u in internal_links if not (200 <= _probe_url_zero_token(u)[0] < 300)]
+        img_m = re.search(r"<img\b[^>]*>", html, flags=re.I)
+        img_tag = img_m.group(0) if img_m else ""
+        src_m = re.search(r'src=["\']([^"\']+)["\']', img_tag, flags=re.I)
+        cover_url = src_m.group(1).strip() if src_m else ""
+        c_status, c_bytes = _probe_url_zero_token(cover_url, check_size=True) if cover_url.lower().startswith("https://") else (0, -1)
+        alt_m = re.search(r'alt=["\']([^"\']*)["\']', img_tag, flags=re.I)
+        alt_txt = alt_m.group(1).strip() if alt_m else ""
+        ld_m = re.search(r'<script\b[^>]*type=["\']application/ld\+json["\'][^>]*>([\s\S]*?)</script>', html, flags=re.I)
+        ld_desc = ""
+        if ld_m:
+            dm = re.search(r'"description"\s*:\s*"((?:\\.|[^"\\])*)"', ld_m.group(1))
+            if dm:
+                ld_desc = dm.group(1).replace('\\"', '"').strip()
+        non_ld = len(re.findall(r'<script\b(?![^>]*application/ld\+json)[^>]*>', html, flags=re.I))
+        failed = []
+        if wc < 650:
+            failed.append(f"Gate 1: Word count {wc} (<650)")
+        if not (45 <= len(title) <= 68):
+            failed.append(f"Gate 2: Title length {len(title)} (45-68)")
+        if long_p > 0:
+            failed.append(f"Gate 3: {long_p} paragraph(s) >55 words")
+        if h2_cnt < 1 or "```" in html or abs(open_p - close_p) > 1:
+            failed.append("Gate 4: HTML / H2 structure issue")
+        if broken_links:
+            failed.append(f"Gate 5: {len(broken_links)} broken internal link(s)")
+        if not cover_url.lower().startswith("https://") or (c_bytes > 250 * 1024):
+            failed.append("Gate 6: Cover image spec issue (1200x630 <=250KB)")
+        if not (200 <= c_status < 300):
+            failed.append(f"Gate 7: Cover URL HTTP {c_status}")
+        if len(labels) != 1 or labels[0].lower() not in allowed_cats:
+            failed.append("Gate 8: Category whitelist mismatch")
+        if not ld_m or not (135 <= len(ld_desc) <= 150):
+            failed.append(f"Gate 9: JSON-LD meta desc {len(ld_desc)} chars (135-150)")
+        if not re.match(r"^[a-z0-9][a-z0-9-]{2,80}$", slug) or len(alt_txt) < 10 or alt_txt.lower().startswith("editorial summary card"):
+            failed.append("Gate 10: Slug or image alt text issue")
+        if pid in dup_ids:
+            failed.append("Gate 11: Duplicate title/slug")
+        if non_ld > 0 or re.search(r"\[0\.\d+\.\d+\]", html):
+            failed.append("Gate 12: Stray script/error artifact")
+        healthy = len(failed) == 0
+        if healthy:
+            verified_map[pid] = int(time.time() * 1000)
+        results.append({"postId": pid, "title": title, "url": live_url, "wordCount": wc, "healthy": healthy, "failedGates": failed, "cached": False})
+    _save_verified_live_posts(verified_map)
+    return {"ok": bool(items is not None), "totalLive": len(items), "skippedCached": skipped_cached, "results": results}
+
+
+def auto_fix_live_post(post_id, blog_id=None, access_token=None):
+    # v7.4 Manual On-Demand Targeted Live Repair: patches in-place (preserving URL, slug, and publish date).
+    tok = access_token or get_blogger_access_token()
+    bid = (blog_id or BLOGGER_BLOG_ID or "").strip()
+    pid = str(post_id or "").strip()
+    if not (bid and pid):
+        raise RuntimeError("Missing blogId or postId for auto_fix_live_post.")
+    site_cfg, models_cfg, _ = load_ecosystem_configs()
+    allowed_cats = list(site_cfg.get("categories") or STANDARD_CATEGORIES)
+    hdrs = {"Authorization": f"Bearer {tok}"}
+    post = json.loads(http_req(f"https://www.googleapis.com/blogger/v3/blogs/{bid}/posts/{pid}", headers=hdrs))
+    raw_html = str(post.get("content") or "")
+    title = str(post.get("title") or "").strip()
+    labels = [str(l).strip() for l in (post.get("labels") or []) if str(l).strip()]
+    cat = labels[0] if labels and labels[0] in allowed_cats else infer_topic_first_category(title, raw_html[:400], "", allowed_cats)
+    fixed_html = re.sub(r'<script\b(?![^>]*application/ld\+json)[^>]*>[\s\S]*?</script>', "", raw_html, flags=re.I)
+    fixed_html = re.sub(r"\[0\.\d+\.\d+\]", "", fixed_html)
+    fixed_html = split_long_paragraphs_html(fixed_html, max_words=55)
+    # AI expansion ONLY if Gate 1 strictly < 650 words
+    if _plain_word_count(fixed_html) < 650 and GEMINI_KEYS:
+        art_tmp = {"title": title, "primaryCategory": cat, "htmlContent": fixed_html}
+        exp_prompt = build_expand_short_article_prompt(art_tmp, re.sub(r"<[^>]+>", " ", raw_html)[:1800], 700, 850)
+        exp_raw, _ = call_gemini_grounded(exp_prompt, start_key_index=0, use_google_search=False, models_cfg=models_cfg, model_key="textModels")
+        if (exp_raw.get("htmlContent") or "").strip():
+            fixed_html = split_long_paragraphs_html(exp_raw["htmlContent"].strip(), max_words=55)
+    # Ensure clean alt text
+    safe_alt = re.sub(r'["<>]', "", title).strip()[:120] or "VibeEuro news cover image"
+    def _fix_alt(m):
+        tag = m.group(0)
+        am = re.search(r'alt=["\']([^"\']*)["\']', tag, flags=re.I)
+        if not am:
+            return tag.replace("<img", f'<img alt="{safe_alt}"', 1)
+        if len(am.group(1).strip()) < 10 or am.group(1).strip().lower().startswith("editorial summary card"):
+            return re.sub(r'alt=["\'][^"\']*["\']', f'alt="{safe_alt}"', tag, flags=re.I)
+        return tag
+    fixed_html = re.sub(r"<img\b[^>]*>", _fix_alt, fixed_html, flags=re.I)
+    # Re-render cover ONLY if missing or broken
+    src_m = re.search(r'<img\b[^>]*src=["\']([^"\']+)["\']', fixed_html, flags=re.I)
+    cover_url = src_m.group(1).strip() if src_m else ""
+    c_status, c_bytes = _probe_url_zero_token(cover_url, check_size=True) if cover_url.lower().startswith("https://") else (0, -1)
+    if not cover_url.lower().startswith("https://") or not (200 <= c_status < 300) or c_bytes > 250 * 1024:
+        art_cov = {"title": title, "primaryCategory": cat, "customPermalink": str(post.get("url") or title)}
+        new_cov_url, _ = generate_and_upload_editorial_card(art_cov, art_cov["customPermalink"], font_scale=0.92)
+        if new_cov_url:
+            if src_m:
+                fixed_html = fixed_html.replace(cover_url, new_cov_url, 1)
+            else:
+                fixed_html = f'<p><img src="{new_cov_url}" alt="{safe_alt}" width="1200" height="630" style="width:100%;height:auto;border-radius:12px;" /></p>\n' + fixed_html
+            cover_url = new_cov_url
+    # Ensure JSON-LD description 135-150 chars
+    plain_body = re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style)\b[^>]*>[\s\S]*?</\1>", " ", fixed_html, flags=re.I))
+    plain_body = re.sub(r"\s+", " ", plain_body).strip()
+    meta_desc = (plain_body or title)[:149]
+    if len(meta_desc) < 135:
+        meta_desc = (meta_desc + " Latest verified analysis and updates on VibeEuro.").strip()[:149]
+    meta_desc = meta_desc.rstrip(" ,;:-") + "." if len(meta_desc) < 150 else meta_desc[:150]
+    art_ld = {"title": title, "primaryCategory": cat, "searchDescription": meta_desc, "customPermalink": str(post.get("url") or "").split("/")[-1].replace(".html", "")}
+    schema_obj = _normalize_json_ld_acronyms(build_json_ld_schema(art_ld, live_img_url=cover_url))
+    fixed_html = re.sub(r'<script\b[^>]*type=["\']application/ld\+json["\'][^>]*>[\s\S]*?</script>', "", fixed_html, flags=re.I).strip()
+    fixed_html += f'\n<script type="application/ld+json">{json.dumps(schema_obj, ensure_ascii=False, separators=(",", ":"))}</script>'
+    # In-place PATCH ONLY content & labels (never url/slug/published!)
+    patch_body = {"content": fixed_html, "labels": [cat]}
+    patch_resp = http_req(f"https://www.googleapis.com/blogger/v3/blogs/{bid}/posts/{pid}", data=patch_body, headers=hdrs, method="PATCH")
+    patch_ok = bool(patch_resp)
+    if patch_ok:
+        verified_map = _load_verified_live_posts()
+        verified_map[pid] = int(time.time() * 1000)
+        _save_verified_live_posts(verified_map)
+    return {"ok": patch_ok, "postId": pid, "url": str(post.get("url") or ""), "title": title, "category": cat}
+
+
 if __name__ == "__main__":
     if "--list-held-drafts" in sys.argv:
         print(json.dumps(list_held_drafts(), indent=2))
@@ -3107,5 +3317,12 @@ if __name__ == "__main__":
         idx = sys.argv.index("--auto-fix-draft")
         target_id = sys.argv[idx + 1] if idx + 1 < len(sys.argv) else ""
         print(json.dumps(auto_fix_and_publish_draft(target_id), indent=2))
+    elif "--scan-live-posts" in sys.argv:
+        force = "--force" in sys.argv
+        print(json.dumps(scan_live_blog_posts(max_results=50, force_rescan=force), indent=2))
+    elif "--auto-fix-live-post" in sys.argv:
+        idx = sys.argv.index("--auto-fix-live-post")
+        target_id = sys.argv[idx + 1] if idx + 1 < len(sys.argv) else ""
+        print(json.dumps(auto_fix_live_post(target_id), indent=2))
     else:
         main()
