@@ -1,0 +1,164 @@
+{
+  "reportId": "audit-2026-12-29-uk-recruitment-chief-warns-ai-devouring-graduate",
+  "scriptVersion": 74,
+  "postTitle": "UK Recruitment Chief Warns AI is Devouring Graduate Job Market",
+  "slug": "uk-recruitment-chief-warns-ai-devouring-graduate-job-mar",
+  "category": "Tech & AI",
+  "createdAtPkt": "Dec 29, 2026 • 04:41 PM PKT",
+  "createdAtIso": "2026-12-29T16:41:08.320531+05:00",
+  "publishedAt": "2026-12-29T16:41:08.320531+05:00",
+  "updatedAt": "2026-12-29T16:41:08.320531+05:00",
+  "finalVerdict": "APPROVED_LIVE",
+  "customMetaDataSaved": true,
+  "customMetaDataNote": "PASS — Embedded SEO JSON-LD verified (145 chars; Blogger API v3 omits customMetaData after 4s PATCH)",
+  "retriesUsed": 1,
+  "wordCount": 738,
+  "softPassWordCount": true,
+  "metaLength": 145,
+  "coverDimensions": "1200x630",
+  "coverSizeKb": 68,
+  "liveUrl": "https://vibeeuro.blogspot.com/2026/12/uk-recruitment-chief-warns-ai-is.html",
+  "apiKeySlotUsed": 1,
+  "gates": [
+    {
+      "id": 1,
+      "name": "Word Count (650-1500)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Word count in 650-799 soft-pass zone (target 800+) — 738 words"
+    },
+    {
+      "id": 2,
+      "name": "Title Length (45-68)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "62 chars"
+    },
+    {
+      "id": 3,
+      "name": "Short Paragraphs (<=55w auto-split)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "0 oversized paragraph(s)"
+    },
+    {
+      "id": 4,
+      "name": "Clean HTML & H2/H3 Structure",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "H2=True, div=5/5, img=1, hEmoji=0, bad=False"
+    },
+    {
+      "id": 5,
+      "name": "Internal Links HTTP 200",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "3 checked, 0 broken"
+    },
+    {
+      "id": 6,
+      "name": "Cover Spec (1200x630, <=250KB)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "1200x630, 68KB"
+    },
+    {
+      "id": 7,
+      "name": "Live Cover URL HTTP 200",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "id": 8,
+      "name": "Category Whitelist Match",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Tech & AI"
+    },
+    {
+      "id": 9,
+      "name": "Meta Description (135-150)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "145 chars"
+    },
+    {
+      "id": 10,
+      "name": "Clean Slug & Alt Text",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "slug='uk-recruitment-chief-warns-ai-devour', alt=85c"
+    },
+    {
+      "id": 11,
+      "name": "Duplicate Ledger Check",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Unique"
+    },
+    {
+      "id": 12,
+      "name": "Anti-Error, Script & Citation Check",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Clean"
+    },
+    {
+      "id": 13,
+      "name": "Factual Consistency (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Verified"
+    },
+    {
+      "id": 14,
+      "name": "Tone & AdSense Policy (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Compliant"
+    },
+    {
+      "id": 15,
+      "name": "Depth & Originality (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Substantial"
+    },
+    {
+      "id": 16,
+      "name": "Cover Vision Check (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "The image is clean, text contrast is high, no clipping detected, and VibeEuro branding is clearly visible."
+    }
+  ],
+  "reviewers": [
+    {
+      "role": "Editorial & Fact Reviewer",
+      "verdict": "PASS",
+      "summary": "All gates passed successfully. Factual data aligns with the source text, tone is neutral journalistic English, and depth is comprehensive without repetition.",
+      "notes": []
+    },
+    {
+      "role": "Visual & Branding Reviewer",
+      "verdict": "PASS",
+      "summary": "The image is clean, text contrast is high, no clipping detected, and VibeEuro branding is clearly visible.",
+      "notes": []
+    },
+    {
+      "role": "Technical & SEO Reviewer",
+      "verdict": "PASS",
+      "summary": "Meta 145/150 chars (PASS — Embedded SEO JSON-LD verified (145 chars; Blogger API v3 omits customMetaData after 4s PATCH)), slug 'uk-recruitment-chief-warns-ai-devouring-graduate-job-mar', category 'Tech & AI', HTML & link checks completed.",
+      "notes": []
+    },
+    {
+      "role": "Chief Compliance & AdSense Policy Auditor",
+      "verdict": "APPROVED_LIVE",
+      "summary": "Passed 16/16 verification gates after 1/2 targeted retries. Approved for live publication with all 16 gates and SEO metadata verified.",
+      "notes": [
+        "All AdSense safety, metadata, and compliance checks passed."
+      ]
+    }
+  ]
+}

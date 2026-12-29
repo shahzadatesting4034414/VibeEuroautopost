@@ -1,5 +1,5 @@
 {
-  "nextKeyIndex": 0,
+  "nextKeyIndex": 1,
   "posts": [
     {
       "postId": "532256838940753639",
@@ -1318,16 +1318,21 @@
       "apiKeySlotUsed": 2,
       "auditVerdict": "APPROVED_LIVE",
       "customMetaDataSaved": true
+    },
+    {
+      "postId": "6064326546240346218",
+      "title": "UK Recruitment Chief Warns AI is Devouring Graduate Job Market",
+      "category": "Tech & AI",
+      "url": "https://vibeeuro.blogspot.com/2026/12/uk-recruitment-chief-warns-ai-is.html",
+      "publishedIso": "2026-12-29T16:41:44+05:00",
+      "createdAt": "2026-12-29T16:41:44+05:00",
+      "status": "Published",
+      "apiKeySlotUsed": 1,
+      "auditVerdict": "APPROVED_LIVE",
+      "customMetaDataSaved": true
     }
   ],
   "runs": [
-    {
-      "runAtIso": "2026-12-19T20:30:36-08:00",
-      "ok": true,
-      "summary": "Published 'We Must Not Destroy the Magic of Europe: Latest Developments' (World & Europe) via Key 2",
-      "apiKeySlotUsed": 2,
-      "eventId": "gh-202612200430"
-    },
     {
       "runAtIso": "2026-12-20T00:36:15-08:00",
       "ok": true,
@@ -1714,6 +1719,15 @@
       "eventId": "gh-202612282335",
       "auditVerdict": "APPROVED_LIVE",
       "customMetaDataSaved": true
+    },
+    {
+      "runAtIso": "2026-12-29T16:41:44+05:00",
+      "ok": true,
+      "summary": "APPROVED_LIVE (16/16 gates, SEO verified): 'UK Recruitment Chief Warns AI is Devouring Gradu' (Tech & AI) via Key 1",
+      "apiKeySlotUsed": 1,
+      "eventId": "gh-202612291141",
+      "auditVerdict": "APPROVED_LIVE",
+      "customMetaDataSaved": true
     }
   ],
   "deliveredEventIds": [
@@ -1774,6 +1788,7 @@
     "gh-202612280352",
     "gh-202612281143",
     "gh-202612281544",
-    "gh-202612282335"
+    "gh-202612282335",
+    "gh-202612291141"
   ]
 }
