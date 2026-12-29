@@ -1334,13 +1334,6 @@
   ],
   "runs": [
     {
-      "runAtIso": "2026-12-20T00:36:15-08:00",
-      "ok": true,
-      "summary": "Published 'Will Russia Attack Europe? Examining Current Security Discus' (World & Europe) via Key 1",
-      "apiKeySlotUsed": 1,
-      "eventId": "gh-202612200836"
-    },
-    {
       "runAtIso": "2026-12-20T04:36:23-08:00",
       "ok": true,
       "summary": "Published 'Europe Continues New Era of Weather Forecasting with MetOp-S' (World & Europe) via Key 1",
@@ -1728,6 +1721,13 @@
       "eventId": "gh-202612291141",
       "auditVerdict": "APPROVED_LIVE",
       "customMetaDataSaved": true
+    },
+    {
+      "runAtIso": "2026-12-29T15:44:08Z",
+      "ok": false,
+      "summary": "All 2 Gemini Keys Exhausted/Failed — Key 2: gemini-3.5-flash-lite: HTTP 400 Bad Request: { \"error\": { \"code\": 400, \"message\": \"Request contains an invalid argument.\", \"status\": \"INVALID_A | Key 1: gemini-3.5-flash-lite: ",
+      "apiKeySlotUsed": 0,
+      "eventId": "gh-202612291544"
     }
   ],
   "deliveredEventIds": [
@@ -1789,6 +1789,7 @@
     "gh-202612281143",
     "gh-202612281544",
     "gh-202612282335",
-    "gh-202612291141"
+    "gh-202612291141",
+    "gh-202612291544"
   ]
 }
