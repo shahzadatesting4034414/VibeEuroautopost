@@ -2,9 +2,6 @@
   "schemaVersion": 1,
   "maxLessons": 15,
   "lessons": [
-    "Ensure cover image generation handles longer titles without clipping or truncation.",
-    "Ensure title lengths fit comfortably within image generation bounding boxes to avoid text clipping.",
-    "Avoid Gate 1 (Word Count (750-1500)): 483 words",
     "Avoid Gate 1 (Word Count (750-1500)): 575 words",
     "Avoid Gate 1 (Word Count (750-1500)): 677 words",
     "Always keep cover image title text short and concise to prevent truncation and ensure full visibility.",
@@ -16,6 +13,9 @@
     "Avoid Gate 1 (Word Count (750-1500)): 476 words",
     "Avoid Gate 1 (Word Count (750-1500)): 720 words",
     "Avoid Gate 1 (Word Count (650-1500)): 541 words",
-    "Avoid Gate 1 (Word Count (650-1500)): 445 words"
+    "Avoid Gate 1 (Word Count (650-1500)): 445 words",
+    "Maintain strict source fidelity by removing external links that are not explicitly relevant to the verified event news hook.",
+    "Avoid Gate 1 (Word Count (650-1500)): 542 words",
+    "Avoid Gate 1 (Word Count (650-1500)): 571 words"
   ]
 }

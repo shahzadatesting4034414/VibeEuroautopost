@@ -1330,16 +1330,21 @@
       "apiKeySlotUsed": 1,
       "auditVerdict": "APPROVED_LIVE",
       "customMetaDataSaved": true
+    },
+    {
+      "postId": "1601000516840797175",
+      "title": "Hackers Steal Google Gemini AI Model Code Over Christmas Break",
+      "category": "Business & Economy",
+      "url": "https://vibeeuro.blogspot.com/",
+      "publishedIso": "2026-12-30T00:46:44+05:00",
+      "createdAt": "2026-12-30T00:46:44+05:00",
+      "status": "Draft",
+      "apiKeySlotUsed": 1,
+      "auditVerdict": "HELD_AS_DRAFT",
+      "customMetaDataSaved": true
     }
   ],
   "runs": [
-    {
-      "runAtIso": "2026-12-20T04:36:23-08:00",
-      "ok": true,
-      "summary": "Published 'Europe Continues New Era of Weather Forecasting with MetOp-S' (World & Europe) via Key 1",
-      "apiKeySlotUsed": 1,
-      "eventId": "gh-202612201234"
-    },
     {
       "runAtIso": "2026-12-20T16:47:29Z",
       "ok": false,
@@ -1728,6 +1733,15 @@
       "summary": "All 2 Gemini Keys Exhausted/Failed — Key 2: gemini-3.5-flash-lite: HTTP 400 Bad Request: { \"error\": { \"code\": 400, \"message\": \"Request contains an invalid argument.\", \"status\": \"INVALID_A | Key 1: gemini-3.5-flash-lite: ",
       "apiKeySlotUsed": 0,
       "eventId": "gh-202612291544"
+    },
+    {
+      "runAtIso": "2026-12-30T00:46:44+05:00",
+      "ok": false,
+      "summary": "HELD_AS_DRAFT (15/16 gates; failed [1]): 'Hackers Steal Google Gemini AI Model Code ' via Key 1",
+      "apiKeySlotUsed": 1,
+      "eventId": "gh-202612291945",
+      "auditVerdict": "HELD_AS_DRAFT",
+      "customMetaDataSaved": true
     }
   ],
   "deliveredEventIds": [
@@ -1790,6 +1804,7 @@
     "gh-202612281544",
     "gh-202612282335",
     "gh-202612291141",
-    "gh-202612291544"
+    "gh-202612291544",
+    "gh-202612291945"
   ]
 }
