@@ -29,16 +29,37 @@
         "Entertainment",
         "Sports"
       ],
-      "wordCountRange": [650, 1500],
-      "idealWordCountRange": [800, 1500],
-      "softPassWordCountRange": [650, 799],
-      "writerWordCountTarget": [850, 1400],
-      "titleLengthRange": [45, 68],
-      "metaTargetRange": [135, 150],
+      "wordCountRange": [
+        650,
+        1500
+      ],
+      "idealWordCountRange": [
+        800,
+        1500
+      ],
+      "softPassWordCountRange": [
+        650,
+        799
+      ],
+      "writerWordCountTarget": [
+        850,
+        1400
+      ],
+      "titleLengthRange": [
+        45,
+        68
+      ],
+      "metaTargetRange": [
+        135,
+        150
+      ],
       "metaMaxChars": 150,
       "maxParagraphLines": 4,
       "maxParagraphWords": 55,
-      "coverSize": [1200, 630],
+      "coverSize": [
+        1200,
+        630
+      ],
       "coverMinHorizontalPaddingPx": 40,
       "maxCoverSizeKb": 250,
       "maxRetries": 2,
@@ -47,5 +68,15 @@
       "lessonsConfigRef": "config/lessons_learned.json",
       "reportsDir": "reports"
     }
-  ]
+  ],
+  "blogUrl": "https://vibeeuro.blogspot.com",
+  "blogId": "9010130174692747685",
+  "cronSchedule": "0 3,7,11,15,19,23 * * *",
+  "intervalMinutes": 240,
+  "customStartTimePkt": "12:00",
+  "publishAsDraft": false,
+  "autoGenerateImages": true,
+  "autoBloggingEnabled": true,
+  "coverDesignVariant": 0,
+  "updatedAtIso": "2026-12-29T22:33:12.308Z"
 }
