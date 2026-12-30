@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "version": "7.4",
-  "scriptVersion": 74,
+  "version": "7.5",
+  "scriptVersion": 75,
   "sites": [
     {
       "siteId": "vibeeuro",
@@ -78,5 +78,43 @@
   "autoGenerateImages": true,
   "autoBloggingEnabled": true,
   "coverDesignVariant": 0,
-  "updatedAtIso": "2026-12-29T22:33:12.308Z"
+  "updatedAtIso": "2026-12-30T18:39:21.479Z",
+  "categories": [
+    "World & Europe",
+    "Business & Economy",
+    "Tech & AI",
+    "Science",
+    "Health & Wellness",
+    "Entertainment",
+    "Sports"
+  ],
+  "categoryPriorityOrder": [
+    "Sports",
+    "Entertainment",
+    "Health & Wellness",
+    "Science",
+    "Tech & AI",
+    "Business & Economy",
+    "World & Europe"
+  ],
+  "titleFirstClassification": true,
+  "unifiedGateThresholds": {
+    "minWordCount": 650,
+    "idealWordCountMin": 800,
+    "idealWordCountMax": 1500,
+    "titleMinChars": 45,
+    "titleMaxChars": 68,
+    "maxParagraphWords": 55,
+    "metaMinChars": 135,
+    "metaMaxChars": 150,
+    "coverWidth": 1200,
+    "coverHeight": 630,
+    "coverMinAspect": 1.7,
+    "coverMaxAspect": 2,
+    "coverMinFallbackWidth": 1000,
+    "coverMaxBytes": 256000,
+    "coverMinHorizontalPaddingPx": 40,
+    "duplicateOverlapThreshold": 0.7,
+    "duplicateLedgerLookback": 100
+  }
 }
