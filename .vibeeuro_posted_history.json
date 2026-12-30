@@ -1342,16 +1342,21 @@
       "apiKeySlotUsed": 1,
       "auditVerdict": "HELD_AS_DRAFT",
       "customMetaDataSaved": true
+    },
+    {
+      "postId": "8940682348077093060",
+      "title": "Russian Missile Attack Hits Kyiv Before New Year Ceasefire",
+      "category": "World & Europe",
+      "url": "https://vibeeuro.blogspot.com/",
+      "publishedIso": "2026-12-30T08:19:40+05:00",
+      "createdAt": "2026-12-30T08:19:40+05:00",
+      "status": "Draft",
+      "apiKeySlotUsed": 1,
+      "auditVerdict": "HELD_AS_DRAFT",
+      "customMetaDataSaved": true
     }
   ],
   "runs": [
-    {
-      "runAtIso": "2026-12-20T16:47:29Z",
-      "ok": false,
-      "summary": "Duplicate/No Trend Found: No fresh (<24h) non-duplicate European/global news found in last 25 posts.",
-      "apiKeySlotUsed": 0,
-      "eventId": "gh-202612201647"
-    },
     {
       "runAtIso": "2026-12-20T20:41:41Z",
       "ok": false,
@@ -1742,6 +1747,15 @@
       "eventId": "gh-202612291945",
       "auditVerdict": "HELD_AS_DRAFT",
       "customMetaDataSaved": true
+    },
+    {
+      "runAtIso": "2026-12-30T08:19:40+05:00",
+      "ok": false,
+      "summary": "HELD_AS_DRAFT (15/16 gates; failed [1]): 'Russian Missile Attack Hits Kyiv Before Ne' via Key 1",
+      "apiKeySlotUsed": 1,
+      "eventId": "gh-202612300318",
+      "auditVerdict": "HELD_AS_DRAFT",
+      "customMetaDataSaved": true
     }
   ],
   "deliveredEventIds": [
@@ -1805,6 +1819,7 @@
     "gh-202612282335",
     "gh-202612291141",
     "gh-202612291544",
-    "gh-202612291945"
+    "gh-202612291945",
+    "gh-202612300318"
   ]
 }
