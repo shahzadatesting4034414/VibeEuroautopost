@@ -1,0 +1,164 @@
+{
+  "reportId": "audit-2026-12-31-california-postpones-rose-parade-severe-storm",
+  "scriptVersion": 74,
+  "postTitle": "California Postpones Rose Parade Over Severe Storm Weather",
+  "slug": "california-postpones-rose-parade-severe-storm",
+  "category": "Science",
+  "createdAtPkt": "Dec 31, 2026 • 08:30 AM PKT",
+  "createdAtIso": "2026-12-31T08:30:03.549566+05:00",
+  "publishedAt": "2026-12-31T08:30:03.549566+05:00",
+  "updatedAt": "2026-12-31T08:30:03.549566+05:00",
+  "finalVerdict": "APPROVED_LIVE",
+  "customMetaDataSaved": true,
+  "customMetaDataNote": "PASS — embedded JSON-LD description verified (142 chars; <meta name='description'> missing — add XML Theme Meta Fix)",
+  "retriesUsed": 1,
+  "wordCount": 901,
+  "softPassWordCount": false,
+  "metaLength": 139,
+  "coverDimensions": "1200x630",
+  "coverSizeKb": 65,
+  "liveUrl": "https://vibeeuro.blogspot.com/2026/12/california-postpones-rose-parade-over.html",
+  "apiKeySlotUsed": 2,
+  "gates": [
+    {
+      "id": 1,
+      "name": "Word Count (650-1500)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "901 words"
+    },
+    {
+      "id": 2,
+      "name": "Title Length (45-68)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "58 chars"
+    },
+    {
+      "id": 3,
+      "name": "Short Paragraphs (<=55w auto-split)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "0 oversized paragraph(s)"
+    },
+    {
+      "id": 4,
+      "name": "Clean HTML & H2/H3 Structure",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "H2=True, div=4/4, img=1, hEmoji=0, bad=False"
+    },
+    {
+      "id": 5,
+      "name": "Internal Links HTTP 200",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "3 checked, 0 broken"
+    },
+    {
+      "id": 6,
+      "name": "Cover Spec (1200x630, <=250KB)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "1200x630, 65KB"
+    },
+    {
+      "id": 7,
+      "name": "Live Cover URL HTTP 200",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "id": 8,
+      "name": "Category Whitelist Match",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Science"
+    },
+    {
+      "id": 9,
+      "name": "Meta Description (135-150)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "139 chars"
+    },
+    {
+      "id": 10,
+      "name": "Clean Slug & Alt Text",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "slug='california-postpones-rose-parade-sev', alt=53c"
+    },
+    {
+      "id": 11,
+      "name": "Duplicate Ledger Check",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Unique"
+    },
+    {
+      "id": 12,
+      "name": "Anti-Error, Script & Citation Check",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Clean"
+    },
+    {
+      "id": 13,
+      "name": "Factual Consistency (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Verified"
+    },
+    {
+      "id": 14,
+      "name": "Tone & AdSense Policy (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Compliant"
+    },
+    {
+      "id": 15,
+      "name": "Depth & Originality (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Substantial"
+    },
+    {
+      "id": 16,
+      "name": "Cover Vision Check (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "The attached 1200x630 image renders correctly with clear text contrast, zero clipping, legible typography, and valid bra"
+    }
+  ],
+  "reviewers": [
+    {
+      "role": "Editorial & Fact Reviewer",
+      "verdict": "PASS",
+      "summary": "All gates passed successfully. The evaluation confirms factual accuracy against the source text, compliance with AdSense guidelines, professional journalistic tone, and flawless visual rendering of the cover image with clear VibeEuro branding and no text clipping.",
+      "notes": []
+    },
+    {
+      "role": "Visual & Branding Reviewer",
+      "verdict": "PASS",
+      "summary": "The attached 1200x630 image renders correctly with clear text contrast, zero clipping, legible typography, and valid branding.",
+      "notes": []
+    },
+    {
+      "role": "Technical & SEO Reviewer",
+      "verdict": "PASS",
+      "summary": "Meta 139/150 chars (PASS — embedded JSON-LD description verified (142 chars; <meta name='description'> missing — add XML Theme Meta Fix)), slug 'california-postpones-rose-parade-severe-storm', category 'Science', HTML & link checks completed.",
+      "notes": []
+    },
+    {
+      "role": "Chief Compliance & AdSense Policy Auditor",
+      "verdict": "APPROVED_LIVE",
+      "summary": "Passed 16/16 verification gates after 1/2 targeted retries. Approved for live publication with all 16 gates and SEO metadata verified.",
+      "notes": [
+        "All AdSense safety, metadata, and compliance checks passed."
+      ]
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "nextKeyIndex": 1,
+  "nextKeyIndex": 0,
   "posts": [
     {
       "postId": "532256838940753639",
@@ -1354,16 +1354,21 @@
       "apiKeySlotUsed": 1,
       "auditVerdict": "HELD_AS_DRAFT",
       "customMetaDataSaved": true
+    },
+    {
+      "postId": "3275100833198869287",
+      "title": "California Postpones Rose Parade Over Severe Storm Weather",
+      "category": "Science",
+      "url": "https://vibeeuro.blogspot.com/2026/12/california-postpones-rose-parade-over.html",
+      "publishedIso": "2026-12-31T08:30:48+05:00",
+      "createdAt": "2026-12-31T08:30:48+05:00",
+      "status": "Published",
+      "apiKeySlotUsed": 2,
+      "auditVerdict": "APPROVED_LIVE",
+      "customMetaDataSaved": true
     }
   ],
   "runs": [
-    {
-      "runAtIso": "2026-12-20T20:41:41Z",
-      "ok": false,
-      "summary": "too many values to unpack (expected 2)",
-      "apiKeySlotUsed": 0,
-      "eventId": "gh-202612202041"
-    },
     {
       "runAtIso": "2026-12-21T06:00:19+05:00",
       "ok": true,
@@ -1756,6 +1761,15 @@
       "eventId": "gh-202612300318",
       "auditVerdict": "HELD_AS_DRAFT",
       "customMetaDataSaved": true
+    },
+    {
+      "runAtIso": "2026-12-31T08:30:48+05:00",
+      "ok": true,
+      "summary": "APPROVED_LIVE (16/16 gates, SEO verified): 'California Postpones Rose Parade Over Severe Sto' (Science) via Key 2",
+      "apiKeySlotUsed": 2,
+      "eventId": "gh-202612310330",
+      "auditVerdict": "APPROVED_LIVE",
+      "customMetaDataSaved": true
     }
   ],
   "deliveredEventIds": [
@@ -1820,6 +1834,7 @@
     "gh-202612291141",
     "gh-202612291544",
     "gh-202612291945",
-    "gh-202612300318"
+    "gh-202612300318",
+    "gh-202612310330"
   ]
 }
