@@ -2,7 +2,6 @@
   "schemaVersion": 1,
   "maxLessons": 15,
   "lessons": [
-    "Avoid Gate 1 (Word Count (750-1500)): 695 words",
     "Avoid Gate 1 (Word Count (750-1500)): 482 words",
     "Avoid Gate 1 (Word Count (750-1500)): 558 words",
     "Always verify cover image typography dimensions to prevent word truncation and ellipsis clipping on long titles.",
@@ -16,6 +15,7 @@
     "Avoid Gate 1 (Word Count (650-1500)): 447 words",
     "Avoid Gate 1 (Word Count (650-1500)): 582 words",
     "Avoid Gate 1 (Word Count (650-1500)): 648 words",
-    "Avoid Gate 1 (Word Count (650-1500)): 565 words"
+    "Avoid Gate 1 (Word Count (650-1500)): 565 words",
+    "Avoid Gate 1 (Word Count (650-1500)): 570 words"
   ]
 }

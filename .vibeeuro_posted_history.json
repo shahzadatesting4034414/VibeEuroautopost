@@ -1,5 +1,5 @@
 {
-  "nextKeyIndex": 0,
+  "nextKeyIndex": 1,
   "posts": [
     {
       "postId": "532256838940753639",
@@ -1366,16 +1366,21 @@
       "apiKeySlotUsed": 2,
       "auditVerdict": "APPROVED_LIVE",
       "customMetaDataSaved": true
+    },
+    {
+      "postId": "316150069924921322",
+      "title": "Russia and Ukraine Swap Prisoners During Festive Ceasefire",
+      "category": "World & Europe",
+      "url": "https://vibeeuro.blogspot.com/2026/12/russia-and-ukraine-swap-prisoners.html",
+      "publishedIso": "2026-12-31T20:09:06+05:00",
+      "createdAt": "2026-12-31T20:09:06+05:00",
+      "status": "Published",
+      "apiKeySlotUsed": 1,
+      "auditVerdict": "APPROVED_LIVE",
+      "customMetaDataSaved": true
     }
   ],
   "runs": [
-    {
-      "runAtIso": "2026-12-21T06:00:19+05:00",
-      "ok": true,
-      "summary": "Published 'Alstom SA Dropped from S&P Europe 350 Index' (World & Europe) via Key 3",
-      "apiKeySlotUsed": 3,
-      "eventId": "gh-202612210100"
-    },
     {
       "runAtIso": "2026-12-21T09:53:32+05:00",
       "ok": true,
@@ -1770,6 +1775,15 @@
       "eventId": "gh-202612310330",
       "auditVerdict": "APPROVED_LIVE",
       "customMetaDataSaved": true
+    },
+    {
+      "runAtIso": "2026-12-31T20:09:06+05:00",
+      "ok": true,
+      "summary": "APPROVED_LIVE (16/16 gates, SEO verified): 'Russia and Ukraine Swap Prisoners During Festive' (World & Europe) via Key 1",
+      "apiKeySlotUsed": 1,
+      "eventId": "gh-202612311508",
+      "auditVerdict": "APPROVED_LIVE",
+      "customMetaDataSaved": true
     }
   ],
   "deliveredEventIds": [
@@ -1835,6 +1849,7 @@
     "gh-202612291544",
     "gh-202612291945",
     "gh-202612300318",
-    "gh-202612310330"
+    "gh-202612310330",
+    "gh-202612311508"
   ]
 }
