@@ -2567,9 +2567,20 @@ def main():
 
     # STRICT EVENT ALLOW-LIST: Block push, pull_request, workflow_run, or unapproved triggers.
     if event_name == "workflow_dispatch":
-        if force_latest != "true":
+        if force_latest not in ("true", "scheduled"):
             print("Manual dispatch without explicit force_latest=true — skipping run.")
             return
+        if force_latest == "scheduled":
+            if not sched.get("scheduleEnabled", True):
+                print("Schedule paused in .vibeeuro_schedule.json — skipping scheduled dispatch.")
+                return
+            if (next_slot_dt - now_utc).total_seconds() <= (20 * 60):
+                current_slot_dt = next_slot_dt
+                next_slot_dt = current_slot_dt + datetime.timedelta(hours=interval_h)
+                dedupe_slot_id = current_slot_dt.astimezone(datetime.timezone(datetime.timedelta(hours=5))).strftime("%Y-%m-%d_%H%M_PKT")
+            if sched.get("lastCompletedSlotId") == dedupe_slot_id:
+                print(f"Slot {dedupe_slot_id} already published — skipping duplicate scheduled dispatch.")
+                return
     elif event_name == "schedule":
         if not sched.get("scheduleEnabled", True):
             print("Schedule paused in .vibeeuro_schedule.json — skipping cron run.")
@@ -2577,9 +2588,9 @@ def main():
         if sched.get("lastCompletedSlotId") == dedupe_slot_id:
             print(f"Slot {dedupe_slot_id} already published — skipping duplicate cron run.")
             return
-        # Allow normal GitHub cron queue delay up to 55 minutes after the fixed PKT slot, never off-slot runs.
+        # Allow delayed GitHub cron runs within the same 4-hour PKT slot (duplicate slot guard prevents double posts).
         slot_lag_sec = (now_utc - current_slot_dt).total_seconds()
-        if slot_lag_sec < 0 or slot_lag_sec > (55 * 60):
+        if slot_lag_sec < 0 or slot_lag_sec > (235 * 60):
             print(f"Outside fixed slot window for {dedupe_slot_id} (lag={int(slot_lag_sec)}s) — skipping off-slot run.")
             return
     else:
@@ -2927,7 +2938,7 @@ def main():
         # Only scheduled cron runs advance the fixed PKT slot grid (00:00, 04:00, 08:00, 12:00, 16:00, 20:00 PKT).
         # Even if a scheduled run fires late (e.g. 08:57 AM), nextPostTimeUTC stays locked to 12:00 PM PKT.
         # Manual workflow_dispatch runs NEVER touch the schedule or dedupe_slot_id.
-        if event_name == "schedule":
+        if event_name == "schedule" or force_latest == "scheduled":
             try:
                 sched["anchorStartTimeUTC"] = anchor_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
                 sched["nextPostTimeUTC"] = next_slot_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
