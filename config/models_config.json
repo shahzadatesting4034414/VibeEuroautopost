@@ -5,5 +5,7 @@
     "gemini-3.1-flash-lite",
     "gemini-3.8-flash"
   ],
-  "updatedAtIso": "2026-12-30T20:04:43.761Z"
+  "quotaCooldownMinutes": 10,
+  "lowTokenExpansionMode": "delta_append",
+  "updatedAtIso": "2027-01-01T18:37:40.880Z"
 }
