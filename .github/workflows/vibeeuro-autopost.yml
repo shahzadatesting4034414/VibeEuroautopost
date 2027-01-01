@@ -4,7 +4,7 @@ name: VibeEuro 4h Global Trending AutoPost
 # NEVER add push, pull_request, workflow_run, or repository_dispatch triggers.
 on:
   schedule:
-    - cron: '0 3,7,11,15,19,23 * * *'
+    - cron: '15 3,7,11,15,19,23 * * *'
   workflow_dispatch:
     inputs:
       force_latest:
