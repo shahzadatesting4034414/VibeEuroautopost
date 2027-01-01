@@ -1,0 +1,164 @@
+{
+  "reportId": "audit-2027-01-02-brazilian-striker-arthur-sales-dies-at-age-24",
+  "scriptVersion": 74,
+  "postTitle": "Brazilian Striker Arthur Sales Dies at Age 24 After Injury",
+  "slug": "brazilian-striker-arthur-sales-dies-at-age-24",
+  "category": "Sports",
+  "createdAtPkt": "Jan 02, 2027 • 01:10 AM PKT",
+  "createdAtIso": "2027-01-02T01:10:54.211624+05:00",
+  "publishedAt": "2027-01-02T01:10:54.211624+05:00",
+  "updatedAt": "2027-01-02T01:10:54.211624+05:00",
+  "finalVerdict": "HELD_AS_DRAFT",
+  "customMetaDataSaved": true,
+  "customMetaDataNote": "PASS — Embedded SEO JSON-LD verified (139 chars; Blogger API v3 omits customMetaData after 4s PATCH)",
+  "retriesUsed": 2,
+  "wordCount": 606,
+  "softPassWordCount": false,
+  "metaLength": 139,
+  "coverDimensions": "1200x630",
+  "coverSizeKb": 57,
+  "liveUrl": "https://vibeeuro.blogspot.com/",
+  "apiKeySlotUsed": 1,
+  "gates": [
+    {
+      "id": 1,
+      "name": "Word Count (650-1500)",
+      "zeroToken": true,
+      "passed": false,
+      "detail": "606 words"
+    },
+    {
+      "id": 2,
+      "name": "Title Length (45-68)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "58 chars"
+    },
+    {
+      "id": 3,
+      "name": "Short Paragraphs (<=55w auto-split)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "0 oversized paragraph(s)"
+    },
+    {
+      "id": 4,
+      "name": "Clean HTML & H2/H3 Structure",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "H2=True, div=4/4, img=1, hEmoji=0, bad=False"
+    },
+    {
+      "id": 5,
+      "name": "Internal Links HTTP 200",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "3 checked, 0 broken"
+    },
+    {
+      "id": 6,
+      "name": "Cover Spec (1200x630, <=250KB)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "1200x630, 57KB"
+    },
+    {
+      "id": 7,
+      "name": "Live Cover URL HTTP 200",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "id": 8,
+      "name": "Category Whitelist Match",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Sports"
+    },
+    {
+      "id": 9,
+      "name": "Meta Description (135-150)",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "139 chars"
+    },
+    {
+      "id": 10,
+      "name": "Clean Slug & Alt Text",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "slug='brazilian-striker-arthur-sales-dies-', alt=48c"
+    },
+    {
+      "id": 11,
+      "name": "Duplicate Ledger Check",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Unique"
+    },
+    {
+      "id": 12,
+      "name": "Anti-Error, Script & Citation Check",
+      "zeroToken": true,
+      "passed": true,
+      "detail": "Clean"
+    },
+    {
+      "id": 13,
+      "name": "Factual Consistency (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Verified"
+    },
+    {
+      "id": 14,
+      "name": "Tone & AdSense Policy (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Compliant"
+    },
+    {
+      "id": 15,
+      "name": "Depth & Originality (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "Substantial"
+    },
+    {
+      "id": 16,
+      "name": "Cover Vision Check (AI)",
+      "zeroToken": false,
+      "passed": true,
+      "detail": "The cover image features clear typography, correct VibeEuro branding, good contrast, and zero text clipping."
+    }
+  ],
+  "reviewers": [
+    {
+      "role": "Editorial & Fact Reviewer",
+      "verdict": "FLAGGED",
+      "summary": "All facts match the source text. Tone and formatting adhere strictly to journalistic guidelines.",
+      "notes": [
+        "Gate 1: Word Count (650-1500) (606 words)"
+      ]
+    },
+    {
+      "role": "Visual & Branding Reviewer",
+      "verdict": "PASS",
+      "summary": "The cover image features clear typography, correct VibeEuro branding, good contrast, and zero text clipping.",
+      "notes": []
+    },
+    {
+      "role": "Technical & SEO Reviewer",
+      "verdict": "PASS",
+      "summary": "Meta 139/150 chars (PASS — Embedded SEO JSON-LD verified (139 chars; Blogger API v3 omits customMetaData after 4s PATCH)), slug 'brazilian-striker-arthur-sales-dies-at-age-24', category 'Sports', HTML & link checks completed.",
+      "notes": []
+    },
+    {
+      "role": "Chief Compliance & AdSense Policy Auditor",
+      "verdict": "HELD_AS_DRAFT",
+      "summary": "Passed 15/16 verification gates after 2/2 targeted retries. Held safely as Draft for review — tap Auto-Fix & Publish to repair and go live.",
+      "notes": []
+    }
+  ]
+}

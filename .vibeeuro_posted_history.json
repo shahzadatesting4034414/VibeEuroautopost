@@ -1378,16 +1378,21 @@
       "apiKeySlotUsed": 1,
       "auditVerdict": "APPROVED_LIVE",
       "customMetaDataSaved": true
+    },
+    {
+      "postId": "3073352193321684395",
+      "title": "Brazilian Striker Arthur Sales Dies at Age 24 After Injury",
+      "category": "Sports",
+      "url": "https://vibeeuro.blogspot.com/",
+      "publishedIso": "2027-01-02T01:11:51+05:00",
+      "createdAt": "2027-01-02T01:11:51+05:00",
+      "status": "Draft",
+      "apiKeySlotUsed": 1,
+      "auditVerdict": "HELD_AS_DRAFT",
+      "customMetaDataSaved": true
     }
   ],
   "runs": [
-    {
-      "runAtIso": "2026-12-21T09:53:32+05:00",
-      "ok": true,
-      "summary": "Published 'Middle Corridor Looking Beyond Europe Towards Middle East' (World & Europe) via Key 2",
-      "apiKeySlotUsed": 2,
-      "eventId": "gh-202612210453"
-    },
     {
       "runAtIso": "2026-12-21T08:52:19Z",
       "ok": false,
@@ -1784,6 +1789,15 @@
       "eventId": "gh-202612311508",
       "auditVerdict": "APPROVED_LIVE",
       "customMetaDataSaved": true
+    },
+    {
+      "runAtIso": "2027-01-02T01:11:51+05:00",
+      "ok": false,
+      "summary": "HELD_AS_DRAFT (15/16 gates; failed [1]): 'Brazilian Striker Arthur Sales Dies at Age' via Key 1",
+      "apiKeySlotUsed": 1,
+      "eventId": "gh-202701012010",
+      "auditVerdict": "HELD_AS_DRAFT",
+      "customMetaDataSaved": true
     }
   ],
   "deliveredEventIds": [
@@ -1850,6 +1864,7 @@
     "gh-202612291945",
     "gh-202612300318",
     "gh-202612310330",
-    "gh-202612311508"
+    "gh-202612311508",
+    "gh-202701012010"
   ]
 }
