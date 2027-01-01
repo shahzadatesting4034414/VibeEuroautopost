@@ -32,7 +32,7 @@ PUBLISH_AS_DRAFT = False
 HISTORY_FILE = ".vibeeuro_posted_history.json"
 SCRIPT_VERSION = 74
 SCRIPT_VERSION_STR = "7.4"
-STANDARD_CATEGORIES = ["World & Europe", "Business & Economy", "Tech & AI", "Science", "Health & Wellness", "Entertainment", "Sports"]
+STANDARD_CATEGORIES = ["World & Europe", "Business & Economy", "Tech & AI", "Science", "Entertainment", "Sports"]
 STRICT_FACTUAL_SYSTEM_INSTRUCTION = "STRICT FACTUAL & JOURNALISTIC ACCURACY RULE: Write ONLY about the verified live news event using concrete facts from the provided source text and live Google Search grounding results. Extract and include exact names of countries, cities, regions, people, organizations, companies, dates, and specific figures/percentages/amounts. NEVER generalize (e.g., write Sweden's Kiruna region, not northern regions). Write in crisp, direct Reuters/BBC news style with ZERO repetition across paragraphs or sections. Start immediately with the core news hook (Who, What, Where, When) — NEVER open with On this day, In today's world, or As the world. Strictly FORBID AI clichés: crucial intersection, delicate balance, testament, pivotal, tapestry, landscape, underscores, delve, ever-evolving, complex challenge, central challenge. Keep EVERY H2 heading short (3 to 5 words max). NEVER invent facts, quotes, treaty names, statistics, dates, or fabricated HTML comparison tables—use clear factual bullet points when exact comparisons are absent."
 
 def collect_gemini_keys():
@@ -199,8 +199,6 @@ def infer_topic_first_category(title, summary, ai_suggested, allowed):
         return next((c for c in allowed if c.lower() == "entertainment"), "Entertainment")
     if re.search(r"\b(mobile app|mobile apps|android app|ios app|play store|app store|whatsapp|telegram|tiktok|instagram|apk|smartphone app|iphone app)\b", txt):
         return next((c for c in allowed if "tech" in c.lower() and "ai" in c.lower()), "Tech & AI")
-    if re.search(r"\b(health|medical|doctor|hospital|disease|vaccine|virus|outbreak|nutrition|diet|fitness|workout|sleep|mental health|therapy|skincare|skin|hair|remedy|unani|herbal|vitamin|symptom|fda|who|wellness|diabetes|blood pressure|cancer|clinical trial|public health|surgery|medicine|patient|patients|clinic|pharmacist|drug|drugs|obesity|flu|measles|epidemic)\b", txt):
-        return next((c for c in allowed if "health" in c.lower()), "Health & Wellness")
     if re.search(r"\b(nasa|esa|cern|space|planet|asteroid|galaxy|eclipse|telescope|quantum|physics|chemistry|biology|climate|emission|emissions|fossil|archaeology|genome|dna|fusion|rocket|mars|moon mission|scientific study|researchers|scientists|weather|forecast|forecasting|meteorology|meteorological|satellite|satellites|metop|eumetsat|copernicus|atmosphere|atmospheric|ocean|solar|glacier|wildfire|species|biodiversity|laboratory|discovery)\b", txt):
         return next((c for c in allowed if "science" in c.lower()), "Science")
     if re.search(r"\b(economy|economic|eurozone|ecb|stock|stocks|nasdaq|s&p|s&p 500|stoxx|ftse|dax|cac 40|dow jones|index|indices|delisted|dropped from|equity|equities|share price|shares|bitcoin|crypto|cryptocurrency|ethereum|interest rate|federal reserve|inflation|gdp|mortgage|banking|bank|currency|forex|bond|dividend|earnings report|tariff|tariffs|tax|oil price|gas price|energy price|company|startup|merger|acquisition|ceo|layoffs|revenue|supply chain|retail|airline|airlines|market share|ipo|enterprise|trade deal|trade corridor|transport corridor|middle corridor|corridor|belt and road|rail freight|transit route|trade|business|finance|budget|funding|investment|employment|unemployment|wage|wages|housing|rent|pension|manufacturing|industry|debt|deficit|central bank)\b", txt):
@@ -379,22 +377,50 @@ def fetch_live_trends_all(recent_titles, recent_categories=None):
         "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml",
         "https://feeds.bbci.co.uk/news/technology/rss.xml",
         "https://feeds.bbci.co.uk/news/business/rss.xml",
-        "https://feeds.bbci.co.uk/news/health/rss.xml",
         "https://feeds.bbci.co.uk/sport/rss.xml",
         "https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml",
         "https://feeds.bbci.co.uk/news/world/europe/rss.xml",
         "https://www.theguardian.com/science/rss",
         "https://www.theguardian.com/technology/rss",
         "https://www.theguardian.com/world/europe-news/rss",
+        "https://www.theguardian.com/culture/rss",
         "https://rss.dw.com/xml/rss-en-eu",
         # Google News fallbacks
         "https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=en-GB&gl=GB&ceid=GB:en",
         "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-GB&gl=GB&ceid=GB:en",
         "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=en-GB&gl=GB&ceid=GB:en",
-        "https://news.google.com/rss/headlines/section/topic/HEALTH?hl=en-GB&gl=GB&ceid=GB:en",
+        "https://news.google.com/rss/headlines/section/topic/ENTERTAINMENT?hl=en-GB&gl=GB&ceid=GB:en",
         "https://news.google.com/rss/headlines/section/topic/WORLD?hl=en-GB&gl=GB&ceid=GB:en",
     ]
     now_dt = datetime.datetime.now(datetime.timezone.utc)
+    # TRUE 6-CATEGORY BALANCE: boost under-published categories from the real live blog
+    # + gentle PKT 4-hour time-slot topic preference (6 slots = 6 categories)
+    _pkt_hour = now_dt.astimezone(datetime.timezone(datetime.timedelta(hours=5))).hour
+    _slot_block = (_pkt_hour // 4) * 4
+    _SLOT_PREFERRED_CATEGORY = {
+        0: "sports",
+        4: "entertainment",
+        8: "science",
+        12: "world & europe",
+        16: "business & economy",
+        20: "tech & ai",
+    }
+    _slot_pref_cat = _SLOT_PREFERRED_CATEGORY.get(_slot_block, "")
+    live_cat_counts = {c.lower(): 0 for c in STANDARD_CATEGORIES}
+    try:
+        _bal_feed = json.loads(http_req(f"{BLOG_URL}/feeds/posts/default?alt=json&max-results=50", timeout=15)).get("feed", {})
+        for _entry in (_bal_feed.get("entry") or []):
+            for _cat in (_entry.get("category") or []):
+                _term = str(_cat.get("term") or "").strip().lower()
+                if _term in live_cat_counts:
+                    live_cat_counts[_term] += 1
+                    break
+    except Exception:
+        for _rc in (recent_categories or []):
+            _term = str(_rc).strip().lower()
+            if _term in live_cat_counts:
+                live_cat_counts[_term] += 1
+    min_live_cat_count = min(live_cat_counts.values()) if live_cat_counts else 0
     scored = []
     seen = set()
     for u in urls:
@@ -435,11 +461,14 @@ def fetch_live_trends_all(recent_titles, recent_categories=None):
                 eng_pub = ensure_english_publisher(publisher, link)
                 is_gnews = "news.google.com" in link.lower()
                 cand_cat = infer_topic_first_category(t, desc, "", STANDARD_CATEGORIES)
-                cat_penalty = 20.0 if cand_cat.lower() in recent_cats_low else 0.0
-                if recent_cats_low and cand_cat.lower() == recent_cats_low[-1]:
-                    cat_penalty += 15.0
-                hv_boost = -2.5 if re.search(r"\b(breaking|summit|treaty|sanctions|election|gdp|inflation|ecb|nato|ai|nvidia|openai|vaccine|breakthrough|nasa|esa|storm|hurricane|earthquake|crisis|ban|lawsuit|deal|agreement|record|launch|interest rate|ceasefire|tariff|shutdown|outage)\b", low_t) else 0.0
-                rank_score = max(0.0, age_hours + (10.0 if is_gnews else 0.0) + cat_penalty + hv_boost)
+                cand_cat_low = cand_cat.lower()
+                cat_penalty = 25.0 if cand_cat_low in recent_cats_low else 0.0
+                if recent_cats_low and cand_cat_low == recent_cats_low[-1]:
+                    cat_penalty += 20.0
+                balance_penalty = min(64.0, max(0, live_cat_counts.get(cand_cat_low, 0) - min_live_cat_count) * 8.0)
+                slot_bonus = -3.0 if (_slot_pref_cat and cand_cat_low == _slot_pref_cat) else 0.0
+                hv_boost = -1.5 if re.search(r"\b(breaking|summit|treaty|sanctions|election|gdp|inflation|ecb|nato|ai|nvidia|openai|vaccine|breakthrough|nasa|esa|storm|hurricane|earthquake|crisis|ban|lawsuit|deal|agreement|record|launch|interest rate|ceasefire|tariff|shutdown|outage)\b", low_t) else 0.0
+                rank_score = max(0.0, age_hours + (10.0 if is_gnews else 0.0) + cat_penalty + balance_penalty + slot_bonus + hv_boost)
                 scored.append((rank_score, {
                     "title": t,
                     "url": link,
