@@ -78,7 +78,7 @@
   "autoGenerateImages": true,
   "autoBloggingEnabled": true,
   "coverDesignVariant": 0,
-  "updatedAtIso": "2026-12-30T20:04:42.255Z",
+  "updatedAtIso": "2027-01-01T18:37:39.435Z",
   "categories": [
     "World & Europe",
     "Business & Economy",
@@ -100,6 +100,8 @@
   "titleFirstClassification": true,
   "unifiedGateThresholds": {
     "minWordCount": 650,
+    "generationTargetMinWords": 760,
+    "generationTargetMaxWords": 1200,
     "idealWordCountMin": 800,
     "idealWordCountMax": 1500,
     "titleMinChars": 45,
@@ -115,6 +117,14 @@
     "coverMaxBytes": 256000,
     "coverMinHorizontalPaddingPx": 40,
     "duplicateOverlapThreshold": 0.7,
-    "duplicateLedgerLookback": 100
-  }
+    "duplicateLedgerLookback": 100,
+    "preFilterDuplicatesBeforeAi": true,
+    "lowTokenExpansionMode": "delta_append"
+  },
+  "enforceSingleCategoryLabel": true,
+  "preFilterDuplicatesBeforeAi": true,
+  "zeroTokenSocialMetaEnabled": true,
+  "generationTargetMinWords": 760,
+  "generationTargetMaxWords": 1200,
+  "lowTokenExpansionMode": "delta_append"
 }
