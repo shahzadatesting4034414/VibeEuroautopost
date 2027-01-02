@@ -2,8 +2,6 @@
   "schemaVersion": 1,
   "maxLessons": 15,
   "lessons": [
-    "Avoid Gate 1 (Word Count (750-1500)): 720 words",
-    "Avoid Gate 1 (Word Count (650-1500)): 541 words",
     "Avoid Gate 1 (Word Count (650-1500)): 445 words",
     "Maintain strict source fidelity by removing external links that are not explicitly relevant to the verified event news hook.",
     "Avoid Gate 1 (Word Count (650-1500)): 542 words",
@@ -16,6 +14,8 @@
     "Maintain strict neutrality by avoiding emotive language and focusing exclusively on verifiable facts from official club statements and reports.",
     "Avoid Gate 1 (Word Count (650-1500)): 513 words",
     "Avoid Gate 1 (Word Count (650-1500)): 606 words",
-    "Avoid Gate 1 (Word Count (650-1500)): 577 words"
+    "Avoid Gate 1 (Word Count (650-1500)): 577 words",
+    "Avoid Gate 1 (Word Count (650-1500)): 507 words",
+    "Avoid Gate 1 (Word Count (650-1500)): 581 words"
   ]
 }
